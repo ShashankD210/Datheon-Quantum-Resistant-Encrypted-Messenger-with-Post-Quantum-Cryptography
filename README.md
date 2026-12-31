@@ -52,7 +52,11 @@ X25519 public keys and derive per-direction AES-256-GCM keys; the relay never se
     python test_relay.py
     python test_e2e.py
     python server.py          # terminal 1
-    python client.py myroom   # terminals 2 & 3
+    # Configure DATHEON_RELAY_USERS on the server (see week3/README.md)
+    DATHEON_RELAY_USERNAME=alice DATHEON_RELAY_CREDENTIAL="$ALICE_CRED" \
+      DATHEON_ROOM_INVITEE=bob python client.py create myroom
+    DATHEON_RELAY_USERNAME=bob DATHEON_RELAY_CREDENTIAL="$BOB_CRED" \
+      python client.py join myroom
 
 ### Week 4 — QSecure chat (Python + web UI)
 
@@ -103,9 +107,31 @@ components are broken.
 
 - **Clients hold all keys** — the relay never sees plaintext or private key material.
 - **Relay is untrusted** for confidentiality and integrity; trusted only for availability/pairing.
-- **Identity seeds are stored unencrypted** on disk (0600 enforced cross-platform).
+- **Week 4 identity seeds** can use the native OS keyring (`keyring://account`) or authenticated encrypted files (scrypt + AES-256-GCM; POSIX mode 0600).
 - **Web UI is local-only** — loopback bind, Host check, per-instance token, Content-Security-Policy.
 - **Safety numbers must be compared out of band** (phone/in person) and then pinned.
+- **Week 3 room admission** uses per-user credentials and explicit creator/invitee room membership; non-loopback binding requires TLS.
+
+## Identity, relay and recovery controls
+
+- Week 4 identity seeds use the native OS keyring (`keyring://account`) where available, or authenticated encrypted files (scrypt + AES-256-GCM). For file identities, set `QSECURE_IDENTITY_PASSWORD` from a password manager or secret injector; see `week4/KEY_MANAGEMENT.md`.
+- Use `python week4/terminal.py --identity keyring://alice` for native OS storage, or
+  `QSECURE_IDENTITY_PASSWORD` for encrypted-file identities. Inspect/rotate with
+  `python week4/identity.py show-fingerprint --identity keyring://alice` and
+  `python week4/identity.py rotate --identity keyring://alice`; peers must re-verify out of band.
+- Week 3 room admission uses unique per-user credentials, explicit room creation and a named
+  invitee allowlist, with global/per-IP caps. Non-loopback binding requires TLS.
+- Week 4 channel keys evolve every 100 messages using a one-way HKDF chain. This is not PCS:
+  a compromised current key exposes future epochs and Python cannot guarantee erasure.
+  Follow `week4/INCIDENT_RECOVERY.md` for the manual incident response procedure.
+
+## Environment and deployment posture
+
+- Supported CI runtimes are Python 3.11 and 3.13 on Ubuntu, plus the stable Rust toolchain and the `wasm32-unknown-unknown` target. The native OS keyring backend must be available and configured on the operator's host; CI mocks keyring behavior and does not certify macOS Keychain, Windows Credential Locker, or Linux Secret Service integration.
+- Keep relays and the web UI bound to loopback unless a separately reviewed deployment terminates TLS and enforces network access controls. Week 3 requires TLS certificate/key configuration for non-loopback binds; Week 4 relay is loopback-only and does not provide user authentication.
+- Treat credentials, identity seeds, pin files, logs, SBOMs, and scan reports according to their sensitivity. Never place bearer credentials in shell history, CI logs, source control, or issue attachments. Rotate credentials after suspected exposure.
+- Use an isolated virtual environment for each Python module, install only its declared requirements, and run the documented tests before changes are promoted. Dependency audit and SBOM output are evidence for a specific commit, not a guarantee of safety.
+- Review Windows NTFS ACLs and Linux/macOS keyring unlock policies on actual deployment hosts. The repository cannot enforce host-level ACLs or keyring configuration remotely.
 
 ## Continuous integration
 
@@ -113,6 +139,10 @@ GitHub Actions runs on every push and pull request:
 - **Rust**: `cargo test --release`, `cargo clippy --release -- -D warnings`, WASM build
 - **Python (3.11 & 3.13)**: Week 2 pytest, Week 3 relay + e2e tests, Week 4 security + network tests
 - **Security scanner**: URL/IP/secret scan with JSON, HTML, and PDF reports; fails CI on CRITICAL/HIGH risk
+- **Supply chain**: third-party actions pinned to full commit SHAs, Python/Rust dependency
+  audits, and a CycloneDX SBOM uploaded as a 30-day workflow artifact (generated in Python 3.13 job)
+- **ACVP regression**: pinned NIST ACVP source provenance and exact ML-KEM-512/768/1024 test-case matrix;
+  this is regression evidence, not NIST validation or independent cryptographic certification
 
 ## Documentation
 
@@ -126,6 +156,11 @@ GitHub Actions runs on every push and pull request:
 | `IT_AUDIT.md` | Audit findings (critical/high/medium/low), control testing results, recommendations, audit opinion |
 | `GRC.md` | Governance structure, risk management process, compliance framework, policy framework, incident management, change management |
 | `SECURITY.md` | Security policy, supported versions, vulnerability reporting |
+| `SECURITY_ASSESSMENT_SCOPE.md` | Independent cryptographic and penetration-test scope (not commissioned) |
+| `Week1/tests/ACVP-PROVENANCE.md` | Pinned NIST ACVP vector provenance and regression coverage |
+| `Week1/INDEPENDENT_VALIDATION.md` | Independent ML-KEM validation plan and deployment gate |
+| `week4/KEY_MANAGEMENT.md` | OS keyring, encrypted identity storage, rotation and backups |
+| `week4/INCIDENT_RECOVERY.md` | Compromise response and manual identity recovery procedure |
 | `AGENTS.md` | Agent guidance: test commands, conventions, sensitive files |
 | Each week folder | Its own `README.md` and `REVIEW.md` |
 
@@ -147,4 +182,4 @@ GitHub Actions runs on every push and pull request:
 
 ## License & scope
 
-MIT License. Learning project only — not audited, not for production use.
+MIT License. Learning project only — not audited, not for production use. An independent cryptographic review and penetration test remain mandatory before deployment; no external assessment has been commissioned or completed.

@@ -44,9 +44,13 @@ class NetworkTests(unittest.TestCase):
         return port
 
     def pair(self, port, a=None, b=None):
-        a = Session(port=port, **(a or {}))
+        a, b = dict(a or {}), dict(b or {})
+        for options in (a, b):
+            if options.get("identity"):
+                options.setdefault("identity_password", "network test passphrase")
+        a = Session(port=port, **a)
         time.sleep(0.2)
-        b = Session(port=port, **(b or {}))
+        b = Session(port=port, **b)
         self.addCleanup(a._sock.close)
         self.addCleanup(b._sock.close)
         return a, b

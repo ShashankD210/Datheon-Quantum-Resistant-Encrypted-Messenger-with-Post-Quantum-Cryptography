@@ -61,7 +61,7 @@ Both directions are bound to the full transcript so any alteration of identities
 |----------|-------------|-----------------|
 | Client | Key generation, signing, encryption, safety-number comparison | — |
 | Relay | Availability, pairing two clients, forwarding frames | Confidentiality, integrity, authentication (never sees keys/plaintext) |
-| Identity file (`.key`) | Persisting signing identity across runs; POSIX mode enforced as 0600; symlinks rejected where supported | Seed remains unencrypted; Windows ACLs and parent-directory permissions must be secured by the operator |
+| Identity file (`.key`) | Persisting signing identity across runs in scrypt-derived AES-256-GCM encrypted form; POSIX mode 0600; symlinks rejected where supported | Passphrase management and host compromise remain risks; Windows directory ACLs must be secured by the operator |
 | Pin file (`.pin`) | Remembering verified peer identity | Detecting a genuinely rotated peer key |
 | Web UI / browser | Rendering only | Handling keys (keys stay in the Python process) |
 
@@ -80,13 +80,27 @@ Both directions are bound to the full transcript so any alteration of identities
 - Any unexpected frame → `ValueError` → session closed.
 - Relay tamper demo (`--tamper`) flips a ciphertext byte → receiver detects `InvalidTag` and shows `COMPROMISED`.
 
-## 9. Security limitations (learning project)
+## 9. Channel key evolution and incident recovery
+
+Week 4 derives a new directional AES-GCM key from the current directional key
+using HKDF after every 100 messages. Sequence numbers determine update
+boundaries, so both peers advance at the same point. This is a one-way
+symmetric key chain, not a full DH/KEM ratchet: it cannot recover from
+compromise of the current key, and Python does not guarantee erasure of old
+key bytes. Do not claim post-compromise security.
+
+The manual incident response procedure is documented in
+`week4/INCIDENT_RECOVERY.md`: terminate sessions, remediate endpoints,
+revoke relay credentials, replace compromised identities, notify peers out of
+band, and re-pin only after independent fingerprint verification.
+
+## 10. Security limitations (learning project)
 
 - Not audited; do not use in production.
 - No centralized PKI / certificate transparency; safety numbers are the only authentication.
-- Identity seeds remain unencrypted on disk; POSIX files are created/restricted to 0600 and opened without following symlinks where supported. On Windows, protect the parent directory with an account-only ACL.
-- No key rotation or post-compromise recovery within a session.
-- Week 4 relay applies per-client rate limiting, a concurrent connection cap, and waiting-client idle expiry, but remains unauthenticated and susceptible to room squatting and metadata exposure. Week 3 has room/rate limits but lacks per-IP admission controls.
+- Week 4 supports native OS keyring storage (macOS Keychain, Windows Credential Locker, Linux Secret Service) via `keyring://account`, failing closed on unsupported backends; authenticated encrypted files remain available as fallback.
+- No authenticated fresh-entropy DH/KEM ratchet or automatic post-compromise security; see the periodic symmetric key evolution and manual incident recovery procedure.
+- Week 4 relay applies per-client rate limiting, a concurrent connection cap, and waiting-client idle expiry, but remains unauthenticated. Week 3 uses unique per-user bearer credentials and explicit room creator/invitee membership, caps connections globally and per source IP, and applies per-client rate limits. Non-loopback binds require TLS. A malicious relay can still deny service and observe metadata.
 - Session state is in-memory only; no encrypted disk persistence.
 - Python cannot guarantee memory erasure of key material.
 - BB84 is a classical simulation; it produces no key material for the chat.
@@ -96,7 +110,18 @@ Both directions are bound to the full transcript so any alteration of identities
 ## 10. Dependency and key-file hardening
 
 - Identity and peer-pin files must be regular files; symlinks are rejected where the operating system exposes `O_NOFOLLOW`.
-- POSIX key and pin files are forced to mode `0600` when read or written. This does not encrypt identity seeds.
+- POSIX identity and pin files are restricted to mode `0600`; identity seed contents are encrypted with scrypt-derived AES-256-GCM. Peer pins remain non-secret fingerprints.
 - Windows users must place identity and pin files in a directory protected by a user-only NTFS ACL; Python `chmod` is not an equivalent ACL control.
 - CI runs `pip-audit` against the Python requirement files and `cargo audit` against the Week 1 lockfile. Dependabot checks Python, Cargo, and GitHub Actions dependencies weekly.
 - Dependency audit results are point-in-time advisory checks, not proof that the cryptographic implementation or protocol is secure.
+
+
+## 11. Additional hardening and residual risks
+
+- Week 4 identity seeds can be stored in a native OS keyring or in scrypt/AES-GCM encrypted files. OS keyring unlock policy and host compromise remain trusted dependencies.
+- Identity rotation is explicit and invalidates peer pins. Peers must authenticate the new fingerprint out of band. The manual recovery procedure is in `week4/INCIDENT_RECOVERY.md`.
+- Week 3 room admission uses unique per-user high-entropy credentials, explicit room creation and a named invitee allowlist. The relay stores SHA-256 digests and requires TLS for non-loopback binding. Credentials remain bearer secrets and the relay remains untrusted.
+- Week 3 limits active connections globally and per source IP. Behind a proxy, the WebSocket server sees the proxy address unless a trusted proxy-aware design is implemented; do not trust client-supplied forwarding headers.
+- NIST ACVP vector coverage is pinned to an upstream commit and asserts 240 expected cases. This is not certification or independent cryptographic review.
+- The independent assessment scope is documented in `SECURITY_ASSESSMENT_SCOPE.md`; no external assessment has been commissioned or performed.
+- CI pins third-party actions to full commit SHAs and generates a CycloneDX SBOM artifact from the installed Python environment and Cargo.lock.
