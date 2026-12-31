@@ -10,12 +10,16 @@
 Open the printed link exactly as shown (`127.0.0.1`, not `localhost`).
 
 ## Keep identities and pin your peer
+    export QSECURE_IDENTITY_PASSWORD='a-long-unique-passphrase-from-your-password-manager'
     python web.py --identity alice.key --pin alice-peer.pin
     python terminal.py --identity bob.key --pin bob-peer.pin
 
-Compare safety numbers once and confirm. Later runs are recognised automatically, and a
-different identity closes the session. Delete the pin file only if your peer really
-changed keys. Keep `.key` files private: they are not encrypted.
+Identity files are encrypted with scrypt-derived AES-256-GCM keys. Set the passphrase
+through `QSECURE_IDENTITY_PASSWORD` (or `--identity-password-env`); do not put it in
+command-line arguments or source control. Existing plaintext seed files are migrated
+on first successful load. Read `KEY_MANAGEMENT.md` before migrating, backing up or
+rotating identities. Use `python identity.py rotate --identity alice.key` only after
+making a secure backup; peers must re-verify the new fingerprint out of band.
 
 The relay pairs clients two at a time. Use `web.py --web-port 8002` for a second browser client.
 

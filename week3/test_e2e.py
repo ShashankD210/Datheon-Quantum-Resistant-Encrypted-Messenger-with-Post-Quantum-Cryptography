@@ -1,7 +1,9 @@
 """Runs the real server and two real clients. Run: python test_e2e.py"""
 import asyncio
+import os
 import sys
 
+os.environ["DATHEON_ROOM_TOKEN"] = "e2e-test-room-token-with-at-least-32-characters"
 PIPE = asyncio.subprocess.PIPE
 
 

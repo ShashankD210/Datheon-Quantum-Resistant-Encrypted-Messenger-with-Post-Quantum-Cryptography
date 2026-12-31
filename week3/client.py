@@ -1,6 +1,7 @@
 """End-to-end encrypted chat client: python client.py ROOM [URL]"""
 import asyncio
 import json
+import os
 import sys
 import threading
 
@@ -46,8 +47,10 @@ class Session:
         return text
 
 
-async def handshake(ws, room):
-    await ws.send(json.dumps({"room": room}))
+async def handshake(ws, room, room_token):
+    if not isinstance(room_token, str) or len(room_token) < 32:
+        raise ValueError("DATHEON_ROOM_TOKEN must contain at least 32 characters")
+    await ws.send(json.dumps({"room": room, "token": room_token}))
     while True:
         msg = await ws.recv()
         if isinstance(msg, str) and json.loads(msg)["type"] == "ready":
@@ -67,10 +70,10 @@ def read_stdin(loop, queue):
     loop.call_soon_threadsafe(queue.put_nowait, None)
 
 
-async def main(room, url):
+async def main(room, url, room_token):
     async with connect(url) as ws:
         print("Waiting for the other person...")
-        session = await handshake(ws, room)
+        session = await handshake(ws, room, room_token)
         lines = asyncio.Queue()
         threading.Thread(target=read_stdin, daemon=True,
                          args=(asyncio.get_running_loop(), lines)).start()
@@ -109,10 +112,11 @@ async def main(room, url):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        sys.exit("usage: python client.py ROOM [URL]")
+        sys.exit("usage: set DATHEON_ROOM_TOKEN to a 32+ character secret; python client.py ROOM [URL]")
     try:
         asyncio.run(main(sys.argv[1],
-                         sys.argv[2] if len(sys.argv) > 2 else "ws://127.0.0.1:8765"))
+                         sys.argv[2] if len(sys.argv) > 2 else "ws://127.0.0.1:8765",
+                         os.environ.get("DATHEON_ROOM_TOKEN", "")))
     except KeyboardInterrupt:
         pass
     except ConnectionClosed as e:

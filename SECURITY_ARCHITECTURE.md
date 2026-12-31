@@ -61,7 +61,7 @@ Both directions are bound to the full transcript so any alteration of identities
 |----------|-------------|-----------------|
 | Client | Key generation, signing, encryption, safety-number comparison | — |
 | Relay | Availability, pairing two clients, forwarding frames | Confidentiality, integrity, authentication (never sees keys/plaintext) |
-| Identity file (`.key`) | Persisting signing identity across runs; POSIX mode enforced as 0600; symlinks rejected where supported | Seed remains unencrypted; Windows ACLs and parent-directory permissions must be secured by the operator |
+| Identity file (`.key`) | Persisting signing identity across runs in scrypt-derived AES-256-GCM encrypted form; POSIX mode 0600; symlinks rejected where supported | Passphrase management and host compromise remain risks; Windows directory ACLs must be secured by the operator |
 | Pin file (`.pin`) | Remembering verified peer identity | Detecting a genuinely rotated peer key |
 | Web UI / browser | Rendering only | Handling keys (keys stay in the Python process) |
 
@@ -84,9 +84,9 @@ Both directions are bound to the full transcript so any alteration of identities
 
 - Not audited; do not use in production.
 - No centralized PKI / certificate transparency; safety numbers are the only authentication.
-- Identity seeds remain unencrypted on disk; POSIX files are created/restricted to 0600 and opened without following symlinks where supported. On Windows, protect the parent directory with an account-only ACL.
+- Week 4 identity seeds are stored in scrypt-derived AES-256-GCM encrypted files; POSIX file permissions are restricted to 0600. The passphrase is supplied externally through an environment variable.
 - No key rotation or post-compromise recovery within a session.
-- Week 4 relay applies per-client rate limiting, a concurrent connection cap, and waiting-client idle expiry, but remains unauthenticated and susceptible to room squatting and metadata exposure. Week 3 has room/rate limits but lacks per-IP admission controls.
+- Week 4 relay applies per-client rate limiting, a concurrent connection cap, and waiting-client idle expiry, but remains unauthenticated. Week 3 requires a shared bearer room token, caps connections globally and per source IP, and applies per-client rate limits. The Week 3 relay sees the bearer token during admission; use TLS beyond loopback. A malicious relay can impersonate participants.
 - Session state is in-memory only; no encrypted disk persistence.
 - Python cannot guarantee memory erasure of key material.
 - BB84 is a classical simulation; it produces no key material for the chat.
@@ -96,7 +96,18 @@ Both directions are bound to the full transcript so any alteration of identities
 ## 10. Dependency and key-file hardening
 
 - Identity and peer-pin files must be regular files; symlinks are rejected where the operating system exposes `O_NOFOLLOW`.
-- POSIX key and pin files are forced to mode `0600` when read or written. This does not encrypt identity seeds.
+- POSIX identity and pin files are restricted to mode `0600`; identity seed contents are encrypted with scrypt-derived AES-256-GCM. Peer pins remain non-secret fingerprints.
 - Windows users must place identity and pin files in a directory protected by a user-only NTFS ACL; Python `chmod` is not an equivalent ACL control.
 - CI runs `pip-audit` against the Python requirement files and `cargo audit` against the Week 1 lockfile. Dependabot checks Python, Cargo, and GitHub Actions dependencies weekly.
 - Dependency audit results are point-in-time advisory checks, not proof that the cryptographic implementation or protocol is secure.
+
+
+## 11. Additional hardening and residual risks
+
+- Week 4 identity seeds are encrypted at rest using scrypt and AES-256-GCM. The passphrase must be delivered through a separate secret-management channel; environment variables may still be exposed to privileged local processes.
+- Identity rotation is explicit and invalidates peer pins. Peers must authenticate the new fingerprint out of band. Lost passphrases without backups are unrecoverable.
+- Week 3 room admission uses a shared bearer token with a minimum length of 32 characters. The relay sees the token at join time; this is not end-user authentication and does not protect against a malicious relay.
+- Week 3 limits active connections globally and per source IP. Behind a proxy, the WebSocket server sees the proxy address unless a trusted proxy-aware design is implemented; do not trust client-supplied forwarding headers.
+- NIST ACVP vector coverage is pinned to an upstream commit and asserts 240 expected cases. This is not certification or independent cryptographic review.
+- The independent assessment scope is documented in `SECURITY_ASSESSMENT_SCOPE.md`; no external assessment has been commissioned or performed.
+- CI pins third-party actions to full commit SHAs and generates a CycloneDX SBOM artifact from the installed Python environment and Cargo.lock.
