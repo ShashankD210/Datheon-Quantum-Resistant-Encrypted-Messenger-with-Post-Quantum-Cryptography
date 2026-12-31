@@ -150,3 +150,11 @@ Recommended administrator change, to be applied and tested by a repository owner
 5. Test the ruleset with a low-risk PR and verify that direct pushes and incomplete checks are blocked as intended.
 
 These are recommendations, not applied settings. The available GitHub connection supports ruleset reads but not administrative ruleset writes, and the main branch-protection endpoint returned HTTP 403. No repository security setting has been changed by this review. An administrator must apply the configuration and attach evidence before the gate can be marked complete.
+
+## 10. Main branch API cross-check after PR #31 (2026-12-31)
+
+After PR #31 merged, a fresh read of the main branch endpoint returned main at `b416f22052fc4ee52148673f44ad825649277b57`. The branch response included `protected: true`, but its embedded protection summary reported `enabled: false`, with required-status-check enforcement `off` and no contexts. A direct read of `/branches/main/protection` returned HTTP 403 to the connected integration. Because these signals are inconsistent and the detailed endpoint is inaccessible, this integration cannot certify the effective branch protection state. Treat required PR, review and status-check enforcement as UNVERIFIED until a repository administrator checks the GitHub Settings UI and records the actual ruleset/branch-protection evidence.
+
+A repository query returned no open pull requests after PR #31 merged. The merge does not itself establish that the main-branch protections are configured. Keep the governance release gate open until the administrator verifies (1) PR-only changes/direct-push restriction, (2) required successful CI contexts from a completed current workflow, (3) appropriate independent review, (4) force-push/deletion restrictions, and (5) a separate `v*` tag ruleset.
+
+The merge-triggered main CI run `52955940615` was in progress at the time of this snapshot. Do not configure required status checks from this partial run; confirm exact check names after a successful complete run.
