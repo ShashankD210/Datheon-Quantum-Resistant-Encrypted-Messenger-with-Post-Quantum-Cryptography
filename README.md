@@ -271,3 +271,26 @@ The initial custom advanced CodeQL workflow conflicted with the repository's ena
 ### Release workflow safeguards
 
 The release provenance workflow now runs only for version tags matching strict SemVer 2.0.0 with a `v` prefix, including optional prerelease/build metadata. The validator rejects malformed identifiers and numeric leading zeroes in the version core/prerelease. A dispatch against a branch is skipped. The workflow has a 30-minute job timeout and per-ref concurrency that does not cancel an in-flight provenance run. This reduces accidental non-release attestations and interrupted evidence generation; it does not replace protected tag rules, release approval or verification of the resulting attestations.
+
+
+### Current repository baseline (2026-12-31)
+
+PR [#24](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/24)
+has been merged into `main` as merge commit
+`c2d95aeee3b87e68eef16083a2b1fc802ba21ad1`. Its pull-request CI run
+[52924744060](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52924744060)
+completed successfully with all six configured jobs passing: Rust, Python 3.11,
+Python 3.13, and native keyring tests on Ubuntu, Windows and macOS.
+
+The post-merge `main` push run
+[52925280576](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52925280576)
+was still in progress at the time this status was recorded; its Rust job had not
+completed. Do not treat the PR run as a substitute for the post-merge push run.
+Check the linked run for its final result before relying on main-branch CI.
+
+The repository ruleset API still reports the active `Intern` branch ruleset
+(`deletion` and `non_fast_forward` only). The connected integration cannot read
+the detailed main-branch protection endpoint, so required reviews and status checks
+remain administrator-verification items. The two open Dependabot pull requests
+for `getrandom` and `sha3` also remain separate dependency-review work; they
+have not been merged as part of this baseline update.
