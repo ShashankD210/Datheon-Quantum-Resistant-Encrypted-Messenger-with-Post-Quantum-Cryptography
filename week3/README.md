@@ -1,26 +1,68 @@
-# Zero-knowledge WebSocket relay
+# User-authenticated WebSocket relay
 
     pip install -r requirements.txt
     python test_relay.py
     python test_e2e.py         # stop any running server first
-    python server.py            # terminal 1
-    export DATHEON_ROOM_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-    python client.py myroom     # terminal 2
-    python client.py myroom     # terminal 3 (same token, securely shared)
 
-Needs Python 3.9 or later.
+## Configure user credentials
 
-## How it works
-1. Both clients join with the same room bearer token (at least 32 characters). The relay stores a SHA-256 digest and rejects a mismatched token before pairing.
-2. They swap X25519 public keys and derive one AES-256-GCM key per direction.
-3. Users compare the safety code, which exposes a swapped key.
-4. The server forwards binary frames without reading them.
+The relay uses unique, high-entropy per-user credentials. The server stores only
+SHA-256 digests in `DATHEON_RELAY_USERS`; clients receive their own credential
+through a secret manager/environment injection. Generate independent secrets:
 
-## Limits
-- The server still sees IP addresses, room names, timing and message sizes.
-- It listens on localhost only. For real use, put it behind TLS (wss://).
-- Room admission uses a shared bearer token; the relay sees it during admission. Use TLS (wss://) outside loopback/trusted isolated networks. This is not user identity or protection from a malicious relay.
-- The server caps concurrent connections globally and per source IP; reverse-proxy deployments must correctly preserve trusted client IP information.
-- No account identity, authenticated room creation, token rotation/revocation registry, or relay-resistant authentication is implemented.
-- Keys last for one session and are not ratcheted.
-- This is a learning project and has not been security audited.
+```sh
+export ALICE_CRED="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export BOB_CRED="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export DATHEON_RELAY_USERS="$(python -c 'import os,json,hashlib; print(json.dumps({u:hashlib.sha256(os.environ[k].encode()).hexdigest() for u,k in [("alice","ALICE_CRED"),("bob","BOB_CRED")]}))')"
+python server.py
+```
+
+The account registry is a JSON object mapping usernames to lowercase SHA-256
+hex digests. Keep the registry private and rotate a user's credential by
+generating a new random value and replacing its digest. Do not put raw user
+credentials in the server registry or source control.
+
+## Create and join an invited room
+
+Room creation is explicit. The creator names one registered invitee; only those
+two authenticated usernames can join the room. The room is not implicitly
+created by the first joiner, preventing room-name squatting.
+
+Creator (Alice):
+
+```sh
+DATHEON_RELAY_USERNAME=alice DATHEON_RELAY_CREDENTIAL="$ALICE_CRED" \
+DATHEON_ROOM_INVITEE=bob python client.py create myroom
+```
+
+Invitee (Bob):
+
+```sh
+DATHEON_RELAY_USERNAME=bob DATHEON_RELAY_CREDENTIAL="$BOB_CRED" \
+python client.py join myroom
+```
+
+Both clients compare the safety code out of band before sending messages.
+
+## TLS and network exposure
+
+The relay defaults to loopback. If binding to a non-loopback interface, it
+requires `DATHEON_TLS_CERT` and `DATHEON_TLS_KEY` and enforces TLS 1.2+.
+Set `DATHEON_RELAY_HOST=0.0.0.0` only behind an appropriately secured network
+and use a `wss://host:8765` client URL. Never send credentials over plain
+`ws://` on an untrusted network.
+
+## Security controls and limits
+
+- Per-user random bearer credentials; constant-time digest comparison.
+- Explicit create/join; creator and one named invitee are the only room members.
+- Duplicate room creation, nonexistent room joins, wrong credentials and
+  non-invited accounts are rejected.
+- Global and per-source-IP connection limits and per-client message rate limits.
+- The relay still sees usernames, room names, IPs, timing and message sizes.
+- A compromised relay can deny service and observe metadata; E2E encryption and
+  out-of-band safety-code comparison remain required.
+- User credentials are bearer secrets, not a complete account/identity system;
+  use TLS, rotate credentials after suspected exposure, and keep registry
+  configuration in a protected secret-management system.
+- This is a learning project and has not been independently security audited.
