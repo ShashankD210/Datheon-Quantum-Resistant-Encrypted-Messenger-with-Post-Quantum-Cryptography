@@ -54,9 +54,9 @@ Rust, and native keyring on Ubuntu, Windows and macOS).
 
 The post-merge push workflow run
 [52925280576](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52925280576)
-was in progress when checked, with the Rust job still running. This run must be
-checked for its final conclusion independently. CI evidence remains scoped to the
-exact commit and runner configuration and cannot satisfy any external release gate.
+subsequently completed with GitHub conclusion `success`. This evidence applies only
+to the merged `main` commit and its runner configuration; it cannot satisfy any
+external release gate. The current documentation PR requires its own checks.
 
 The active repository ruleset observed through the API is `Intern`, with only
 branch deletion and non-fast-forward restrictions. The detailed main branch
