@@ -378,3 +378,8 @@ This entry supersedes earlier PR #28 and Dependabot status snapshots above. The 
 - The PR CodeQL warning about missing Rust default-setup configuration remains an administrator follow-up. A neutral aggregate result is not proof of complete Rust scanning coverage.
 
 The documentation PR contains no dependency or cryptographic implementation changes. External ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing, production PCS approval, verified repository security settings, live SIEM receipt and tagged-release attestation verification remain release blockers.
+
+
+#### Branch and tag governance follow-up (2026-12-31)
+
+A fresh read of active repository ruleset `30953712` found only branch deletion and non-fast-forward protections; the returned ruleset did not require pull requests, approvals or CI checks. No tag-targeting ruleset was returned. The GitHub connection cannot write administrative rulesets, and reading main branch protection returned HTTP 403. The repository owner must apply and verify the recommended main-branch required-PR/check rules and a separate `v*` tag ruleset in `.github/SECURITY_SETTINGS.md`. These controls are not claimed as applied.
