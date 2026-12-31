@@ -86,7 +86,7 @@ Both directions are bound to the full transcript so any alteration of identities
 - No centralized PKI / certificate transparency; safety numbers are the only authentication.
 - Identity seeds remain unencrypted on disk; POSIX files are created/restricted to 0600 and opened without following symlinks where supported. On Windows, protect the parent directory with an account-only ACL.
 - No key rotation or post-compromise recovery within a session.
-- Relays are unauthenticated and remain susceptible to room squatting/metadata exposure; deployment-level abuse controls and authenticated access are not implemented.
+- Week 4 relay applies per-client rate limiting, a concurrent connection cap, and waiting-client idle expiry, but remains unauthenticated and susceptible to room squatting and metadata exposure. Week 3 has room/rate limits but lacks per-IP admission controls.
 - Session state is in-memory only; no encrypted disk persistence.
 - Python cannot guarantee memory erasure of key material.
 - BB84 is a classical simulation; it produces no key material for the chat.
