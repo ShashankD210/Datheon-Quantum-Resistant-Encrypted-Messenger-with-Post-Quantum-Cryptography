@@ -13,6 +13,14 @@ the cryptography provider do not promise reliable zeroization of old key bytes.
 Do not describe this mechanism as a Double Ratchet, post-compromise security (PCS),
 or recovery after compromise. Do not enable it for sensitive production use.
 
+The repository also contains an experimental Week 2 X25519 + ML-KEM-768 ratchet
+prototype. Its review (`week2/REVIEW.md`) identifies that its initial setup does
+not authenticate identities and that a state-stealing attacker who can also send
+or alter messages may impersonate a participant and remain in the conversation.
+The prototype's passive-observer recovery test is not proof of robust PCS. It is
+not independently reviewed and must not be transplanted into Week 4 or promoted
+to production as a substitute for the reviewed protocol/library required below.
+
 ## 2. Required target architecture
 
 The replacement must be a reviewed, interoperable state machine built around an
@@ -70,8 +78,10 @@ reviewed protocol specification and independently reviewed before coding.
 
 ## 4. Implementation and validation plan
 
-- Select and document a maintained Double Ratchet specification/library and
-  verify its license, maintenance status, security advisories and interoperability.
+- Select and document a maintained, independently reviewed Double Ratchet
+  specification/library and verify its license, maintenance status, security
+  advisories, supported platforms and interoperability. The Week 2 prototype is
+  not the selected production implementation.
 - Decide whether the hybrid post-quantum handshake is retained and precisely
   define how its output initializes the ratchet root key. Do not invent a
   proprietary hybrid ratchet.
