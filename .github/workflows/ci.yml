@@ -53,6 +53,14 @@ jobs:
         run: |
           cd week4 && python -m unittest test_network.py -v
 
+      - name: Install scanner dependencies
+        run: |
+          pip install reportlab jinja2 yara requests
+
+      - name: Run security scanner
+        run: |
+          python scripts/scan_secrets.py
+
   rust:
     runs-on: ubuntu-latest
     steps:
