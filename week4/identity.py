@@ -12,8 +12,8 @@ def main():
     parser.add_argument("--password-env", default="QSECURE_IDENTITY_PASSWORD")
     args = parser.parse_args()
     password = os.environ.get(args.password_env)
-    if not password:
-        parser.error(f"set {args.password_env} before running identity maintenance")
+    if not args.identity.startswith("keyring://") and not password:
+        parser.error(f"set {args.password_env} before using an encrypted-file identity")
     if args.action == "rotate":
         public = rotate_identity(args.identity, password)
         print("Identity rotated. New fingerprint:", fingerprint(public))
