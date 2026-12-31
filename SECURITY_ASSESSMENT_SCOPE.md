@@ -96,3 +96,15 @@ These project-authored controls are evidence for an assessor to test, not an
 independent assessment. The owner must still commission cross-implementation
 ML-KEM validation, independent cryptographic review and an authorized external
 penetration test. No assessor has been engaged or report issued.
+
+
+## Explicit post-compromise security boundary
+
+Week 2's prototype is not an independently reviewed production ratchet and
+must not be represented as closing the Week 4 PCS gap. Its current setup
+requires an externally supplied shared secret and authenticated peer public
+keys, while the module itself does not implement identity authentication. Its
+review further warns that an attacker able to send or alter messages may
+impersonate a participant and remain in the session. Assessors must evaluate
+these limits against the intended threat model and independently review any
+replacement protocol/library integration.

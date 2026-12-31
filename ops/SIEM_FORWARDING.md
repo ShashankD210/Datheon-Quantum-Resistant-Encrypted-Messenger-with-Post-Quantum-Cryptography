@@ -77,13 +77,13 @@ Vector version and schema supported by the installed release. Provision the
 certificate paths through host configuration management.
 
 ```toml
-[sources.d theon_journal]
+[sources.datheon_journal]
 type = "journald"
 include_units = ["datheon-relay.service"]
 
 [transforms.allowlisted_events]
 type = "remap"
-inputs = ["d theon_journal"]
+inputs = ["datheon_journal"]
 source = '''
 . = {
   "timestamp": .timestamp,

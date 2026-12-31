@@ -117,3 +117,21 @@ Release remains blocked pending:
 
 Track assessor identity, signed scope, report, finding owners and retest evidence separately.
 Do not place confidential assessor reports or exploit details in public repository issues.
+
+
+## 8. Observed repository settings snapshot (2026-12-31)
+
+The connected GitHub integration could read the repository ruleset collection and
+the detail for ruleset `30953712` (`Intern`). It is active, targets branches,
+and its only API-visible rules are `deletion` and `non_fast_forward`, with
+`~ALL` included refs. It does not enforce pull requests, required reviews or
+required status checks. No tag-targeting ruleset was present in the returned
+repository ruleset collection.
+
+The integration received HTTP 403 when reading
+`GET /repos/OWNER/REPOSITORY/branches/main/protection`. This is an access
+limitation, not proof that branch protection is absent. A repository
+administrator must inspect the UI, apply the controls in this runbook and
+retain evidence. Do not infer secret-scanning, push-protection, Dependabot or
+CodeQL status from this ruleset snapshot; those settings were not verified by
+this read.
