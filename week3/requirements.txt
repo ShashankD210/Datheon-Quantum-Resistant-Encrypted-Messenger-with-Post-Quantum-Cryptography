@@ -1,2 +1,2 @@
-websockets>=13
+websockets>=17.4
 cryptography==51.0.1
