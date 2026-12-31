@@ -32,3 +32,13 @@ A release candidate must identify one immutable commit SHA. Mark PASS only after
 | SIEM forwarding | NOT DEPLOYED | No destination receipt | SIEM owner |
 
 Keep confidential reports in access-controlled evidence storage, not public issues or commits. Retain non-sensitive report IDs, assessed commit, disposition and remediation references here. The project owner must commission assessors, authorize infrastructure, deploy operations and obtain approvals.
+
+## Repository CI evidence (not an external release gate)
+
+GitHub Actions run [52924301282](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52924301282)
+completed successfully against commit `c1e0aad237164d2a1b9efa421cca0ef9947766b6`.
+All six configured jobs passed: Python 3.11, Python 3.13, Rust, and native keyring
+smoke tests on Ubuntu, Windows and macOS. This result applies only to that exact commit;
+it does not establish independent cryptographic assurance, external penetration testing,
+production PCS, administrator configuration, SIEM deployment or tagged-release provenance.
+Any later commit requires its own applicable CI evidence.
