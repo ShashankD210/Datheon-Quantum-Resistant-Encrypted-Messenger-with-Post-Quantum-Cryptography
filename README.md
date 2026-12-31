@@ -148,15 +148,20 @@ A green workflow demonstrates only that the configured checks passed for that co
 runner environment. It is not a capacity benchmark, cryptographic certification, independent
 security review, or validation of an operator's host configuration.
 
-## Repository governance baseline
+## Repository governance and GitHub security settings
 
-Repository-level controls are separate from workflow code. The current main-branch metadata
-does not show required status checks being enforced. Before accepting changes into `main`,
-configure the protections in [`.github/BRANCH_PROTECTION.md`](.github/BRANCH_PROTECTION.md):
-require pull requests, require the CI matrix checks, require branches to be up to date,
-block force-pushes and branch deletion, and enable conversation resolution. Apply the same
-review discipline to release tags. These settings must be enabled in GitHub repository
-settings by an administrator; a documentation change does not activate them.
+Repository-level controls are separate from workflow code. Configure and periodically verify
+the protections in [`.github/BRANCH_PROTECTION.md`](.github/BRANCH_PROTECTION.md) and
+[`.github/SECURITY_SETTINGS.md`](.github/SECURITY_SETTINGS.md). The administrator checklist
+covers required PR reviews and CI checks, strict up-to-date branches, conversation resolution,
+force-push/deletion restrictions, release-tag protection, private vulnerability reporting,
+secret scanning and push protection, dependency alerts, Actions permissions and secret access.
+
+These are GitHub-hosted settings and cannot be activated by committing documentation. The
+connected repository integration did not have permission to verify or change all administrative
+settings; do not interpret the checklists as evidence that those controls are enabled. The
+latest governance PR (#18) was merged and its CI run completed successfully:
+[CI run 52917244186](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52917244186).
 
 ## Mandatory external release gates — not completed
 
@@ -170,7 +175,9 @@ The following activities remain **NOT PERFORMED / NOT COMMISSIONED**:
 
 These require qualified independent assessors, written scope and rules of engagement,
 authorized test infrastructure, remediation and retesting. The repository includes
-[SECURITY_ASSESSMENT_SCOPE.md](SECURITY_ASSESSMENT_SCOPE.md) as a handoff document.
+[SECURITY_ASSESSMENT_SCOPE.md](SECURITY_ASSESSMENT_SCOPE.md) as a handoff document and
+[.github/RELEASE_GATE_EVIDENCE.md](.github/RELEASE_GATE_EVIDENCE.md) as a controlled
+acceptance/evidence checklist.
 Do not deploy with real sensitive data until these gates are completed and findings resolved.
 
 ## Operational security
@@ -203,6 +210,8 @@ Do not deploy with real sensitive data until these gates are completed and findi
 | `week4/INCIDENT_RECOVERY.md` | Compromise and recovery procedure |
 | `ops/README.md` | Audit-log forwarding and operations |
 | `.github/BRANCH_PROTECTION.md` | GitHub branch and release-tag governance checklist |
+| `.github/SECURITY_SETTINGS.md` | GitHub security settings and release-attestation verification procedure |
+| `.github/RELEASE_GATE_EVIDENCE.md` | Evidence and sign-off criteria for independent release gates |
 
 ## License
 
