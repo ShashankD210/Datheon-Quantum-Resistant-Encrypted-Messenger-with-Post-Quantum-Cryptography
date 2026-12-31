@@ -51,6 +51,14 @@ class NetworkTests(unittest.TestCase):
         self.addCleanup(b._sock.close)
         return a, b
 
+    def test_idle_timeout_closes_without_deadlock(self):
+        a, b = self.pair(self.relay())
+        self.assertTrue(wait(lambda: a.channel and b.channel))
+        a._idle_close()
+        self.assertEqual(a.status, "IDLE_TIMEOUT")
+        self.assertIsNone(a.channel)
+        self.assertFalse(a.verified)
+
     def test_delivery_limit_and_close(self):
         a, b = self.pair(self.relay())
         self.assertTrue(wait(lambda: a.channel and b.channel))

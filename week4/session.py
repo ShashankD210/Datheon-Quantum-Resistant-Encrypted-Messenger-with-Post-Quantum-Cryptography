@@ -8,7 +8,8 @@ import time
 from qcrypto import Handshake, fingerprint, load_identity
 
 MAX_CHARS = 2000
-IDLE_TIMEOUT = 300  # seconds of inactivity before session closes
+MAX_EVENTS = 500
+IDLE_TIMEOUT = 300
 
 
 def add_arguments(ap):
@@ -32,16 +33,18 @@ class Session:
         self.status = "waiting for peer"
         self.safety = ""
         self.verified = False
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
+        self._closed = False
         self._hs = Handshake(load_identity(identity) if identity else None)
         self._pin = pathlib.Path(pin) if pin else None
         self._sock = socket.create_connection((host, port))
-        self._last_activity = time.monotonic()
         self._idle_timer = None
         self._start_idle_timer()
         threading.Thread(target=self._read, daemon=True).start()
 
     def _start_idle_timer(self):
+        if self._closed:
+            return
         if self._idle_timer is not None:
             self._idle_timer.cancel()
         self._idle_timer = threading.Timer(IDLE_TIMEOUT, self._idle_close)
@@ -49,16 +52,16 @@ class Session:
         self._idle_timer.start()
 
     def _idle_close(self):
-        with self._lock:
-            self._close("IDLE_TIMEOUT", "Session closed due to inactivity.")
+        self._close("IDLE_TIMEOUT", "Session closed due to inactivity.")
 
     def _reset_idle_timer(self):
-        self._last_activity = time.monotonic()
         self._start_idle_timer()
 
     def log(self, kind, text, wire=""):
         self.events.append({"t": time.strftime("%H:%M:%S"), "kind": kind,
                             "text": text, "wire": wire})
+        if len(self.events) > MAX_EVENTS:
+            del self.events[:len(self.events) - MAX_EVENTS]
 
     def _write(self, obj):
         self._sock.sendall((json.dumps(obj) + "\n").encode())
@@ -84,8 +87,12 @@ class Session:
         try:
             for line in self._sock.makefile("r", encoding="utf-8"):
                 msg = json.loads(line)
+                if not isinstance(msg, dict):
+                    raise ValueError("frame must be a JSON object")
                 kind = msg["type"]
                 with self._lock:
+                    if self._closed:
+                        return
                     self._reset_idle_timer()
                     if kind == "role" and msg["role"] == "initiator":
                         self._write(self._hs.hello())
@@ -100,12 +107,15 @@ class Session:
                     else:
                         raise ValueError(f"unexpected frame: {kind}")
             self._close("peer disconnected", "Connection closed.")
-        except Exception as exc:  # fail closed on any verification error
+        except Exception as exc:
             self._close("COMPROMISED", "Security check failed "
                         f"({type(exc).__name__}). Session closed.")
 
     def _close(self, status, text):
         with self._lock:
+            if self._closed:
+                return
+            self._closed = True
             if self._idle_timer is not None:
                 self._idle_timer.cancel()
                 self._idle_timer = None
@@ -120,7 +130,7 @@ class Session:
 
     def send(self, text):
         with self._lock:
-            if not self.channel:
+            if not self.channel or self._closed:
                 self.log("alert", "No secure channel. Message not sent.")
                 return
             if len(text) > MAX_CHARS:
@@ -130,14 +140,14 @@ class Session:
                 frame = self.channel.encrypt(text)
                 self._write(frame)
             except (OSError, UnicodeError):
-                self.log("alert", "Message could not be sent.")
+                self._close("CONNECTION_ERROR", "Message could not be sent; session closed.")
                 return
             self.log("me", text, frame["ct"])
             self._reset_idle_timer()
 
     def confirm(self):
         with self._lock:
-            if self.channel:
+            if self.channel and not self._closed:
                 self.verified = True
                 self.status = "encrypted, identity verified by user"
                 if self._pin:

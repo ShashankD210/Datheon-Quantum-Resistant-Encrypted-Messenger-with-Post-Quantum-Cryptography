@@ -1,21 +1,33 @@
 # Security Policy
 
-## Supported Versions
+## Project security status
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Datheon is an educational and research project. It has not undergone an
+independent security audit and is not supported for production use or for
+protecting sensitive information.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+There are currently no formally supported release versions. The default
+branch may contain experimental code and breaking changes.
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please do not disclose exploitable vulnerabilities in public issues or pull
+requests.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+If GitHub private vulnerability reporting is enabled for this repository,
+use the repository's **Security → Advisories → Report a vulnerability**
+workflow. Otherwise, contact the repository owner privately through GitHub
+before sharing technical details.
+
+A useful report includes:
+- Affected commit or file and the relevant configuration.
+- Reproduction steps and the impact, without exposing real user data.
+- Any suggested mitigation, if known.
+
+Please allow reasonable time for investigation and remediation before public
+disclosure. No response-time or remediation-time SLA is currently offered.
+
+## Sensitive material
+
+Never include private identity seeds, peer pin files, access tokens, passwords,
+or real message contents in issues, logs, screenshots, or test fixtures.
