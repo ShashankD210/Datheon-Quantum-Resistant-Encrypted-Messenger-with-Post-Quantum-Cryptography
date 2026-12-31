@@ -15,9 +15,11 @@ fn arr(v: &[u8]) -> [u8; 32] {
 fn nist_vectors() {
     let text = std::fs::read_to_string("tests/vectors.txt").expect("run fetch_vectors.py");
     let mut count = 0;
+    let mut distribution = std::collections::BTreeMap::new();
     for line in text.lines() {
         let mut it = line.split(' ');
         let (kind, size) = (it.next().unwrap(), it.next().unwrap());
+        *distribution.entry((kind.to_string(), size.to_string())).or_insert(0usize) += 1;
         let f: Vec<Vec<u8>> = it.map(hex).collect();
         let p = match size {
             "512" => ML_KEM_512,
@@ -45,8 +47,19 @@ fn nist_vectors() {
         }
         count += 1;
     }
-    assert!(count >= 240, "only {count} vectors");
-    println!("{count} vectors passed");
+    assert_eq!(count, 240, "unexpected NIST ACVP vector count");
+    for kind in ["keyGen", "encapsulation"] {
+        for size in ["512", "768", "1024"] {
+            assert_eq!(distribution.get(&(kind.to_string(), size.to_string())), Some(&25));
+        }
+    }
+    for kind in ["decapsulation", "encapsulationKeyCheck", "decapsulationKeyCheck"] {
+        for size in ["512", "768", "1024"] {
+            assert_eq!(distribution.get(&(kind.to_string(), size.to_string())), Some(&10));
+        }
+    }
+    assert_eq!(distribution.len(), 15, "unexpected ACVP vector categories");
+    println!("{count} pinned NIST ACVP vectors passed");
 }
 
 #[test]
