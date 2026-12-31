@@ -64,7 +64,8 @@ _IDENTITY_SALT_BYTES = 16
 _IDENTITY_NONCE_BYTES = 12
 _KEYRING_SERVICE = "datheon.qsecure.identity"
 _KEYRING_ACCOUNT_RE = re.compile(r"^[A-Za-z0-9_.@+-]{1,128}$")
-CHANNEL_REKEY_INTERVAL = 100\n_OS_KEYRING_MODULES = {
+CHANNEL_REKEY_INTERVAL = 100
+_OS_KEYRING_MODULES = {
     "keyring.backends.SecretService",
     "keyring.backends.Windows",
     "keyring.backends.macOS",
