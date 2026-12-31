@@ -148,6 +148,16 @@ A green workflow demonstrates only that the configured checks passed for that co
 runner environment. It is not a capacity benchmark, cryptographic certification, independent
 security review, or validation of an operator's host configuration.
 
+## Repository governance baseline
+
+Repository-level controls are separate from workflow code. The current main-branch metadata
+does not show required status checks being enforced. Before accepting changes into `main`,
+configure the protections in [`.github/BRANCH_PROTECTION.md`](.github/BRANCH_PROTECTION.md):
+require pull requests, require the CI matrix checks, require branches to be up to date,
+block force-pushes and branch deletion, and enable conversation resolution. Apply the same
+review discipline to release tags. These settings must be enabled in GitHub repository
+settings by an administrator; a documentation change does not activate them.
+
 ## Mandatory external release gates — not completed
 
 The following activities remain **NOT PERFORMED / NOT COMMISSIONED**:
@@ -192,6 +202,7 @@ Do not deploy with real sensitive data until these gates are completed and findi
 | `week4/KEY_MANAGEMENT.md` | Identity storage and lifecycle |
 | `week4/INCIDENT_RECOVERY.md` | Compromise and recovery procedure |
 | `ops/README.md` | Audit-log forwarding and operations |
+| `.github/BRANCH_PROTECTION.md` | GitHub branch and release-tag governance checklist |
 
 ## License
 
