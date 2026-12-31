@@ -1,11 +1,12 @@
 import os
+import stat
 import tempfile
 import unittest
 
 from cryptography.exceptions import InvalidSignature, InvalidTag
 
 from bb84 import run_bb84
-from qcrypto import Handshake, b64, load_identity, unb64
+from qcrypto import Handshake, b64, load_identity, load_pin, save_pin, unb64
 
 
 def pair():
@@ -58,6 +59,28 @@ class SecurityTests(unittest.TestCase):
             path = os.path.join(d, "me.key")
             first = Handshake(load_identity(path)).identity
             self.assertEqual(first, Handshake(load_identity(path)).identity)
+
+    def test_identity_file_permissions_and_pin_persistence(self):
+        with tempfile.TemporaryDirectory() as d:
+            key_path = os.path.join(d, "identity.key")
+            pin_path = os.path.join(d, "peer.pin")
+            load_identity(key_path)
+            save_pin(pin_path, "a" * 64)
+            self.assertEqual(load_pin(pin_path), "a" * 64)
+            if os.name == "posix":
+                self.assertEqual(stat.S_IMODE(os.stat(key_path).st_mode), 0o600)
+                self.assertEqual(stat.S_IMODE(os.stat(pin_path).st_mode), 0o600)
+
+    @unittest.skipUnless(hasattr(os, "symlink") and hasattr(os, "O_NOFOLLOW"),
+                         "symlink protection is not available")
+    def test_identity_symlink_is_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            target = os.path.join(d, "target.key")
+            link = os.path.join(d, "link.key")
+            load_identity(target)
+            os.symlink(target, link)
+            with self.assertRaises(OSError):
+                load_identity(link)
 
     def test_bb84(self):
         self.assertEqual(run_bb84()["qber"], 0)
