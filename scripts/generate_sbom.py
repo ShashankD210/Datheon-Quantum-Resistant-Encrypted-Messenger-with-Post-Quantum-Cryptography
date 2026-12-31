@@ -76,7 +76,8 @@ def main():
         "serialNumber": "urn:uuid:" + str(uuid.uuid4()), "version": 1,
         "metadata": {
             "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(),
-            "tools": [{"vendor": "Datheon project", "name": "generate_sbom.py", "version": "1"}],
+            "tools": {"components": [{"type": "application", "publisher": "Datheon project",
+                                      "name": "generate_sbom.py", "version": "1"}]},
             "component": {"type": "application", "name": "Datheon", "version": "source-tree",
                           "bom-ref": root_ref}
         },
