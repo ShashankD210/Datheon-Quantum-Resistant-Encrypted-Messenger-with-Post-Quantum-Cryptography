@@ -18,9 +18,20 @@ python server.py
 ```
 
 The account registry is a JSON object mapping usernames to lowercase SHA-256
-hex digests. Keep the registry private and rotate a user's credential by
-generating a new random value and replacing its digest. Do not put raw user
-credentials in the server registry or source control.
+hex digests. Keep the registry private and rotate or revoke a user's credential
+by replacing or removing its digest. For expiry, use an object entry with sha256 and
+optional expires_at Unix timestamp. Prefer DATHEON_RELAY_USERS_FILE outside the
+repository with POSIX mode 0600. Atomically replace the file and send SIGHUP;
+changed or removed credentials have active sessions disconnected. A five-second
+sweeper closes expired sessions. On Windows restart the relay after updates.
+Environment JSON requires restart and remains supported for compatibility. Never put raw credentials in source
+control.
+
+The relay emits JSON audit events for authentication success/failure, room
+admission decisions, connection-limit rejections and disconnects. Events include
+source IP and, after successful authentication, username. They never include
+credentials, room names or ciphertext. Protect logs as sensitive operational data
+and apply retention/access controls at the host or log collector.
 
 ## Create and join an invited room
 
@@ -66,3 +77,12 @@ and use a `wss://host:8765` client URL. Never send credentials over plain
   use TLS, rotate credentials after suspected exposure, and keep registry
   configuration in a protected secret-management system.
 - This is a learning project and has not been independently security audited.
+
+
+## Resource exhaustion and audit operations
+
+Run python load_test.py for a bounded local admission-limit smoke test. This
+verifies per-source-IP connection rejection only; it is not a throughput or
+production capacity benchmark. The relay emits structured JSON to stdout.
+Forward service logs to the central SIEM over mutually authenticated TLS,
+restrict access, and apply approved retention and alerting. See ops/README.md.

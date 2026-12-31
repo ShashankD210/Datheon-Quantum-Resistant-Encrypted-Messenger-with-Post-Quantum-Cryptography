@@ -55,6 +55,13 @@ class NetworkTests(unittest.TestCase):
         self.addCleanup(b._sock.close)
         return a, b
 
+    def test_week4_relay_refuses_remote_bind(self):
+        result = subprocess.run(
+            [sys.executable, os.path.join(HERE, "relay.py"), "--host", "0.0.0.0"],
+            capture_output=True, text=True, timeout=5)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("remote binding is disabled", result.stderr)
+
     def test_idle_timeout_closes_without_deadlock(self):
         a, b = self.pair(self.relay())
         self.assertTrue(wait(lambda: a.channel and b.channel))
@@ -134,6 +141,12 @@ class NetworkTests(unittest.TestCase):
                 return e.code
 
         self.assertEqual(status("/state"), 200)
+        req = urllib.request.Request(f"http://127.0.0.1:{web_port}/state", headers={"X-Token": token})
+        with urllib.request.urlopen(req, timeout=3) as response:
+            self.assertEqual(response.headers.get("X-Frame-Options"), "DENY")
+            self.assertEqual(response.headers.get("X-Content-Type-Options"), "nosniff")
+            self.assertEqual(response.headers.get("Cross-Origin-Resource-Policy"), "same-origin")
+            self.assertIn("camera=()", response.headers.get("Permissions-Policy", ""))
         self.assertEqual(status("/state", tok="wrong"), 403)
         self.assertEqual(status("/send", b"not json"), 400)
         self.assertEqual(status("/send", b"[1]"), 400)

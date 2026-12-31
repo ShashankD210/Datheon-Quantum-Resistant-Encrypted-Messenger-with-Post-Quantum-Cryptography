@@ -1,0 +1,28 @@
+[Unit]
+Description=Datheon Week 3 encrypted messenger relay
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=datheon
+Group=datheon
+WorkingDirectory=/opt/datheon/week3
+EnvironmentFile=/etc/datheon/relay.env
+ExecStart=/opt/datheon/venv/bin/python /opt/datheon/week3/server.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictSUIDSGID=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=datheon-relay
+[Install]
+WantedBy=multi-user.target

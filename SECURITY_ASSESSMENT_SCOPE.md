@@ -82,3 +82,17 @@ privacy, or production-grade abuse resistance.
 a qualified independent assessor. The project owner must select an assessor,
 agree scope and rules of engagement, authorize test infrastructure, and fund
 the engagement.
+
+
+## Added controls and remaining external engagement
+
+The repository now has an expiring Week 3 credential registry, SIGHUP reload and
+active-session revocation; Week 4 is explicitly loopback-only; CI includes bounded
+connection-exhaustion testing and native keyring smoke tests; tagged releases
+generate artifact provenance attestations; and ops/systemd routes JSON audit
+records to journald for TLS-protected SIEM forwarding.
+
+These project-authored controls are evidence for an assessor to test, not an
+independent assessment. The owner must still commission cross-implementation
+ML-KEM validation, independent cryptographic review and an authorized external
+penetration test. No assessor has been engaged or report issued.

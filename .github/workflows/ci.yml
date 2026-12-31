@@ -45,6 +45,10 @@ jobs:
         run: |
           cd week3 && python test_e2e.py
 
+      - name: Run Week 3 resource-exhaustion smoke test
+        run: |
+          cd week3 && python load_test.py
+
       - name: Install Week 4 dependencies
         run: |
           cd week4 && pip install -r requirements.txt
@@ -121,3 +125,31 @@ jobs:
         run: |
           cargo install cargo-audit --locked
           cargo audit --file Week1/Cargo.lock
+
+
+  native-keyring:
+    name: Native keyring (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - name: Install keyring dependencies
+        run: |
+          cd week4 && pip install -r requirements.txt
+      - name: Install Linux Secret Service
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y dbus-x11 gnome-keyring
+      - name: Test native Secret Service
+        if: runner.os == 'Linux'
+        run: dbus-run-session -- bash -lc 'eval "$(gnome-keyring-daemon --start --components=secrets)"; cd week4 && python test_native_keyring.py'
+      - name: Test native keyring
+        if: runner.os != 'Linux'
+        working-directory: week4
+        run: python test_native_keyring.py
