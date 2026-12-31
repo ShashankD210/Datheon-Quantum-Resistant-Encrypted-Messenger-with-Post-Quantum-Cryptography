@@ -18,7 +18,7 @@ and an integrated chat demonstration.
 | `week2/` | Python hybrid ratchet experiment (X25519 + ML-KEM-768) |
 | `week3/` | User-authenticated WebSocket relay and client |
 | `week4/` | Integrated QSecure chat, identity management, terminal and local web UI |
-| `scripts/` | Security scanner and CycloneDX SBOM generator |
+| `scripts/` | Security scanner, CycloneDX SBOM generator and release-attestation verifier |
 | `ops/` | Relay operations, systemd example and centralized audit-forwarding guidance |
 | `.github/workflows/` | CI and tagged-release provenance workflows |
 
@@ -224,4 +224,4 @@ The current Week 4 HKDF-only key evolution is not a post-compromise-secure ratch
 
 The SIEM deployment procedure, mTLS requirements, field-minimization guidance and destination-side verification checklist are in [ops/SIEM_FORWARDING.md](ops/SIEM_FORWARDING.md). This is an operational runbook, not evidence of a live SIEM deployment.
 
-The expanded [release-gate evidence register](.github/RELEASE_GATE_EVIDENCE.md) tracks all critical and high-priority gates. Independent ML-KEM validation, independent cryptographic review and authorized penetration testing remain outstanding. GitHub administrator settings remain unverified; tagged-release provenance has not yet been verified against a real release; SIEM forwarding is not deployed. Do not treat CI success or repository documentation as completion of these gates.
+The expanded [release-gate evidence register](.github/RELEASE_GATE_EVIDENCE.md) tracks all critical and high-priority gates. The release-attestation verification helper has unit tests in `scripts/test_verify_release_attestations.py` and is now included in CI. Independent ML-KEM validation, independent cryptographic review and authorized penetration testing remain outstanding. GitHub administrator settings remain unverified; tagged-release provenance has not yet been verified against a real release; SIEM forwarding is not deployed. Do not treat CI success or repository documentation as completion of these gates.

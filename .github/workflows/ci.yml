@@ -80,6 +80,9 @@ jobs:
         run: |
           python scripts/scan_secrets.py
 
+      - name: Test release attestation verification helper
+        run: python scripts/test_verify_release_attestations.py
+
       - name: Generate CycloneDX SBOM
         if: matrix.python-version == '3.13'
         run: |
