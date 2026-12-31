@@ -79,7 +79,7 @@ Neither update is approved for merge. Current `Week1/Cargo.toml` remains pinned 
 
 The PR #25 workflow run [52925821681](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52925821681) completed successfully. All six configured jobs passed: Python 3.11, Python 3.13, Rust (including dependency audit), and native keyring tests on Ubuntu, Windows and macOS. The run applies to PR head commit `539c8f7e8896c1c69db8b88650251ff3258964f4`; it is not an external assessment.
 
-The latest branch comparison reports `docs/current-main-release-evidence-20261231` ten commits ahead and zero behind `main`. GitHub reports PR #25 as mergeable. The branch changes only `README.md` and this evidence register; no conflict or rebase is indicated. PR #25 remains open and unmerged.
+The latest branch comparison confirms `docs/current-main-release-evidence-20261231` is ahead of and zero commits behind `main`. GitHub reports PR #25 as mergeable. The branch changes only `README.md` and this evidence register; no conflict or rebase is indicated. PR #25 remains open and unmerged.
 
 Dependabot comments confirm that both stale dependency PR branches were protected and could not be updated by Dependabot. Recreation was requested, but no fresh branches or successful replacement CI runs have been confirmed. Keep both updates unmerged pending current-main recreation and review.
 
