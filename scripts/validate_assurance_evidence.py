@@ -9,24 +9,49 @@ import sys
 from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 ALLOWED_STATUSES = {
     "ADMIN_REQUIRED", "NOT_COMMISSIONED", "NOT_AUTHORIZED",
     "NOT_IMPLEMENTED", "NOT_DEPLOYED", "BLOCKED", "IN_PROGRESS", "PASS",
 }
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
+DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+
+
+def valid_date(value: Any) -> bool:
+    if not isinstance(value, str) or not DATE_RE.fullmatch(value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def valid_evidence_url(value: Any) -> bool:
+    if not isinstance(value, str) or any(char.isspace() for char in value):
+        return False
+    try:
+        parsed = urlsplit(value)
+        return (
+            parsed.scheme == "https"
+            and bool(parsed.hostname)
+            and parsed.username is None
+            and parsed.password is None
+        )
+    except ValueError:
+        return False
 
 
 def validate_register(data: Any) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict):
         return ["register must be a JSON object"]
-    if data.get("schema_version") != 1:
-        errors.append("schema_version must equal 1")
-    try:
-        date.fromisoformat(data.get("updated_at", ""))
-    except (TypeError, ValueError):
-        errors.append("updated_at must be an ISO-8601 date")
+    if type(data.get("schema_version")) is not int or data["schema_version"] != 1:
+        errors.append("schema_version must equal integer 1")
+    if not valid_date(data.get("updated_at")):
+        errors.append("updated_at must be a valid YYYY-MM-DD date")
     items = data.get("items")
     if not isinstance(items, list) or not items:
         return errors + ["items must be a non-empty array"]
@@ -46,7 +71,7 @@ def validate_register(data: Any) -> list[str]:
             seen.add(item_id)
 
         status = item.get("status")
-        if status not in ALLOWED_STATUSES:
+        if not isinstance(status, str) or status not in ALLOWED_STATUSES:
             errors.append(f"{prefix}.status is not an allowed status")
             continue
         required = item.get("required_evidence")
@@ -55,29 +80,22 @@ def validate_register(data: Any) -> list[str]:
         ):
             errors.append(f"{prefix}.required_evidence must contain non-empty descriptions")
 
+        urls = item.get("evidence_urls")
+        if not isinstance(urls, list) or any(not valid_evidence_url(url) for url in urls):
+            errors.append(f"{prefix}.evidence_urls must be an array of valid HTTPS URLs")
+
         if status == "PASS":
             for field in ("owner", "verifier", "completed_at", "reviewed_commit"):
                 if not isinstance(item.get(field), str) or not item[field].strip():
                     errors.append(f"{prefix}: PASS requires {field}")
-            if isinstance(item.get("completed_at"), str):
-                try:
-                    date.fromisoformat(item["completed_at"])
-                except ValueError:
-                    errors.append(f"{prefix}.completed_at must be an ISO-8601 date")
+            if not valid_date(item.get("completed_at")):
+                errors.append(f"{prefix}.completed_at must be a valid YYYY-MM-DD date")
             if isinstance(item.get("reviewed_commit"), str) and not COMMIT_RE.fullmatch(
                 item["reviewed_commit"]
             ):
                 errors.append(f"{prefix}.reviewed_commit must be a 40-character lowercase commit SHA")
-            urls = item.get("evidence_urls")
-            if not isinstance(urls, list) or not urls:
+            if not urls:
                 errors.append(f"{prefix}: PASS requires at least one evidence URL")
-            elif any(
-                not isinstance(url, str) or not url.startswith("https://")
-                for url in urls
-            ):
-                errors.append(f"{prefix}.evidence_urls must contain only HTTPS URLs")
-        elif item.get("evidence_urls") is not None and not isinstance(item["evidence_urls"], list):
-            errors.append(f"{prefix}.evidence_urls must be an array")
     return errors
 
 
