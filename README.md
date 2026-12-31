@@ -52,8 +52,11 @@ X25519 public keys and derive per-direction AES-256-GCM keys; the relay never se
     python test_relay.py
     python test_e2e.py
     python server.py          # terminal 1
-    export DATHEON_ROOM_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-    python client.py myroom   # terminals 2 & 3 (same token, securely shared)
+    # Configure DATHEON_RELAY_USERS on the server (see week3/README.md)
+    DATHEON_RELAY_USERNAME=alice DATHEON_RELAY_CREDENTIAL="$ALICE_CRED" \
+      DATHEON_ROOM_INVITEE=bob python client.py create myroom
+    DATHEON_RELAY_USERNAME=bob DATHEON_RELAY_CREDENTIAL="$BOB_CRED" \
+      python client.py join myroom
 
 ### Week 4 — QSecure chat (Python + web UI)
 
@@ -107,7 +110,7 @@ components are broken.
 - **Week 4 identity seeds are stored in authenticated encrypted files** (scrypt + AES-256-GCM; POSIX mode 0600); the passphrase is supplied through an environment secret.
 - **Web UI is local-only** — loopback bind, Host check, per-instance token, Content-Security-Policy.
 - **Safety numbers must be compared out of band** (phone/in person) and then pinned.
-- **Week 3 room admission** requires a shared bearer token and enforces global/per-IP connection caps; use TLS for non-loopback networks.
+- **Week 3 room admission** uses per-user credentials and explicit creator/invitee room membership; non-loopback binding requires TLS.
 
 ## Identity, relay and recovery controls
 
@@ -149,8 +152,8 @@ GitHub Actions runs on every push and pull request:
 | `SECURITY.md` | Security policy, supported versions, vulnerability reporting |
 | `SECURITY_ASSESSMENT_SCOPE.md` | Independent cryptographic and penetration-test scope (not commissioned) |
 | `Week1/tests/ACVP-PROVENANCE.md` | Pinned NIST ACVP vector provenance and regression coverage |
-| `week4/KEY_MANAGEMENT.md` | Encrypted identity storage, rotation and recovery |
-| `week4/KEY_MANAGEMENT.md` | Encrypted identity storage, rotation and recovery |
+| `week4/KEY_MANAGEMENT.md` | OS keyring, encrypted identity storage, rotation and backups |
+| `week4/INCIDENT_RECOVERY.md` | Compromise response and manual identity recovery procedure |
 | `AGENTS.md` | Agent guidance: test commands, conventions, sensitive files |
 | Each week folder | Its own `README.md` and `REVIEW.md` |
 
