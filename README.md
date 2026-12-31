@@ -107,6 +107,12 @@ a complete DH/KEM ratchet and does **not** provide post-compromise security: com
 a current key can expose future epochs. Python also cannot guarantee secure erasure of old
 key bytes. The relay remains able to observe metadata and deny service.
 
+Week 2 contains a separate experimental X25519 + ML-KEM-768 ratchet prototype. Its own
+review documents important limits, including unauthenticated setup, incomplete recovery
+against an active attacker, and the need for rollback-protected persistence and independent
+cryptographic review. Its tests are research evidence only; it is **not** an approved or
+reviewed replacement for Week 4 and does not close the PCS release gate.
+
 ## Production security controls already implemented
 
 - Week 3 credential registry supports optional expiry, POSIX SIGHUP reload, atomic validated
@@ -237,6 +243,13 @@ The current Week 4 HKDF-only key evolution is not a post-compromise-secure ratch
 The SIEM deployment procedure, mTLS requirements, field-minimization guidance and destination-side verification checklist are in [ops/SIEM_FORWARDING.md](ops/SIEM_FORWARDING.md). This is an operational runbook, not evidence of a live SIEM deployment.
 
 The expanded [release-gate evidence register](.github/RELEASE_GATE_EVIDENCE.md) tracks all critical and high-priority gates. The release-attestation verification helper has unit tests in `scripts/test_verify_release_attestations.py` and is now included in CI. Independent ML-KEM validation, independent cryptographic review and authorized penetration testing remain outstanding. GitHub administrator settings remain unverified; tagged-release provenance has not yet been verified against a real release; SIEM forwarding is not deployed. Do not treat CI success or repository documentation as completion of these gates.
+
+### Latest CI evidence for the current hardening branch
+
+GitHub Actions run [52923612166](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52923612166)
+completed successfully for the checkout-credential hardening commit `c5f443375661fd304c4a2d3d4a86384a85bd695d`.
+This validates the configured CI jobs for that commit only; it does not satisfy independent
+security reviews, administrator settings, SIEM deployment or tagged-release provenance.
 
 ### Latest production-security hardening CI evidence
 
