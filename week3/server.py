@@ -46,6 +46,17 @@ def load_user_credentials(raw: str) -> dict[str, str]:
     return users
 
 
+def audit_event(event: str, ip: str = "unknown", username: str | None = None,
+                reason: str | None = None) -> None:
+    """Emit JSON audit events without credentials, room names, or payloads."""
+    record = {"event": event, "source_ip": ip, "timestamp": int(time.time())}
+    if username:
+        record["username"] = username
+    if reason:
+        record["reason"] = reason
+    log.info(json.dumps(record, sort_keys=True, separators=(",", ":")))
+
+
 def _authenticated_user(username, credential) -> bool:
     if (not isinstance(username, str) or not isinstance(credential, str) or
             len(credential) < MIN_CREDENTIAL_LENGTH):
@@ -67,6 +78,7 @@ async def handler(ws):
     remote = getattr(ws, "remote_address", None)
     ip = str(remote[0]) if isinstance(remote, tuple) and remote else "unknown"
     if active_connections >= MAX_CONNECTIONS or ip_connections.get(ip, 0) >= MAX_CONNECTIONS_PER_IP:
+        audit_event("connection_rejected", ip, reason="connection_limit")
         await ws.close(1013, "connection limit")
         return
     active_connections += 1
@@ -74,6 +86,7 @@ async def handler(ws):
     room = None
     peers = None
     joined = False
+    username = None
     try:
         try:
             hello = json.loads(await asyncio.wait_for(ws.recv(), JOIN_TIMEOUT))
@@ -89,35 +102,43 @@ async def handler(ws):
                                        invitee not in USER_CREDENTIALS or invitee == username):
                 raise ValueError
         except (asyncio.TimeoutError, ValueError, KeyError, TypeError):
+            audit_event("authentication_rejected", ip, reason="invalid_request_or_credentials")
             await ws.close(1008, "authentication or room request failed")
             return
         except ConnectionClosed:
             return
 
+        audit_event("authentication_succeeded", ip, username)
         state = rooms.get(room)
         if action == "create":
             if state is not None:
+                audit_event("room_admission_rejected", ip, username, "room_exists")
                 await ws.close(1008, "room already exists")
                 return
             if len(rooms) >= MAX_ROOMS:
+                audit_event("room_admission_rejected", ip, username, "room_capacity")
                 await ws.close(1013, "server full")
                 return
             state = {"owner": username, "members": {username, invitee}, "peers": set()}
             rooms[room] = state
             await control(ws, "created")
         elif state is None:
+            audit_event("room_admission_rejected", ip, username, "room_missing")
             await ws.close(1008, "room does not exist; create it explicitly first")
             return
         elif username not in state["members"]:
+            audit_event("room_admission_rejected", ip, username, "not_invited")
             await ws.close(1008, "user is not invited to this room")
             return
 
         peers = state["peers"]
         if len(peers) >= 2:
+            audit_event("room_admission_rejected", ip, username, "room_full")
             await ws.close(1008, "room full")
             return
         peers.add(ws)
         joined = True
+        audit_event("room_joined", ip, username)
         tokens, last = BURST, time.monotonic()
         if len(peers) == 2:
             broadcast(peers, json.dumps({"type": "ready"}))
@@ -150,6 +171,8 @@ async def handler(ws):
                 state = rooms.get(room)
                 if state is not None and state["peers"] is peers:
                     del rooms[room]
+        if username:
+            audit_event("disconnected", ip, username)
         active_connections -= 1
         remaining = ip_connections.get(ip, 1) - 1
         if remaining:

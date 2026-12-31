@@ -18,9 +18,17 @@ python server.py
 ```
 
 The account registry is a JSON object mapping usernames to lowercase SHA-256
-hex digests. Keep the registry private and rotate a user's credential by
-generating a new random value and replacing its digest. Do not put raw user
-credentials in the server registry or source control.
+hex digests. Keep the registry private and rotate or revoke a user's credential
+by replacing or removing its digest, then restarting the relay to invalidate all
+sessions. Re-issue credentials out of band. This is operator-managed; there is
+no token expiry or online revocation API. Never put raw credentials in source
+control.
+
+The relay emits JSON audit events for authentication success/failure, room
+admission decisions, connection-limit rejections and disconnects. Events include
+source IP and, after successful authentication, username. They never include
+credentials, room names or ciphertext. Protect logs as sensitive operational data
+and apply retention/access controls at the host or log collector.
 
 ## Create and join an invited room
 
