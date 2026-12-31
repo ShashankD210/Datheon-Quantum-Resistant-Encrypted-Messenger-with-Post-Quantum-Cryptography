@@ -251,6 +251,13 @@ completed successfully for the checkout-credential hardening commit `c5f44337566
 This validates the configured CI jobs for that commit only; it does not satisfy independent
 security reviews, administrator settings, SIEM deployment or tagged-release provenance.
 
+The follow-up hardening changes in PR #24 were also validated by GitHub Actions run
+[52924301282](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52924301282)
+against commit `c1e0aad237164d2a1b9efa421cca0ef9947766b6`. All six configured jobs
+(Python 3.11, Python 3.13, Rust, and native keyring on Ubuntu, Windows and macOS)
+completed successfully. This is CI evidence for that exact commit, not for later commits
+and not a substitute for the independent or operational release gates listed above.
+
 ### Latest production-security hardening CI evidence
 
 The production-security hardening changes in PR #21 were validated by GitHub Actions run [52921530026](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52921530026) against commit `52fb1c313d6fb9dc025b06d2dca560732cd2ff5d`. The run completed successfully: Rust, Python 3.11, Python 3.13, and native keyring jobs on Ubuntu, Windows and macOS all passed, including the seven-test release-attestation verifier suite. This is CI evidence for that candidate commit only; it does not satisfy independent cryptographic, ML-KEM, penetration-testing, administrator-configuration, SIEM deployment or real-release provenance gates.
