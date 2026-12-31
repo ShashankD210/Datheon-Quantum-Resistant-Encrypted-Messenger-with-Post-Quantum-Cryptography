@@ -2,7 +2,8 @@
 
 Post-quantum cryptography learning project: an end-to-end encrypted messenger built around
 ML-KEM (FIPS 203), X25519, ML-DSA-65 (FIPS 204), and AES-256-GCM. Organized as four weekly
-modules, from the KEM primitive up to a verified chat client.
+modules, from the KEM primitive up to a verified chat client, with full security documentation,
+system hardening, IT audit findings, GRC framework, and an automated security scanner.
 
 > **Warning:** This is a learning project. It is **not security audited** and must not be used
 > to protect real data.
@@ -15,6 +16,8 @@ modules, from the KEM primitive up to a verified chat client.
 | `week2/` | Python | Hybrid double ratchet (X25519 + ML-KEM-768) |
 | `week3/` | Python | Zero-knowledge WebSocket relay |
 | `week4/` | Python + HTML/JS | QSecure chat: hybrid handshake, session, relay client, terminal + web UI |
+| `scripts/` | Python | Security scanner (URL/IP/secret detection, JSON/HTML/PDF reports) |
+| `security_reports/` | — | Generated security scan reports (gitignored) |
 
 ### Week 1 — ML-KEM primitive (Rust/WASM)
 
@@ -68,6 +71,19 @@ pinned to a `.pin` file; classical BB84 demonstration; terminal and local web cl
 Compare safety numbers, then press "Numbers match" (or `/verify`). Later runs recognize the
 pinned peer automatically.
 
+### Scripts — Security scanner
+
+Scans the codebase for URLs, IP addresses, and hardcoded secrets. Generates reports in JSON,
+HTML, and PDF formats. Integrated into GitHub Actions CI.
+
+    pip install reportlab jinja2 yara requests
+    python scripts/scan_secrets.py
+
+Reports are written to `security_reports/` (gitignored):
+- `latest.json` — machine-readable findings
+- `latest.html` — human-readable report with severity color-coding
+- `latest.pdf` — printable report with summary and detailed tables
+
 ## Cryptographic suite
 
 | Purpose | Algorithm | Standard |
@@ -96,6 +112,7 @@ components are broken.
 GitHub Actions runs on every push and pull request:
 - **Rust**: `cargo test --release`, `cargo clippy --release -- -D warnings`, WASM build
 - **Python (3.11 & 3.13)**: Week 2 pytest, Week 3 relay + e2e tests, Week 4 security + network tests
+- **Security scanner**: URL/IP/secret scan with JSON, HTML, and PDF reports; fails CI on CRITICAL/HIGH risk
 
 ## Documentation
 
@@ -103,11 +120,11 @@ GitHub Actions runs on every push and pull request:
 |----------|----------|
 | `ARCHITECTURE.md` | System architecture, module map, data flow, trust boundaries |
 | `SECURITY_ARCHITECTURE.md` | Threat model, cryptographic controls, fail-closed behavior |
-| `ARCHITECTURE_DIAGRAMS.md` | Mermaid diagrams: module overview, handshake sequence, trust boundaries |
-| `SECURITY_COMPLIANCE.md` | Cryptographic compliance, control assessment, gap analysis, risk register |
-| `SYSTEM_HARDENING.md` | Network, filesystem, process, crypto hardening with implementation checklist |
-| `IT_AUDIT.md` | Audit findings, control testing results, recommendations, audit opinion |
-| `GRC.md` | Governance structure, risk management, compliance framework, policy framework |
+| `ARCHITECTURE_DIAGRAMS.md` | Mermaid diagrams: module overview, handshake sequence, trust boundaries, ratchet state machine, deployment topology |
+| `SECURITY_COMPLIANCE.md` | Cryptographic compliance, control assessment, gap analysis vs GDPR/CCPA/ISO 27001/SOC 2, risk register |
+| `SYSTEM_HARDENING.md` | Network, filesystem, process, cryptographic, configuration hardening with implementation checklist |
+| `IT_AUDIT.md` | Audit findings (critical/high/medium/low), control testing results, recommendations, audit opinion |
+| `GRC.md` | Governance structure, risk management process, compliance framework, policy framework, incident management, change management |
 | `SECURITY.md` | Security policy, supported versions, vulnerability reporting |
 | `AGENTS.md` | Agent guidance: test commands, conventions, sensitive files |
 | Each week folder | Its own `README.md` and `REVIEW.md` |
@@ -117,6 +134,7 @@ GitHub Actions runs on every push and pull request:
 - Rust (Week1)
 - Python 3.9+ (weeks 2–4), with `cryptography==51.0.1` for ML-KEM/ML-DSA
 - Node 20+ (Week1 WASM demo)
+- reportlab, jinja2, yara, requests (security scanner)
 
 ## Sensitive files — never commit
 
@@ -125,6 +143,7 @@ GitHub Actions runs on every push and pull request:
 - `.env` — environment secrets
 - `Week1/target/` — build artifacts
 - `__pycache__/`, `.pytest_cache/` — Python cache
+- `security_reports/` — generated scan reports
 
 ## License & scope
 
