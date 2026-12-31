@@ -1,9 +1,11 @@
-"""Authenticated room relay; payloads remain opaque to the relay."""
+"""User-authenticated room relay; payloads remain opaque to the relay."""
 import asyncio
 import hashlib
 import hmac
 import json
 import logging
+import os
+import ssl
 import time
 
 from websockets.asyncio.server import broadcast, serve
@@ -15,11 +17,42 @@ MAX_ROOMS = 1000
 MAX_CONNECTIONS = 500
 MAX_CONNECTIONS_PER_IP = 4
 JOIN_TIMEOUT = SEND_TIMEOUT = 10
-MIN_ROOM_TOKEN_LENGTH = 32
+MIN_CREDENTIAL_LENGTH = 32
 rooms: dict[str, dict] = {}
 ip_connections: dict[str, int] = {}
 active_connections = 0
+USER_CREDENTIALS: dict[str, str] = {}
 log = logging.getLogger("relay")
+
+
+def credential_digest(credential: str) -> str:
+    return hashlib.sha256(credential.encode("utf-8")).hexdigest()
+
+
+def load_user_credentials(raw: str) -> dict[str, str]:
+    """Load username -> SHA-256 digest of a high-entropy per-user credential."""
+    try:
+        users = json.loads(raw)
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise ValueError("DATHEON_RELAY_USERS must be a JSON username-to-digest object") from exc
+    if not isinstance(users, dict) or not users:
+        raise ValueError("at least one relay user credential must be configured")
+    for username, digest in users.items():
+        if (not isinstance(username, str) or not 1 <= len(username) <= 64 or
+                not username.replace("_", "").replace("-", "").isalnum() or
+                not isinstance(digest, str) or len(digest) != 64 or
+                any(ch not in "0123456789abcdef" for ch in digest)):
+            raise ValueError("relay user registry contains an invalid username or SHA-256 digest")
+    return users
+
+
+def _authenticated_user(username, credential) -> bool:
+    if (not isinstance(username, str) or not isinstance(credential, str) or
+            len(credential) < MIN_CREDENTIAL_LENGTH):
+        return False
+    expected = USER_CREDENTIALS.get(username)
+    supplied = credential_digest(credential)
+    return expected is not None and hmac.compare_digest(expected, supplied)
 
 
 async def control(ws, kind):
@@ -27,10 +60,6 @@ async def control(ws, kind):
         await ws.send(json.dumps({"type": kind}))
     except ConnectionClosed:
         pass
-
-
-def _room_token_digest(token: str) -> bytes:
-    return hashlib.sha256(token.encode("utf-8")).digest()
 
 
 async def handler(ws):
@@ -50,26 +79,36 @@ async def handler(ws):
             hello = json.loads(await asyncio.wait_for(ws.recv(), JOIN_TIMEOUT))
             if not isinstance(hello, dict):
                 raise ValueError
-            room, token = hello["room"], hello["token"]
-            if (not isinstance(room, str) or not 1 <= len(room) <= 64 or
-                    not isinstance(token, str) or len(token) < MIN_ROOM_TOKEN_LENGTH):
+            action, room = hello["action"], hello["room"]
+            username, credential = hello["username"], hello["credential"]
+            invitee = hello.get("invitee", "")
+            if (action not in ("create", "join") or not isinstance(room, str) or
+                    not 1 <= len(room) <= 64 or not _authenticated_user(username, credential)):
+                raise ValueError
+            if action == "create" and (not isinstance(invitee, str) or
+                                       invitee not in USER_CREDENTIALS or invitee == username):
                 raise ValueError
         except (asyncio.TimeoutError, ValueError, KeyError, TypeError):
-            await ws.close(1008, "bad join")
+            await ws.close(1008, "authentication or room request failed")
             return
         except ConnectionClosed:
             return
 
-        digest = _room_token_digest(token)
         state = rooms.get(room)
-        if state is None:
+        if action == "create":
+            if state is not None:
+                await ws.close(1008, "room already exists")
+                return
             if len(rooms) >= MAX_ROOMS:
                 await ws.close(1013, "server full")
                 return
-            state = {"token_digest": digest, "peers": set()}
+            state = {"owner": username, "members": {username, invitee}, "peers": set()}
             rooms[room] = state
-        elif not hmac.compare_digest(state["token_digest"], digest):
-            await ws.close(1008, "room authentication failed")
+        elif state is None:
+            await ws.close(1008, "room does not exist; create it explicitly first")
+            return
+        elif username not in state["members"]:
+            await ws.close(1008, "user is not invited to this room")
             return
 
         peers = state["peers"]
@@ -119,9 +158,23 @@ async def handler(ws):
 
 
 async def main():
+    global USER_CREDENTIALS
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    async with serve(handler, "127.0.0.1", 8765, max_size=MAX_SIZE):
-        log.info("listening on ws://127.0.0.1:8765")
+    USER_CREDENTIALS = load_user_credentials(os.environ.get("DATHEON_RELAY_USERS", ""))
+    host = os.environ.get("DATHEON_RELAY_HOST", "127.0.0.1")
+    cert, key = os.environ.get("DATHEON_TLS_CERT"), os.environ.get("DATHEON_TLS_KEY")
+    tls = None
+    if host not in ("127.0.0.1", "::1", "localhost"):
+        if not cert or not key:
+            raise SystemExit("TLS certificate and key are required when relay binds beyond loopback")
+        tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        tls.minimum_version = ssl.TLSVersion.TLSv1_2
+        tls.load_cert_chain(cert, key)
+    elif bool(cert) != bool(key):
+        raise SystemExit("configure both DATHEON_TLS_CERT and DATHEON_TLS_KEY")
+    async with serve(handler, host, 8765, max_size=MAX_SIZE, ssl=tls):
+        scheme = "wss" if tls else "ws"
+        log.info("listening on %s://%s:8765", scheme, host)
         await asyncio.get_running_loop().create_future()
 
 
