@@ -84,6 +84,21 @@ def load_identity(path):
     return mldsa.MLDSA65PrivateKey.from_seed_bytes(data)
 
 
+def load_pin(path):
+    """Read a peer fingerprint without following symlinks."""
+    if not path:
+        return None
+    try:
+        fd = _open_private_file(path, os.O_RDONLY)
+    except FileNotFoundError:
+        return None
+    with os.fdopen(fd, "r", encoding="ascii") as f:
+        value = f.read().strip()
+    if not value:
+        raise ValueError("pin file is empty; remove it only after verifying the peer")
+    return value
+
+
 def save_pin(path, value: str):
     """Persist a verified peer fingerprint using private file permissions."""
     if not path:
