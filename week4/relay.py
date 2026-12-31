@@ -43,6 +43,7 @@ async def main():
     args = ap.parse_args()
     if args.idle_timeout <= 0 or args.max_connections < 1:
         ap.error("--idle-timeout must be positive and --max-connections must be at least 1")
+
     waiting = []
     active = 0
 
@@ -67,10 +68,17 @@ async def main():
                     writer.close()
                     return
                 msg = json.loads(line)
+                if not isinstance(msg, dict):
+                    raise ValueError("frame must be a JSON object")
                 if msg.get("type") == "msg":
-                    print(f"relay sees ciphertext only: {msg['ct'][:48]}...")
+                    ciphertext = msg.get("ct")
+                    if not isinstance(ciphertext, str):
+                        raise ValueError("ciphertext must be a string")
+                    print(f"relay sees ciphertext only: {ciphertext[:48]}...")
                     if args.tamper:
-                        raw = bytearray(base64.b64decode(msg["ct"]))
+                        raw = bytearray(base64.b64decode(ciphertext, validate=True))
+                        if not raw:
+                            raise ValueError("empty ciphertext")
                         raw[0] ^= 1
                         msg["ct"] = base64.b64encode(raw).decode()
                 writer.write((json.dumps(msg) + "\n").encode())
@@ -79,28 +87,37 @@ async def main():
                 asyncio.TimeoutError):
             pass
         finally:
-            active -= 1
             writer.close()
-
 
     async def handle(reader, writer):
         nonlocal active
-        if active >= MAX_CONNECTIONS:
+        if active >= args.max_connections:
             writer.close()
+            await writer.wait_closed()
             return
+        active += 1
         limiter = RateLimiter(RATE, BURST)
 
         while waiting:
-            first_r, first_w = waiting.pop()
+            first_r, first_w, expiry, first_limiter = waiting.pop()
+            expiry.cancel()
             if not (first_r.at_eof() or first_w.is_closing()):
                 break
+            active -= 1
             first_w.close()
         else:
-            waiting.append((reader, writer))
+            expiry = asyncio.create_task(expire_waiter(reader, writer))
+            waiting.append((reader, writer, expiry, limiter))
             return
-        first_w.write(b'{"type":"role","role":"initiator"}\n')
-        await asyncio.gather(pipe(first_r, writer, limiter), pipe(reader, first_w, limiter))
 
+        first_w.write(b'{"type":"role","role":"initiator"}\n')
+        try:
+            await asyncio.gather(
+                pipe(first_r, writer, first_limiter),
+                pipe(reader, first_w, limiter),
+            )
+        finally:
+            active -= 2
 
     server = await asyncio.start_server(handle, args.host, args.port, limit=LIMIT)
     print(f"relay on {args.host}:{args.port} tamper={args.tamper}")
