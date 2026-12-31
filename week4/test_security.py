@@ -83,7 +83,7 @@ class SecurityTests(unittest.TestCase):
             load_identity(target, "test passphrase longer than 12")
             os.symlink(target, link)
             with self.assertRaises(OSError):
-                load_identity(link)
+                load_identity(link, "test passphrase longer than 12")
 
     def test_encrypted_identity_rejects_wrong_password_and_rotates(self):
         with tempfile.TemporaryDirectory() as d:
