@@ -124,7 +124,9 @@ key bytes. The relay remains able to observe metadata and deny service.
 - GitHub Actions third-party dependencies are pinned to commit SHAs. Dependabot is configured
   to propose updates for Python dependencies, Cargo dependencies and GitHub Actions.
 - The tagged-release workflow builds a source archive and CycloneDX SBOM and creates GitHub
-  artifact provenance attestations. **No tagged release or resulting attestation is claimed
+  artifact provenance attestations. It accepts only `vMAJOR.MINOR.PATCH` tags (optionally with
+  prerelease/build suffixes); manual dispatch from a branch is intentionally skipped. Release
+  runs are not cancelled once started. **No tagged release or resulting attestation is claimed
   until that workflow is actually run and verified.**
 - Relay JSON audit events are written to stdout. The sample systemd unit sends them to
   journald; an operator must configure and verify a SIEM forwarder using mutually
@@ -235,3 +237,8 @@ The production-security hardening changes in PR #21 were validated by GitHub Act
 ### CodeQL configuration correction
 
 The initial custom advanced CodeQL workflow conflicted with the repository's enabled default CodeQL setup. GitHub rejected SARIF processing with: `CodeQL analyses from advanced configurations cannot be processed when the default setup is enabled`. The conflicting workflow was removed so the repository default setup remains the single source of CodeQL analysis configuration. Confirm the default setup's languages, query suite, branch coverage, schedule and alert triage in **Settings → Code security and analysis → Code scanning**. Do not claim CodeQL is clean until the default-setup scans complete and findings are reviewed.
+
+
+### Release workflow safeguards
+
+The release provenance workflow now runs only for version tags matching `vMAJOR.MINOR.PATCH` (with optional prerelease/build suffixes), including manual dispatches made against such a tag. A dispatch against a branch is skipped. The workflow has a 30-minute job timeout and per-ref concurrency that does not cancel an in-flight provenance run. This reduces accidental non-release attestations and interrupted evidence generation; it does not replace protected tag rules, release approval or verification of the resulting attestations.
