@@ -333,3 +333,14 @@ This section supersedes the earlier point-in-time workflow snapshots and depende
 - Open Dependabot PRs #6 (sha3) and #8 (getrandom) each remain one commit ahead and 172 commits behind current main, with a diverged comparison. Neither has been rebased/recreated against the current base or validated by current CI. Keep both unmerged; do not force-push protected bot branches or manually accept their lockfile changes without review.
 
 No independent ML-KEM validation, independent cryptographic review, authorized penetration test, production PCS approval, live SIEM receipt, verified tagged-release attestation, or complete administrator-settings evidence is established by these workflow results. Release status remains BLOCKED.
+
+
+### Repository status refresh after PR #26 (2026-12-31)
+
+PR [#26](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/26) was merged into `main` as `1c79bd1fbc69803c95892fa9937c550cbf394005`. Its README and release-gate evidence updates are part of this baseline.
+
+A fresh push-triggered CI run [52927781882](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52927781882) was **queued** when this snapshot was recorded. No pass is claimed for this commit until the run completes successfully.
+
+Dependabot PRs [#6](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/6) (`sha3`) and [#8](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/8) (`getrandom`) each compare as one commit ahead and 175 commits behind `main`, with `diverged` status. Both are non-mergeable against the current base. Their changes are limited to `Week1/Cargo.toml` and `Week1/Cargo.lock`; preserve current pins until fresh dependency branches are created and API compatibility, lockfile changes and the complete supported-platform CI matrix are reviewed. Do not force-push protected bot branches or merge the stale branches.
+
+The independent ML-KEM validation, independent protocol/cryptographic review, authorized penetration test, approved production PCS, verified GitHub administrator settings, live SIEM receipt and real tagged-release attestations remain outstanding. The release decision remains **BLOCKED**.
