@@ -68,8 +68,9 @@ Python cannot guarantee erasure of old key bytes. See
 ## Key lifecycle and security limits (learning project, not for production)
 - Identity rotation replaces the long-term identity; back up securely and re-verify the new fingerprint with every peer out of band.
 - Passphrase loss means the encrypted identity cannot be recovered; there is no escrow or recovery key.
+- Week 3 credential revocation requires removing the user's digest from `DATHEON_RELAY_USERS` and restarting the relay; active sessions are terminated. There is no automated expiry service.
 - Automatic symmetric channel key evolution is enabled every 100 messages; it does not provide post-compromise security. After suspected compromise, follow the manual incident response and identity replacement steps in `INCIDENT_RECOVERY.md`.
-- The Week 4 relay does not authenticate user accounts; the Week 3 relay's shared bearer-token admission is a separate control.
+- The Week 4 relay does not authenticate user accounts and must remain loopback-only; Week 3 uses per-user bearer credentials and an explicit invitee allowlist.
 - The project has not received an independent cryptographic review or penetration test. Do not deploy with real data.
 - "Numbers match" records the user's own check; software cannot do it for them.
 - BB84 is a classical simulation and supplies no key to the chat.

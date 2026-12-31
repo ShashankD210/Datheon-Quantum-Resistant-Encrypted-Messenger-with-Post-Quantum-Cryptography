@@ -1,6 +1,8 @@
 """Run: python test_relay.py"""
 import asyncio
 import json
+import io
+import logging
 
 from cryptography.exceptions import InvalidTag
 from websockets.asyncio.client import connect
@@ -23,8 +25,27 @@ def configure_users():
     }
 
 
+def test_audit_events_never_log_credentials():
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    logger = logging.getLogger("relay")
+    logger.addHandler(handler)
+    try:
+        server.audit_event("authentication_rejected", "127.0.0.1", reason="invalid_credentials")
+        server.audit_event("authentication_succeeded", "127.0.0.1", "alice")
+    finally:
+        logger.removeHandler(handler)
+    output = stream.getvalue()
+    assert ALICE not in output and BOB not in output and MALLORY not in output
+    records = [json.loads(line) for line in output.splitlines()]
+    assert records[0]["event"] == "authentication_rejected"
+    assert records[1]["username"] == "alice"
+    assert "credential" not in output.lower()
+
+
 async def main():
     configure_users()
+    test_audit_events_never_log_credentials()
     server.rooms.clear()
     async with serve(server.handler, "127.0.0.1", 0) as s:
         url = f"ws://127.0.0.1:{s.sockets[0].getsockname()[1]}"
