@@ -87,6 +87,11 @@ jobs:
 
       - name: Test strict release tag validation
         run: python -m unittest discover -s scripts -p 'test_validate_release_tag.py' -v
+      - name: Validate external assurance evidence register
+        run: python scripts/validate_assurance_evidence.py
+
+      - name: Test external assurance evidence validator
+        run: python -m unittest discover -s scripts -p 'test_validate_assurance_evidence.py' -v
 
       - name: Generate CycloneDX SBOM
         if: matrix.python-version == '3.13'
