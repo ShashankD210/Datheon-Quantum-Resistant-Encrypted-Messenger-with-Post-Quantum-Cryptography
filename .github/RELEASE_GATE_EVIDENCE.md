@@ -107,3 +107,12 @@ This section supersedes earlier point-in-time workflow status and dependency div
 - Dependabot PR #6 (sha3 0.10.8 to 0.12.0) and PR #8 (getrandom 0.2.15 to 0.4.4) each compare as one commit ahead and 172 commits behind main, with status diverged. They remain open and are not safe to merge as-is. Keep existing dependency pins until Dependabot can produce fresh current-base branches and the full Rust/platform matrix and dependency/API review pass.
 
 No cryptographic code or dependency pin was changed in this status refresh. External release gates remain BLOCKED: independent ML-KEM cross-implementation validation, independent cryptographic/protocol review, authorized penetration testing, production PCS approval, administrator evidence, live SIEM receipt and verified release attestations remain outstanding.
+
+
+## Post-PR #26 current-main snapshot (2026-12-31)
+
+PR [#26](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/26) is merged; GitHub reports merge commit `1c79bd1fbc69803c95892fa9937c550cbf394005`. The current-main push CI run [52927781882](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52927781882) was queued at the time of this snapshot. Do not record it as passed until the workflow completes and its conclusion is verified.
+
+Dependabot PR #6 (`sha3` 0.10.8 → 0.12.0) and PR #8 (`getrandom` 0.2.15 → 0.4.4) each compare against this main commit as **1 ahead / 175 behind**, status **diverged**. Both PRs are currently reported non-mergeable. Their common merge base is the old commit `c3de05e2e8a52a0bf9005bcadb526edd066d3926`; the branches have not been refreshed against current main. Keep both unmerged. The SHA-3 major update is security-sensitive because it is on the cryptographic dependency path. Require regenerated branches, complete Cargo.lock review, Rust API/behavior review and successful current CI across supported targets before approval. Do not force-push the protected Dependabot branches.
+
+No dependency pins or cryptographic implementation were changed in this refresh. Critical and high release gates remain blocked as listed above; documentation and CI do not substitute for independent validation or operational evidence.
