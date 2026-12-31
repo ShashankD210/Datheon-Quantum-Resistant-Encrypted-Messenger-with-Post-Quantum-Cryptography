@@ -284,9 +284,9 @@ Python 3.13, and native keyring tests on Ubuntu, Windows and macOS.
 
 The post-merge `main` push run
 [52925280576](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52925280576)
-was still in progress at the time this status was recorded; its Rust job had not
-completed. Do not treat the PR run as a substitute for the post-merge push run.
-Check the linked run for its final result before relying on main-branch CI.
+subsequently completed successfully. GitHub reports the workflow conclusion as
+`success`. This is evidence for the merged `main` commit above only; the current
+PR's own checks must pass independently, and CI does not satisfy external release gates.
 
 The repository ruleset API still reports the active `Intern` branch ruleset
 (`deletion` and `non_fast_forward` only). The connected integration cannot read
