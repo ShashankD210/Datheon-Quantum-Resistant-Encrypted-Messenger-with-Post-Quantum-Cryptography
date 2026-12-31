@@ -365,3 +365,16 @@ At this review, main is `e57f0db5268b0e4bad6f5251ca9fb03e415853ba`; its push CI 
 #### PR #28 validation follow-up (2026-12-31)
 
 For head commit `8227f51296304430820cbfa6a6a6f5ec0064e2de`, Python 3.11/3.13 and native keyring Ubuntu/Windows jobs passed; Rust and macOS keyring were still running/queued at the latest check. JavaScript/TypeScript, Python and Actions CodeQL analyses passed, but the aggregate CodeQL check returned **neutral** with a warning that the PR scan could not find the Rust default-setup configuration from `main`. Treat Rust code-scanning coverage as unverified for this PR and have a repository administrator inspect the default CodeQL setup; do not add a competing advanced workflow. The PR is still unmerged and requires completion of the remaining checks.
+
+
+#### Live repository status refresh — 2026-12-31 (PR #28 head)
+
+This entry supersedes earlier PR #28 and Dependabot status snapshots above. The live GitHub review at this point reports:
+
+- Main branch: `e57f0db5268b0e4bad6f5251ca9fb03e415853ba`.
+- PR [#28](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/28) is open and unmerged at head `95c2ff8e7ffab2acd78403b7caccb1485f29d2d8`. It is 6 commits ahead and 0 behind main; GitHub reports it mergeable. No merge is claimed.
+- Latest PR #28 CI run [52952183360](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52952183360) targets that exact head. At the latest inspection the run was queued/starting, with Python 3.11, Python 3.13 and Rust jobs still running and Ubuntu/Windows native keyring jobs successful. Do not record the full matrix as passed until the workflow concludes successfully; verify the macOS job and all remaining steps in the final run.
+- Dependabot PRs [#6](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/6) (`sha3`) and [#8](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/8) (`getrandom`) are closed and unmerged. Keep current pins until fresh proposals target current main and pass API compatibility, lockfile, dependency-audit and supported-platform CI review.
+- The PR CodeQL warning about missing Rust default-setup configuration remains an administrator follow-up. A neutral aggregate result is not proof of complete Rust scanning coverage.
+
+The documentation PR contains no dependency or cryptographic implementation changes. External ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing, production PCS approval, verified repository security settings, live SIEM receipt and tagged-release attestation verification remain release blockers.
