@@ -1,27 +1,34 @@
 version: 2
 updates:
-  - package-ecosystem: "pip"
-    directory: "/week2"
+  # Root-level Python tooling, including the security scanner and SBOM generator.
+  - package-ecosystem: pip
+    directory: /
     schedule:
-      interval: "weekly"
+      interval: weekly
+    open-pull-requests-limit: 10
+  # Application dependency manifests are maintained independently per module.
+  - package-ecosystem: pip
+    directory: /week2
+    schedule:
+      interval: weekly
     open-pull-requests-limit: 5
-  - package-ecosystem: "pip"
-    directory: "/week3"
+  - package-ecosystem: pip
+    directory: /week3
     schedule:
-      interval: "weekly"
+      interval: weekly
     open-pull-requests-limit: 5
-  - package-ecosystem: "pip"
-    directory: "/week4"
+  - package-ecosystem: pip
+    directory: /week4
     schedule:
-      interval: "weekly"
+      interval: weekly
     open-pull-requests-limit: 5
-  - package-ecosystem: "cargo"
-    directory: "/Week1"
+  - package-ecosystem: cargo
+    directory: /Week1
     schedule:
-      interval: "weekly"
+      interval: weekly
     open-pull-requests-limit: 5
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
+      interval: weekly
     open-pull-requests-limit: 5
