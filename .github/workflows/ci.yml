@@ -6,9 +6,17 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -63,11 +71,14 @@ jobs:
 
   rust:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
 
       - name: Fetch Week 1 test vectors
         run: |
@@ -80,3 +91,7 @@ jobs:
       - name: Run Clippy
         run: |
           cd Week1 && cargo clippy --release -- -D warnings
+
+      - name: Build WebAssembly target
+        run: |
+          cd Week1 && cargo build --release --target wasm32-unknown-unknown
