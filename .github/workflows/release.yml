@@ -8,9 +8,16 @@ on:
 permissions:
   contents: read
 
+# Release evidence is immutable once published; never cancel an in-flight release run.
+concurrency:
+  group: release-provenance-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-attest:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
@@ -19,9 +26,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
+      - name: Validate release tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_REF: ${{ github.ref }}
+        run: |
+          python scripts/validate_release_tag.py "$RELEASE_TAG"
+          test "$RELEASE_REF" = "refs/tags/$RELEASE_TAG"
       - name: Install dependency inventory
         run: |
           python -m pip install -r week2/requirements.txt
