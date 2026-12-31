@@ -142,7 +142,7 @@ GitHub Actions runs the following checks on pushes and pull requests to `main`:
 - Rust release tests, Clippy with warnings denied, and WebAssembly compilation.
 - Python and Rust dependency audits.
 - Security scanner and CycloneDX SBOM generation.
-- Scheduled and PR-triggered CodeQL `security-extended` static analysis for Python (fork PRs are skipped because their tokens are read-only).
+- GitHub CodeQL code scanning through the repository's **default setup** (configured in GitHub repository settings). The repository deliberately does not ship an advanced CodeQL workflow, because GitHub rejects advanced-workflow SARIF uploads while default setup is enabled. Confirm scan completion and triage alerts in the Security tab; a workflow or enabled setting alone is not evidence of a clean scan.
 - Native OS keyring integration smoke tests on Linux, Windows and macOS.
 
 A green workflow demonstrates only that the configured checks passed for that commit and
@@ -230,3 +230,8 @@ The expanded [release-gate evidence register](.github/RELEASE_GATE_EVIDENCE.md) 
 ### Latest production-security hardening CI evidence
 
 The production-security hardening changes in PR #21 were validated by GitHub Actions run [52921530026](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52921530026) against commit `52fb1c313d6fb9dc025b06d2dca560732cd2ff5d`. The run completed successfully: Rust, Python 3.11, Python 3.13, and native keyring jobs on Ubuntu, Windows and macOS all passed, including the seven-test release-attestation verifier suite. This is CI evidence for that candidate commit only; it does not satisfy independent cryptographic, ML-KEM, penetration-testing, administrator-configuration, SIEM deployment or real-release provenance gates.
+
+
+### CodeQL configuration correction
+
+The initial custom advanced CodeQL workflow conflicted with the repository's enabled default CodeQL setup. GitHub rejected SARIF processing with: `CodeQL analyses from advanced configurations cannot be processed when the default setup is enabled`. The conflicting workflow was removed so the repository default setup remains the single source of CodeQL analysis configuration. Confirm the default setup's languages, query suite, branch coverage, schedule and alert triage in **Settings → Code security and analysis → Code scanning**. Do not claim CodeQL is clean until the default-setup scans complete and findings are reviewed.

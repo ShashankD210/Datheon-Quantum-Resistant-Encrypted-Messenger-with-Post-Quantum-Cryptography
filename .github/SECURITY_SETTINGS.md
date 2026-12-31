@@ -47,7 +47,7 @@ to ordinary test jobs without a documented requirement.
 
 ## 3. Code scanning
 
-The repository includes an advanced CodeQL workflow at `.github/workflows/codeql.yml`. It runs Python `security-extended` analysis on pull requests from the same repository, pushes to `main`, and weekly on a schedule. It uses a read-only default token and grants `security-events: write` only to the analysis job. Fork pull requests are intentionally skipped because their workflow token is read-only; scheduled and main-branch scans remain enabled. Confirm that code scanning is available for this repository, that the workflow completes, and that alerts are triaged in the Security tab. A workflow file is not evidence that alerts are clean or that findings have been remediated.
+GitHub's repository **default CodeQL setup** is the single owner of code scanning for this project. Do not add or enable an advanced CodeQL workflow while default setup is enabled: GitHub rejects SARIF uploads from advanced configurations in that state. A previous custom workflow was removed after its analysis failed with that exact configuration error. Verify default setup in **Settings → Code security and analysis → Code scanning**: supported languages, query suite, branch coverage, schedule and alert status. Confirm completed scans and triage all alerts; do not infer a clean result from the setting being enabled. If maintainers later choose advanced setup, first disable default setup in repository settings, then add and validate the advanced workflow as a deliberate migration.
 
 ## 4. Branch and release governance
 
