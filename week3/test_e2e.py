@@ -1,16 +1,31 @@
 """Runs the real server and two real clients. Run: python test_e2e.py"""
 import asyncio
+import hashlib
+import json
 import os
 import sys
 
-os.environ["DATHEON_ROOM_TOKEN"] = "e2e-test-room-token-with-at-least-32-characters"
+ALICE = "alice-e2e-credential-000000000000000000000000"
+BOB = "bob-e2e-credential-000000000000000000000000000"
+MALLORY = "mallory-e2e-credential-000000000000000000000000"
+users = {
+    name: hashlib.sha256(secret.encode()).hexdigest()
+    for name, secret in (("alice", ALICE), ("bob", BOB), ("mallory", MALLORY))
+}
+BASE_ENV = os.environ.copy()
+BASE_ENV["DATHEON_RELAY_USERS"] = json.dumps(users)
 PIPE = asyncio.subprocess.PIPE
 
 
-async def start(*args):
+async def start(*args, user=None, invitee=None):
+    env = BASE_ENV.copy()
+    if user:
+        env["DATHEON_RELAY_USERNAME"], env["DATHEON_RELAY_CREDENTIAL"] = user
+    if invitee:
+        env["DATHEON_ROOM_INVITEE"] = invitee
     return await asyncio.create_subprocess_exec(
         sys.executable, "-u", *args, stdin=PIPE, stdout=PIPE,
-        stderr=asyncio.subprocess.STDOUT)
+        stderr=asyncio.subprocess.STDOUT, env=env)
 
 
 async def expect(proc, text):
@@ -30,7 +45,8 @@ async def main():
     procs = [await start("server.py")]
     try:
         await expect(procs[0], "listening")
-        a, b = await start("client.py", "r"), await start("client.py", "r")
+        a = await start("client.py", "create", "r", user=("alice", ALICE), invitee="bob")
+        b = await start("client.py", "join", "r", user=("bob", BOB))
         procs += [a, b]
         await expect(a, "match?")
         await expect(b, "match?")
@@ -39,10 +55,10 @@ async def main():
         await expect(a, "Secure")
         await expect(b, "Secure")
 
-        third = await start("client.py", "r")
+        third = await start("client.py", "join", "r", user=("mallory", MALLORY))
         procs.append(third)
         out = (await asyncio.wait_for(third.communicate(), 10))[0].decode()
-        assert "room full" in out and "Traceback" not in out, out
+        assert "not invited" in out and "Traceback" not in out, out
 
         type_(a, "x" * 70000)
         await expect(a, "too long")
