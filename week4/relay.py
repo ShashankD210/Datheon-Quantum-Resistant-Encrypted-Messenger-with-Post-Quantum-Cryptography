@@ -38,16 +38,30 @@ async def main():
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--tamper", action="store_true")
+    ap.add_argument("--idle-timeout", type=float, default=IDLE_TIMEOUT)
+    ap.add_argument("--max-connections", type=int, default=MAX_CONNECTIONS)
     args = ap.parse_args()
+    if args.idle_timeout <= 0 or args.max_connections < 1:
+        ap.error("--idle-timeout must be positive and --max-connections must be at least 1")
     waiting = []
     active = 0
 
+    async def expire_waiter(entry):
+        nonlocal active
+        try:
+            await asyncio.sleep(args.idle_timeout)
+            if entry in waiting:
+                waiting.remove(entry)
+                active -= 1
+                entry[1].close()
+                await entry[1].wait_closed()
+        except asyncio.CancelledError:
+            pass
+
 
     async def pipe(reader, writer, limiter):
-        nonlocal active
-        active += 1
         try:
-            while line := await asyncio.wait_for(reader.readline(), IDLE_TIMEOUT):
+            while line := await asyncio.wait_for(reader.readline(), args.idle_timeout):
                 if not limiter.allow():
                     writer.close()
                     return
