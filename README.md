@@ -18,7 +18,7 @@ and an integrated chat demonstration.
 | `week2/` | Python hybrid ratchet experiment (X25519 + ML-KEM-768) |
 | `week3/` | User-authenticated WebSocket relay and client |
 | `week4/` | Integrated QSecure chat, identity management, terminal and local web UI |
-| `scripts/` | Security scanner, CycloneDX SBOM generator and release-attestation verifier |
+| `scripts/` | Security scanner, CycloneDX SBOM generator, release-attestation verifier and strict SemVer release-tag validator |
 | `ops/` | Relay operations, systemd example and centralized audit-forwarding guidance |
 | `.github/workflows/` | CI and tagged-release provenance workflows |
 
@@ -125,8 +125,8 @@ key bytes. The relay remains able to observe metadata and deny service.
   to propose updates for Python dependencies, Cargo dependencies and GitHub Actions.
 - The tagged-release workflow builds a source archive and CycloneDX SBOM and creates GitHub
   artifact provenance attestations. It accepts only strict SemVer 2.0.0 tags prefixed with `v`,
-  validated by `scripts/validate_release_tag.py` and regression-tested in CI; manual dispatch
-  from a branch is intentionally skipped. Release
+  validated by `scripts/validate_release_tag.py` and regression-tested in CI on Python 3.11 and
+  3.13; manual dispatch from a branch is intentionally skipped. Release
   runs are not cancelled once started. **No tagged release or resulting attestation is claimed
   until that workflow is actually run and verified.**
 - Relay JSON audit events are written to stdout. The sample systemd unit sends them to
