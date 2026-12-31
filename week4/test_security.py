@@ -2,6 +2,9 @@ import os
 import stat
 import tempfile
 import unittest
+import sys
+import types
+from unittest.mock import patch
 
 from cryptography.exceptions import InvalidSignature, InvalidTag
 
@@ -115,3 +118,38 @@ class SecurityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_native_keyring_identity_round_trip_and_rotation(self):
+        values = {}
+
+        class FakeBackend:
+            priority = 1
+
+        FakeBackend.__module__ = "keyring.backends.SecretService"
+        backend = FakeBackend()
+        keyring_module = types.ModuleType("keyring")
+        keyring_module.get_keyring = lambda: backend
+        keyring_module.get_password = lambda service, account: values.get((service, account))
+        keyring_module.set_password = lambda service, account, value: values.__setitem__((service, account), value)
+
+        with patch.dict(sys.modules, {"keyring": keyring_module}):
+            first = load_identity("keyring://test-user")
+            second = load_identity("keyring://test-user")
+            self.assertEqual(first.public_key().public_bytes_raw(),
+                             second.public_key().public_bytes_raw())
+            self.assertTrue(values[("datheon.qsecure.identity", "test-user")])
+            old = first.public_key().public_bytes_raw()
+            rotate_identity("keyring://test-user")
+            current = load_identity("keyring://test-user").public_key().public_bytes_raw()
+            self.assertNotEqual(old, current)
+
+    def test_keyring_rejects_insecure_fallback_backend(self):
+        class FakeBackend:
+            priority = 1
+        backend = FakeBackend()
+        keyring_module = types.ModuleType("keyring")
+        keyring_module.get_keyring = lambda: backend
+        with patch.dict(sys.modules, {"keyring": keyring_module}):
+            with self.assertRaisesRegex(ValueError, "no supported native OS keyring"):
+                load_identity("keyring://test-user")
