@@ -22,10 +22,10 @@ has occurred.
 - `Week1/`: custom Rust ML-KEM-512/768/1024 implementation, arithmetic,
   NTT, encoding, sampling, implicit rejection, WASM bindings and ACVP tests.
 - `week2/`: hybrid ratchet, key derivation, state handling and replay controls.
-- `week3/`: WebSocket room relay, bearer-token room admission, per-IP/global
+- `week3/`: WebSocket room relay, per-user credential room admission, explicit creator/invitee membership, per-IP/global
   connection caps, rate limiting, and client handshake.
 - `week4/`: ML-KEM/X25519 hybrid handshake, ML-DSA identity authentication,
-  AES-GCM channel, encrypted identity persistence, peer pins, rotation and UI.
+  AES-GCM channel, native OS keyring and encrypted-file identity persistence, peer pins, rotation, periodic symmetric key evolution, and UI.
 - `.github/workflows/`, dependency manifests/lockfiles, SBOM and release process.
 
 ## Mandatory assessment activities
@@ -36,13 +36,13 @@ has occurred.
    binding, nonce/counter behavior, key separation, transcript authentication,
    downgrade resistance and identity binding.
 3. Analyze the protocol for active MITM, replay, unknown-key-share, downgrade,
-   denial-of-service, room-token leakage, token brute force, and relay
+   denial-of-service, per-user credential theft/replay, room invitation bypass, credential revocation, and relay
    impersonation threats.
-4. Review encrypted identity storage, scrypt parameters, passphrase handling,
+4. Review native OS keyring backend selection and encrypted identity storage, scrypt parameters, passphrase handling,
    file permissions, legacy migration, backups, rotation and recovery.
 5. Test Week 3 and Week 4 relays for connection exhaustion, per-IP spoofing
    behind proxies, malformed frames, slow clients, room exhaustion and cleanup.
-6. Review Python/Rust dependencies, CI permissions, action pinning, SBOM
+6. Review periodic symmetric key evolution and the lack of a fresh-entropy post-compromise ratchet. Review Python/Rust dependencies, CI permissions, action pinning, SBOM
    completeness, provenance and artifact integrity.
 7. Perform source review, static analysis, fuzzing, targeted dynamic testing,
    and a penetration test of a controlled deployment.
@@ -65,17 +65,16 @@ has occurred.
   CycloneDX SBOM artifact.
 - The ACVP vector suite currently asserts 240 cases from a pinned NIST
   ACVP-Server commit. This is test evidence, not a certification or independent
-  review.
+  review. No cross-implementation ML-KEM validation has been completed.
 
 ## Out of scope / constraints
 
-No production deployment is authorized by this repository change. The Week 3
-room token is a bearer secret and requires TLS (`wss://`) whenever traffic
-leaves loopback or a trusted isolated network. The relay sees the token during
-admission and can impersonate room members; authenticated admission does not
-make the relay trustworthy. The current protocol is not claimed to provide
-formal forward secrecy, post-compromise security, metadata privacy, or
-production-grade abuse resistance.
+No production deployment is authorized by this repository change. Week 3 per-user relay credentials are bearer secrets; non-loopback service
+requires TLS (`wss://`). Authenticated admission does not make the relay
+trustworthy. Week 4's 100-message symmetric HKDF key evolution is not a fresh-
+entropy ratchet and does not provide post-compromise security. The current
+protocol is not claimed to provide formal post-compromise security, metadata
+privacy, or production-grade abuse resistance.
 
 ## Assessment status
 
