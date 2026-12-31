@@ -17,7 +17,7 @@ IDLE_TIMEOUT = 300
 def add_arguments(ap):
     ap.add_argument("--host", default="127.0.0.1", help="relay host")
     ap.add_argument("--port", type=int, default=8765, help="relay port")
-    ap.add_argument("--identity", help="encrypted identity file (requires password environment variable)")
+    ap.add_argument("--identity", help="identity file or keyring://account (native OS keyring)")
     ap.add_argument("--identity-password-env", default="QSECURE_IDENTITY_PASSWORD",
                     help="environment variable holding the identity passphrase")
     ap.add_argument("--pin", help="file that remembers the verified peer")
