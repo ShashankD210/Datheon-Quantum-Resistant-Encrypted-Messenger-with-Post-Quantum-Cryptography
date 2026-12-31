@@ -160,6 +160,5 @@ class Session:
                     try:
                         save_pin(self._pin, fingerprint(self._hs.peer_identity))
                     except (OSError, ValueError):
-                        self.verified = False
-                        self.status = "encrypted, identity verified for this session only; pin save failed"
+                        self.status = "encrypted, identity verified for this session; pin save failed"
                         self.log("alert", "Peer verified for this session, but the pin could not be saved securely.")
