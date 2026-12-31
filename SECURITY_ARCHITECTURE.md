@@ -100,7 +100,7 @@ band, and re-pin only after independent fingerprint verification.
 - No centralized PKI / certificate transparency; safety numbers are the only authentication.
 - Week 4 supports native OS keyring storage (macOS Keychain, Windows Credential Locker, Linux Secret Service) via `keyring://account`, failing closed on unsupported backends; authenticated encrypted files remain available as fallback.
 - No authenticated fresh-entropy DH/KEM ratchet or automatic post-compromise security; see the periodic symmetric key evolution and manual incident recovery procedure.
-- Week 4 relay applies per-client rate limiting, a concurrent connection cap, and waiting-client idle expiry, but remains unauthenticated. Week 3 requires a shared bearer room token, caps connections globally and per source IP, and applies per-client rate limits. The Week 3 relay sees the bearer token during admission; use TLS beyond loopback. A malicious relay can impersonate participants.
+- Week 4 relay applies per-client rate limiting, a concurrent connection cap, and waiting-client idle expiry, but remains unauthenticated. Week 3 uses unique per-user bearer credentials and explicit room creator/invitee membership, caps connections globally and per source IP, and applies per-client rate limits. Non-loopback binds require TLS. A malicious relay can still deny service and observe metadata.
 - Session state is in-memory only; no encrypted disk persistence.
 - Python cannot guarantee memory erasure of key material.
 - BB84 is a classical simulation; it produces no key material for the chat.
