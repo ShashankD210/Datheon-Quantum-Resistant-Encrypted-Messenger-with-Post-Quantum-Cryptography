@@ -67,7 +67,7 @@ class SecurityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             key_path = os.path.join(d, "identity.key")
             pin_path = os.path.join(d, "peer.pin")
-            load_identity(key_path)
+            load_identity(key_path, "test passphrase longer than 12")
             save_pin(pin_path, "a" * 64)
             self.assertEqual(load_pin(pin_path), "a" * 64)
             if os.name == "posix":
@@ -80,7 +80,7 @@ class SecurityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             target = os.path.join(d, "target.key")
             link = os.path.join(d, "link.key")
-            load_identity(target)
+            load_identity(target, "test passphrase longer than 12")
             os.symlink(target, link)
             with self.assertRaises(OSError):
                 load_identity(link)
