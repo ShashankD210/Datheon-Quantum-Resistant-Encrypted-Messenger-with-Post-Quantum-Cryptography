@@ -6,7 +6,7 @@ import unittest
 from cryptography.exceptions import InvalidSignature, InvalidTag
 
 from bb84 import run_bb84
-from qcrypto import Handshake, b64, load_identity, load_pin, save_pin, unb64
+from qcrypto import (Handshake, b64, load_identity, load_pin, save_pin, unb64, rotate_identity)
 
 
 def pair():
@@ -57,8 +57,11 @@ class SecurityTests(unittest.TestCase):
     def test_identity_persists(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "me.key")
-            first = Handshake(load_identity(path)).identity
-            self.assertEqual(first, Handshake(load_identity(path)).identity)
+            first = Handshake(load_identity(path, "correct horse battery staple")).identity
+            self.assertEqual(first, Handshake(load_identity(path, "correct horse battery staple")).identity)
+            with open(path, "rb") as stream:
+                self.assertNotIn(load_identity(path, "correct horse battery staple").private_bytes_raw(),
+                                 stream.read())
 
     def test_identity_file_permissions_and_pin_persistence(self):
         with tempfile.TemporaryDirectory() as d:
@@ -81,6 +84,29 @@ class SecurityTests(unittest.TestCase):
             os.symlink(target, link)
             with self.assertRaises(OSError):
                 load_identity(link)
+
+    def test_encrypted_identity_rejects_wrong_password_and_rotates(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "identity.key")
+            password = "a sufficiently long test passphrase"
+            first = load_identity(path, password).public_key().public_bytes_raw()
+            with self.assertRaises(ValueError):
+                load_identity(path, "wrong passphrase value")
+            second = rotate_identity(path, password)
+            self.assertNotEqual(first, second)
+            self.assertEqual(load_identity(path, password).public_key().public_bytes_raw(), second)
+
+    def test_legacy_identity_is_migrated_to_encrypted_storage(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "legacy.key")
+            legacy = Handshake()._sign
+            with open(path, "wb") as stream:
+                stream.write(legacy.private_bytes_raw())
+            loaded = load_identity(path, "migration passphrase long")
+            self.assertEqual(loaded.public_key().public_bytes_raw(),
+                             legacy.public_key().public_bytes_raw())
+            with open(path, "rb") as stream:
+                self.assertEqual(stream.read(4), b"QSK1")
 
     def test_bb84(self):
         self.assertEqual(run_bb84()["qber"], 0)
