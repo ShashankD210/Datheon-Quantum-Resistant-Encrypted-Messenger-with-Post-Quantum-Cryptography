@@ -73,3 +73,12 @@ The open Dependabot PRs were checked against current `main`:
 - PR #8 (`getrandom` 0.2.15 → 0.4.4): GitHub reports mergeable but unstable; branch is 153 commits behind current main; original PR workflow run `52911679211` failed.
 
 Neither update is approved for merge. Current `Week1/Cargo.toml` remains pinned to `sha3 = 0.10.8` and `getrandom = 0.2.15`. Request fresh Dependabot branches against current main, review API and target-platform compatibility, inspect the complete lockfile diff, and require successful current CI before considering either change. Because SHA-3 is in the cryptographic dependency path, treat its major-version update as security-sensitive and require focused tests/review. These observations do not establish that the pinned versions have a known vulnerability.
+
+
+## PR #25 CI completion and branch comparison (2026-12-31)
+
+The PR #25 workflow run [52925821681](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52925821681) completed successfully. All six configured jobs passed: Python 3.11, Python 3.13, Rust (including dependency audit), and native keyring tests on Ubuntu, Windows and macOS. The run applies to PR head commit `539c8f7e8896c1c69db8b88650251ff3258964f4`; it is not an external assessment.
+
+At the latest branch comparison, `docs/current-main-release-evidence-20261231` was six commits ahead and zero behind `main`. GitHub reported PR #25 as mergeable. The branch changes only `README.md` and this evidence register. No conflict or rebase was indicated. PR #25 remained open and unmerged at the time of this evidence update.
+
+Dependabot comments confirm that both stale dependency PR branches were protected and could not be updated by Dependabot. Recreation was requested, but no fresh branches or successful replacement CI runs have been confirmed. Keep both updates unmerged pending current-main recreation and review.
