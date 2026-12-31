@@ -42,3 +42,24 @@ smoke tests on Ubuntu, Windows and macOS. This result applies only to that exact
 it does not establish independent cryptographic assurance, external penetration testing,
 production PCS, administrator configuration, SIEM deployment or tagged-release provenance.
 Any later commit requires its own applicable CI evidence.
+
+
+## Current repository baseline (2026-12-31; informational only)
+
+PR [#24](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/24)
+was merged as `c2d95aeee3b87e68eef16083a2b1fc802ba21ad1`. Its PR workflow run
+[52924744060](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52924744060)
+completed successfully; all six configured jobs passed (Python 3.11, Python 3.13,
+Rust, and native keyring on Ubuntu, Windows and macOS).
+
+The post-merge push workflow run
+[52925280576](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52925280576)
+was in progress when checked, with the Rust job still running. This run must be
+checked for its final conclusion independently. CI evidence remains scoped to the
+exact commit and runner configuration and cannot satisfy any external release gate.
+
+The active repository ruleset observed through the API is `Intern`, with only
+branch deletion and non-fast-forward restrictions. The detailed main branch
+protection endpoint was not readable by the connected integration. Therefore,
+required reviews, required status checks, tag protections and other admin controls
+remain unverified and require a repository administrator's evidence.
