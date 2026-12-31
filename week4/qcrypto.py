@@ -9,6 +9,7 @@ import pathlib
 import secrets
 import stat
 import tempfile
+import re
 
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem, x25519
@@ -61,6 +62,52 @@ def _open_private_file(path, flags, mode=_PRIVATE_MODE):
 _IDENTITY_MAGIC = b"QSK1"
 _IDENTITY_SALT_BYTES = 16
 _IDENTITY_NONCE_BYTES = 12
+_KEYRING_SERVICE = "datheon.qsecure.identity"
+_KEYRING_ACCOUNT_RE = re.compile(r"^[A-Za-z0-9_.@+-]{1,128}$")
+_OS_KEYRING_MODULES = {
+    "keyring.backends.SecretService",
+    "keyring.backends.Windows",
+    "keyring.backends.macOS",
+}
+
+
+def _native_keyring():
+    """Return an explicitly supported OS keyring; reject plaintext fallback backends."""
+    try:
+        import keyring
+        backend = keyring.get_keyring()
+        module = backend.__class__.__module__
+        if module not in _OS_KEYRING_MODULES or getattr(backend, "priority", 0) <= 0:
+            raise ValueError(
+                "no supported native OS keyring is available; configure Secret Service, "
+                "Windows Credential Locker, or macOS Keychain, or use an encrypted file")
+        return keyring
+    except ImportError as exc:
+        raise ValueError("install the pinned 'keyring' package to use keyring:// identities") from exc
+
+
+def _keyring_account(identity_ref: str) -> str:
+    prefix = "keyring://"
+    if not isinstance(identity_ref, str) or not identity_ref.startswith(prefix):
+        raise ValueError("invalid keyring identity reference")
+    account = identity_ref[len(prefix):]
+    if not _KEYRING_ACCOUNT_RE.fullmatch(account):
+        raise ValueError("keyring identity account must be 1-128 safe characters")
+    return account
+
+
+def _load_keyring_identity(identity_ref: str):
+    account = _keyring_account(identity_ref)
+    backend = _native_keyring()
+    stored = backend.get_password(_KEYRING_SERVICE, account)
+    if stored is None:
+        key = mldsa.MLDSA65PrivateKey.generate()
+        backend.set_password(_KEYRING_SERVICE, account, b64(key.private_bytes_raw()))
+        return key
+    try:
+        return mldsa.MLDSA65PrivateKey.from_seed_bytes(unb64(stored))
+    except Exception as exc:
+        raise ValueError("native keyring identity is malformed; refusing to replace it") from exc
 
 
 def _identity_key(password: str, salt: bytes) -> bytes:
@@ -115,6 +162,8 @@ def load_identity(path, password=None):
     """
     if not path:
         raise ValueError("identity path must not be empty")
+    if isinstance(path, str) and path.startswith("keyring://"):
+        return _load_keyring_identity(path)
     if not isinstance(password, str) or len(password) < 12:
         raise ValueError("set QSECURE_IDENTITY_PASSWORD to a passphrase of at least 12 characters")
     try:
@@ -148,12 +197,18 @@ def load_identity(path, password=None):
     return key
 
 
-def rotate_identity(path, password):
-    """Replace an identity with a new encrypted ML-DSA key; peers must re-verify."""
-    if os.path.lexists(path):
-        load_identity(path, password)  # Verify the current passphrase before replacement.
+def rotate_identity(path, password=None):
+    """Replace an identity; native keyring references need no file passphrase."""
     key = mldsa.MLDSA65PrivateKey.generate()
-    _write_identity(path, key.private_bytes_raw(), password)
+    if isinstance(path, str) and path.startswith("keyring://"):
+        account = _keyring_account(path)
+        backend = _native_keyring()
+        _load_keyring_identity(path)  # Validate an existing value before replacement.
+        backend.set_password(_KEYRING_SERVICE, account, b64(key.private_bytes_raw()))
+    else:
+        if os.path.lexists(path):
+            load_identity(path, password)  # Verify current passphrase before replacement.
+        _write_identity(path, key.private_bytes_raw(), password)
     return key.public_key().public_bytes_raw()
 
 
