@@ -391,7 +391,7 @@ PR [#28](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Mes
 
 Post-merge CI run [52952691420](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52952691420) and CodeQL run [52952690491](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52952690491) target this exact main commit. At the latest inspection, Rust was in progress and the other CI jobs and CodeQL analyses were queued. These are not completed validation results; recheck the runs before a release decision. The PR #28 head CI run also remained in progress at the time of inspection.
 
-The merge was successful and GitHub reports no open PRs, but that does not close the external assurance or administrator configuration gates. Independent ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing, an approved production PCS design, verified repository settings, live SIEM receipt and tagged-release attestation verification remain outstanding. Release status remains **BLOCKED**.
+PR #29 merged successfully. PR #30 is now open with additional assurance evidence automation; its CI and CodeQL checks are pending, so it must not be treated as merged or fully validated. Independent ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing, an approved production PCS design, verified repository settings, live SIEM receipt and tagged-release attestation verification remain outstanding. Release status remains **BLOCKED**.
 
 
 ## External security assurance work packages
