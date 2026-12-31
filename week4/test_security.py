@@ -310,7 +310,7 @@ if __name__ == "__main__":
         with patch.dict(sys.modules, {"keyring": keyring_module}):
             with self.assertRaisesRegex(ValueError, "no supported native OS keyring"):
                 load_identity("keyring://test-user")
-\n\nif __name__ == "__main__":\n    unittest.main()\n
+
 
     def test_channel_rekeys_automatically_across_epochs(self):
         _, _, ca, cb = pair()
