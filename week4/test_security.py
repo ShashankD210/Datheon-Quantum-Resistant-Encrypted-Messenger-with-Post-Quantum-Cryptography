@@ -125,9 +125,6 @@ class SecurityTests(unittest.TestCase):
         self.assertGreater(run_bb84(eavesdrop=True)["qber"], 0.18)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
     def test_native_keyring_identity_round_trip_and_rotation(self):
         values = {}
@@ -314,3 +311,17 @@ if __name__ == "__main__":
             with self.assertRaisesRegex(ValueError, "no supported native OS keyring"):
                 load_identity("keyring://test-user")
 \n\nif __name__ == "__main__":\n    unittest.main()\n
+
+    def test_channel_rekeys_automatically_across_epochs(self):
+        _, _, ca, cb = pair()
+        for i in range(250):
+            message = f"epoch-message-{i}"
+            self.assertEqual(cb.decrypt(ca.encrypt(message)), message)
+        self.assertEqual(ca.sent, 250)
+        self.assertEqual(cb.received, 250)
+        self.assertEqual(ca._send_key, cb._recv_key)
+
+
+
+if __name__ == "__main__":
+    unittest.main()
