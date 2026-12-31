@@ -39,6 +39,9 @@ def main():
 
     lock = tomllib.loads(pathlib.Path(args.cargo_lock).read_text(encoding="utf-8"))
     cargo_refs = []
+    cargo_by_name = {}
+    for package in lock.get("package", []):
+        cargo_by_name.setdefault(package["name"], []).append(package["version"])
     for package in lock.get("package", []):
         name, version = package["name"], package["version"]
         bom_ref = ref("cargo", name, version)
@@ -54,11 +57,14 @@ def main():
         targets = []
         for dependency in package.get("dependencies", []):
             parts = dependency.split()
-            if len(parts) >= 2:
-                dep_name, dep_version = parts[0], parts[1]
-                target = ref("cargo", dep_name, dep_version)
-                if target in cargo_refs:
-                    targets.append(target)
+            if parts:
+                dep_name = parts[0]
+                dep_version = parts[1] if len(parts) >= 2 else (
+                    cargo_by_name[dep_name][0] if len(cargo_by_name.get(dep_name, [])) == 1 else None)
+                if dep_version:
+                    target = ref("cargo", dep_name, dep_version)
+                    if target in cargo_refs:
+                        targets.append(target)
         dependencies.append({"ref": source_ref, "dependsOn": sorted(set(targets))})
 
     for component in components:
