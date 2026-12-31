@@ -45,7 +45,11 @@ requests `id-token: write` and `attestations: write` only in its build/attest jo
 those permissions are needed for GitHub artifact provenance. Do not grant write permissions
 to ordinary test jobs without a documented requirement.
 
-## 3. Branch and release governance
+## 3. Code scanning
+
+The repository includes an advanced CodeQL workflow at `.github/workflows/codeql.yml`. It runs Python `security-extended` analysis on pull requests from the same repository, pushes to `main`, and weekly on a schedule. It uses a read-only default token and grants `security-events: write` only to the analysis job. Fork pull requests are intentionally skipped because their workflow token is read-only; scheduled and main-branch scans remain enabled. Confirm that code scanning is available for this repository, that the workflow completes, and that alerts are triaged in the Security tab. A workflow file is not evidence that alerts are clean or that findings have been remediated.
+
+## 4. Branch and release governance
 
 Apply the required checks and main-branch restrictions from
 [`.github/BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md). Confirm the exact status-check
@@ -57,7 +61,7 @@ For a single-maintainer repository, avoid an approval requirement that cannot be
 Use a genuinely independent reviewer for security-sensitive changes and record any exception
 rather than treating self-approval as independent review.
 
-## 4. Verify release provenance
+## 5. Verify release provenance
 
 The release workflow is triggered by a `v*` tag or manual workflow dispatch. It creates a
 source archive and CycloneDX SBOM, then requests GitHub build-provenance attestations for
@@ -89,7 +93,7 @@ The release workflow's current artifacts are Actions artifacts, not a published 
 Release. Operators must not assume a public release asset exists. GitHub artifact and
 attestation availability may depend on repository visibility and account/organization plan.
 
-## 5. Evidence record template
+## 6. Evidence record template
 
 For each quarterly review and each release, record:
 
@@ -102,7 +106,7 @@ For each quarterly review and each release, record:
 - Open dependency/security alerts, accepted exceptions, owners and expiry dates.
 - Any unavailable GitHub feature and the approved compensating control.
 
-## 6. Project-specific release blockers
+## 7. Project-specific release blockers
 
 GitHub repository settings and green CI do not satisfy independent security assurance.
 Release remains blocked pending:
