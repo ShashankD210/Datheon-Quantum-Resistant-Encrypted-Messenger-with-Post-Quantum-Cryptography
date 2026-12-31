@@ -33,3 +33,7 @@ This directory turns release blockers into evidence-producing work packages. Ass
 - Release attestations: workflow exists; no authorized release evidence recorded.
 
 These are status declarations, not a security certification.
+
+## Machine-readable evidence register
+
+Update [evidence-register.json](evidence-register.json) when evidence is produced. The CI validator in `scripts/validate_assurance_evidence.py` accepts only explicit lifecycle statuses and rejects a `PASS` entry unless it includes an accountable owner, independent verifier, completion date, exact reviewed commit SHA and at least one HTTPS evidence URL. A passing schema check validates record completeness only; it does not validate the truth or quality of the external evidence. Keep credentials and private keys out of the register.
