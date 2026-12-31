@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from validate_assurance_evidence import validate_register
+from validate_assurance_evidence import valid_date, validate_register
 
 
 def sample_register():
@@ -24,6 +24,11 @@ def sample_register():
 
 
 class AssuranceEvidenceTests(unittest.TestCase):
+    def test_canonical_valid_date_is_accepted(self):
+        self.assertTrue(valid_date("2026-12-31"))
+        self.assertFalse(valid_date("20261231"))
+        self.assertFalse(valid_date("2026-02-30"))
+
     def test_current_blocked_register_is_valid(self):
         path = Path(__file__).resolve().parents[1] / "security/assurance/evidence-register.json"
         self.assertEqual(validate_register(json.loads(path.read_text(encoding="utf-8"))), [])
