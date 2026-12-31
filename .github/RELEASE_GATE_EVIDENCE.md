@@ -12,7 +12,7 @@ This register is an acceptance checklist, not proof of assessment or deployment.
 
 ## High-priority gates
 
-4. **Post-compromise recovery — DESIGN REQUIRED.** See [week4/POST_COMPROMISE_RATCHET_DESIGN.md](../week4/POST_COMPROMISE_RATCHET_DESIGN.md). Current HKDF-only evolution is not PCS. Do not mark PASS until a reviewed ratchet is implemented, adversarial state-machine/interoperability tests pass and independent review approves the exact commit. A fresh contribution cannot heal a continuously compromised endpoint.
+4. **Post-compromise recovery — BLOCKED; DESIGN ONLY.** See [week4/POST_COMPROMISE_RATCHET_DESIGN.md](../week4/POST_COMPROMISE_RATCHET_DESIGN.md). Week 4 uses an HKDF-only epoch chain. Week 2 has an experimental X25519 + ML-KEM-768 ratchet prototype, but its review records unauthenticated setup and incomplete recovery against an active attacker; it is not approved for integration or production. Do not mark PASS until a maintained protocol/library is selected, the integration is implemented and tested, and independent review approves the exact commit. A fresh contribution cannot heal a continuously compromised endpoint.
 5. **GitHub settings — ADMINISTRATOR ACTION REQUIRED / NOT VERIFIED.** Apply [BRANCH_PROTECTION.md](BRANCH_PROTECTION.md) and [SECURITY_SETTINGS.md](SECURITY_SETTINGS.md), then capture admin evidence. Checklists do not activate settings.
 6. **Release provenance — WORKFLOW IMPLEMENTED; TAGGED RELEASE NOT VERIFIED.** The workflow only runs for `v`-prefixed SemVer 2.0.0 tags. `scripts/validate_release_tag.py` enforces numeric-core and prerelease leading-zero rules and permits valid prerelease/build identifiers; CI regression-tests the validator on Python 3.11 and 3.13. Branch dispatches are skipped, and in-flight release runs are not cancelled. These safeguards do not prove tag protection or release approval. After release approval, verify exact artifacts: `gh attestation verify datheon-source.tar.gz --repo OWNER/REPOSITORY` and `gh attestation verify datheon.cdx.json --repo OWNER/REPOSITORY`. Retain tag, commit, workflow URL, artifact digests, verification output and reviewer. Do not create a release tag merely to clear this gate.
 7. **SIEM forwarding — RUNBOOK AVAILABLE; DEPLOYMENT NOT VERIFIED.** Follow [ops/SIEM_FORWARDING.md](../ops/SIEM_FORWARDING.md). Require mTLS, field minimization, bounded buffering, outage/recovery tests and destination-side receipt/parser confirmation with SIEM-owner sign-off.
@@ -26,8 +26,8 @@ A release candidate must identify one immutable commit SHA. Mark PASS only after
 | ML-KEM validation | BLOCKED | Not supplied | Not assigned |
 | Cryptographic review | BLOCKED | Not supplied | Not assigned |
 | Penetration test | BLOCKED | Not supplied | Not assigned |
-| Post-compromise ratchet | BLOCKED | Design only | Not assigned |
-| GitHub admin controls | NOT VERIFIED | Admin evidence required | Repository admin |
+| Post-compromise ratchet | BLOCKED | Week 4 HKDF chain; Week 2 experimental prototype not accepted | Not assigned |
+| GitHub admin controls | PARTIALLY OBSERVED; INCOMPLETE | Active `Intern` ruleset only blocks deletion/non-fast-forward; detailed branch protection API read forbidden; no tag ruleset returned | Repository admin |
 | Release attestations | NOT VERIFIED | No verified tagged release | Release approver |
 | SIEM forwarding | NOT DEPLOYED | No destination receipt | SIEM owner |
 
