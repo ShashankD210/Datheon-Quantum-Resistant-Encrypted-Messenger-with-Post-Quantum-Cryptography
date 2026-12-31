@@ -21,6 +21,6 @@ Needs Python 3.9 or later.
 - It listens on localhost only. For real use, put it behind TLS (wss://).
 - Room admission uses a shared bearer token; the relay sees it during admission. Use TLS (wss://) outside loopback/trusted isolated networks. This is not user identity or protection from a malicious relay.
 - The server caps concurrent connections globally and per source IP; reverse-proxy deployments must correctly preserve trusted client IP information.
-- No account identity, token rotation/revocation registry, or relay-resistant authentication is implemented.
+- No account identity, authenticated room creation, token rotation/revocation registry, or relay-resistant authentication is implemented.
 - Keys last for one session and are not ratcheted.
 - This is a learning project and has not been security audited.
