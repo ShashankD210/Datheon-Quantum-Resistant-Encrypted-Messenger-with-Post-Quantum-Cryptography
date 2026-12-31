@@ -2,6 +2,7 @@
 import json, pathlib, urllib.request
 base = "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/"
 lines = []
+counts = {}
 for mode in ("keyGen", "encapDecap"):
     with urllib.request.urlopen(f"{base}ML-KEM-{mode}-FIPS203/internalProjection.json") as r:
         data = json.load(r)
@@ -21,5 +22,6 @@ for mode in ("keyGen", "encapDecap"):
             else:
                 raise SystemExit("unknown group " + fn)
             lines.append(" ".join([fn, size] + f))
+            counts[(fn, size)] = counts.get((fn, size), 0) + 1
 pathlib.Path(__file__).with_name("vectors.txt").write_text("\n".join(lines) + "\n")
 print(len(lines), "vectors")
