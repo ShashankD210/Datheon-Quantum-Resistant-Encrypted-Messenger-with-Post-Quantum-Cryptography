@@ -61,7 +61,7 @@ Both directions are bound to the full transcript so any alteration of identities
 |----------|-------------|-----------------|
 | Client | Key generation, signing, encryption, safety-number comparison | — |
 | Relay | Availability, pairing two clients, forwarding frames | Confidentiality, integrity, authentication (never sees keys/plaintext) |
-| Identity file (`.key`) | Persisting signing identity across runs; POSIX mode enforced as 0600; symlinks rejected where supported | Seed remains unencrypted; Windows ACLs and parent-directory permissions must be secured by the operator |
+| Identity file (`.key`) | Persisting signing identity across runs in scrypt-derived AES-256-GCM encrypted form; POSIX mode 0600; symlinks rejected where supported | Passphrase management and host compromise remain risks; Windows directory ACLs must be secured by the operator |
 | Pin file (`.pin`) | Remembering verified peer identity | Detecting a genuinely rotated peer key |
 | Web UI / browser | Rendering only | Handling keys (keys stay in the Python process) |
 
@@ -96,7 +96,7 @@ Both directions are bound to the full transcript so any alteration of identities
 ## 10. Dependency and key-file hardening
 
 - Identity and peer-pin files must be regular files; symlinks are rejected where the operating system exposes `O_NOFOLLOW`.
-- POSIX key and pin files are forced to mode `0600` when read or written. This does not encrypt identity seeds.
+- POSIX identity and pin files are restricted to mode `0600`; identity seed contents are encrypted with scrypt-derived AES-256-GCM. Peer pins remain non-secret fingerprints.
 - Windows users must place identity and pin files in a directory protected by a user-only NTFS ACL; Python `chmod` is not an equivalent ACL control.
 - CI runs `pip-audit` against the Python requirement files and `cargo audit` against the Week 1 lockfile. Dependabot checks Python, Cargo, and GitHub Actions dependencies weekly.
 - Dependency audit results are point-in-time advisory checks, not proof that the cryptographic implementation or protocol is secure.
