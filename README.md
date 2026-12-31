@@ -103,9 +103,10 @@ components are broken.
 
 - **Clients hold all keys** — the relay never sees plaintext or private key material.
 - **Relay is untrusted** for confidentiality and integrity; trusted only for availability/pairing.
-- **Identity seeds are stored unencrypted** on disk (0600 enforced cross-platform).
+- **Week 4 identity seeds are stored in authenticated encrypted files** (scrypt + AES-256-GCM; POSIX mode 0600); the passphrase is supplied through an environment secret.
 - **Web UI is local-only** — loopback bind, Host check, per-instance token, Content-Security-Policy.
 - **Safety numbers must be compared out of band** (phone/in person) and then pinned.
+- **Week 3 room admission** requires a shared bearer token and enforces global/per-IP connection caps; use TLS for non-loopback networks.
 
 ## Continuous integration
 
@@ -126,6 +127,8 @@ GitHub Actions runs on every push and pull request:
 | `IT_AUDIT.md` | Audit findings (critical/high/medium/low), control testing results, recommendations, audit opinion |
 | `GRC.md` | Governance structure, risk management process, compliance framework, policy framework, incident management, change management |
 | `SECURITY.md` | Security policy, supported versions, vulnerability reporting |
+| `SECURITY_ASSESSMENT_SCOPE.md` | Independent cryptographic and penetration-test scope (not commissioned) |
+| `week4/KEY_MANAGEMENT.md` | Encrypted identity storage, rotation and recovery |
 | `AGENTS.md` | Agent guidance: test commands, conventions, sensitive files |
 | Each week folder | Its own `README.md` and `REVIEW.md` |
 
