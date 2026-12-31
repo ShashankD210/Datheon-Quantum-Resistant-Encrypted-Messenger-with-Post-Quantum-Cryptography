@@ -18,7 +18,7 @@ and an integrated chat demonstration.
 | `week2/` | Python hybrid ratchet experiment (X25519 + ML-KEM-768) |
 | `week3/` | User-authenticated WebSocket relay and client |
 | `week4/` | Integrated QSecure chat, identity management, terminal and local web UI |
-| `scripts/` | Security scanner and CycloneDX SBOM generator |
+| `scripts/` | Security scanner, CycloneDX SBOM generator and release-attestation verifier |
 | `ops/` | Relay operations, systemd example and centralized audit-forwarding guidance |
 | `.github/workflows/` | CI and tagged-release provenance workflows |
 
@@ -142,6 +142,7 @@ GitHub Actions runs the following checks on pushes and pull requests to `main`:
 - Rust release tests, Clippy with warnings denied, and WebAssembly compilation.
 - Python and Rust dependency audits.
 - Security scanner and CycloneDX SBOM generation.
+- Scheduled and PR-triggered CodeQL `security-extended` static analysis for Python (fork PRs are skipped because their tokens are read-only).
 - Native OS keyring integration smoke tests on Linux, Windows and macOS.
 
 A green workflow demonstrates only that the configured checks passed for that commit and
@@ -216,3 +217,16 @@ Do not deploy with real sensitive data until these gates are completed and findi
 ## License
 
 MIT License. Educational and research use only; not independently audited or production-ready.
+
+
+## Remaining production-security work — release blockers
+
+The current Week 4 HKDF-only key evolution is not a post-compromise-secure ratchet. The required protocol redesign and acceptance criteria are documented in [week4/POST_COMPROMISE_RATCHET_DESIGN.md](week4/POST_COMPROMISE_RATCHET_DESIGN.md); no PCS implementation or independent approval is claimed.
+
+The SIEM deployment procedure, mTLS requirements, field-minimization guidance and destination-side verification checklist are in [ops/SIEM_FORWARDING.md](ops/SIEM_FORWARDING.md). This is an operational runbook, not evidence of a live SIEM deployment.
+
+The expanded [release-gate evidence register](.github/RELEASE_GATE_EVIDENCE.md) tracks all critical and high-priority gates. The release-attestation verification helper has unit tests in `scripts/test_verify_release_attestations.py` and is now included in CI. Independent ML-KEM validation, independent cryptographic review and authorized penetration testing remain outstanding. GitHub administrator settings remain unverified; tagged-release provenance has not yet been verified against a real release; SIEM forwarding is not deployed. Do not treat CI success or repository documentation as completion of these gates.
+
+### Latest production-security hardening CI evidence
+
+The production-security hardening changes in PR #21 were validated by GitHub Actions run [52921530026](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52921530026) against commit `52fb1c313d6fb9dc025b06d2dca560732cd2ff5d`. The run completed successfully: Rust, Python 3.11, Python 3.13, and native keyring jobs on Ubuntu, Windows and macOS all passed, including the seven-test release-attestation verifier suite. This is CI evidence for that candidate commit only; it does not satisfy independent cryptographic, ML-KEM, penetration-testing, administrator-configuration, SIEM deployment or real-release provenance gates.
