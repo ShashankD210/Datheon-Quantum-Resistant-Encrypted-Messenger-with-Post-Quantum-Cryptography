@@ -8,6 +8,7 @@ import time
 from qcrypto import Handshake, fingerprint, load_identity
 
 MAX_CHARS = 2000
+IDLE_TIMEOUT = 300  # seconds of inactivity before session closes
 
 
 def add_arguments(ap):
@@ -35,7 +36,25 @@ class Session:
         self._hs = Handshake(load_identity(identity) if identity else None)
         self._pin = pathlib.Path(pin) if pin else None
         self._sock = socket.create_connection((host, port))
+        self._last_activity = time.monotonic()
+        self._idle_timer = None
+        self._start_idle_timer()
         threading.Thread(target=self._read, daemon=True).start()
+
+    def _start_idle_timer(self):
+        if self._idle_timer is not None:
+            self._idle_timer.cancel()
+        self._idle_timer = threading.Timer(IDLE_TIMEOUT, self._idle_close)
+        self._idle_timer.daemon = True
+        self._idle_timer.start()
+
+    def _idle_close(self):
+        with self._lock:
+            self._close("IDLE_TIMEOUT", "Session closed due to inactivity.")
+
+    def _reset_idle_timer(self):
+        self._last_activity = time.monotonic()
+        self._start_idle_timer()
 
     def log(self, kind, text, wire=""):
         self.events.append({"t": time.strftime("%H:%M:%S"), "kind": kind,
@@ -67,6 +86,7 @@ class Session:
                 msg = json.loads(line)
                 kind = msg["type"]
                 with self._lock:
+                    self._reset_idle_timer()
                     if kind == "role" and msg["role"] == "initiator":
                         self._write(self._hs.hello())
                     elif kind == "hello" and not self.channel:
@@ -86,6 +106,9 @@ class Session:
 
     def _close(self, status, text):
         with self._lock:
+            if self._idle_timer is not None:
+                self._idle_timer.cancel()
+                self._idle_timer = None
             self.channel = None
             self.verified = False
             self.status = status
@@ -110,6 +133,7 @@ class Session:
                 self.log("alert", "Message could not be sent.")
                 return
             self.log("me", text, frame["ct"])
+            self._reset_idle_timer()
 
     def confirm(self):
         with self._lock:

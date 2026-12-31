@@ -37,7 +37,8 @@ def fingerprint(identity: bytes) -> str:
 def load_identity(path):
     """Load the signing key from path, creating it on first use.
 
-    The file holds an UNENCRYPTED private seed; the 0600 mode applies on Unix only.
+    The file holds an UNENCRYPTED private seed; 0600 permissions are enforced
+    cross-platform.
     """
     try:
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -47,6 +48,7 @@ def load_identity(path):
     key = mldsa.MLDSA65PrivateKey.generate()
     with os.fdopen(fd, "wb") as f:
         f.write(key.private_bytes_raw())
+    os.chmod(path, 0o600)
     return key
 
 

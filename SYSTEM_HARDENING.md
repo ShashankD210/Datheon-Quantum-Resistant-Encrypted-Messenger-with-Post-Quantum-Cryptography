@@ -1,0 +1,266 @@
+# Datheon — System Hardening
+
+## 1. Executive Summary
+
+This document defines system hardening requirements and implementation guidance for the
+Datheon encrypted messenger. Hardening reduces the attack surface and strengthens
+defense-in-depth across all four modules. **This is a learning project — not for production use.**
+
+## 2. Network Hardening
+
+### 2.1 Relay Binding (week4/relay.py)
+
+**Current:** Binds to `127.0.0.1` only (good).
+
+**Hardening requirements:**
+- Maintain `127.0.0.1` binding; never change to `0.0.0.0`
+- Add connection rate limiting
+- Add maximum concurrent connection limit
+- Add idle connection timeout
+- Add connection source IP logging (for audit)
+
+### 2.2 Web Server Binding (week4/web.py)
+
+**Current:** Binds to `127.0.0.1` only (good).
+
+**Hardening requirements:**
+- Maintain `127.0.0.1` binding
+- Add `X-Frame-Options: DENY` header
+- Add `Strict-Transport-Security` (if ever deployed with TLS)
+- Reduce `Cache-Control` to `no-store, no-cache, must-revalidate`
+- Add `Permissions-Policy` header
+
+### 2.3 WebSocket Relay (week3/server.py)
+
+**Current:** Has rate limiting (10 msgs/sec, burst 20), room limits (1000), join timeout (10s).
+
+**Hardening requirements:**
+- Add per-IP connection limits
+- Add maximum message size enforcement (already 64KB)
+- Add connection timeout for idle clients
+- Log connection events for audit
+
+## 3. File System Hardening
+
+### 3.1 Identity Key Files (.key)
+
+**Current:** Created with `os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600` on Unix only.
+
+**Hardening requirements:**
+- Enforce `0600` permissions on all platforms (including Windows)
+- Add post-creation `os.chmod(path, 0o600)` to guarantee permissions
+- Add parent directory permission check (directory must not be world-writable)
+- Warn if key file is created with overly permissive directory
+
+### 3.2 Pin Files (.pin)
+
+**Current:** Written without explicit permission control.
+
+**Hardening requirements:**
+- Create with `0600` permissions
+- Verify permissions after write
+- Document that .pin files contain identity fingerprints (not secrets)
+
+### 3.3 Source Code and Configuration
+
+- Ensure `.env` files are never committed (already in .gitignore)
+- Ensure `*.key` and `*.pin` files are never committed (already in .gitignore)
+- Ensure `Week1/target/` build artifacts are never committed (already in .gitignore)
+- Ensure `__pycache__/` and `.pytest_cache/` are never committed (already in .gitignore)
+
+## 4. Process Hardening
+
+### 4.1 Memory Protection
+
+**Week1 (Rust):** Uses `zeroize::Zeroizing` for secrets (good).
+
+**week2-week4 (Python):** Python cannot reliably erase keys from memory.
+
+**Hardening requirements:**
+- Document Python memory limitation prominently
+- Minimize key lifetime in memory
+- Derive keys ephemerally where possible
+- Zero out bytearrays after use where feasible
+- Consider using `secrets` module instead of `os.urandom` where appropriate
+
+### 4.2 Thread Safety
+
+**Current:** Sessions use `threading.Lock()` to prevent concurrent key reuse (good).
+
+**Hardening requirements:**
+- Audit all shared state for race conditions
+- Ensure lock is held for entire critical section
+- Document lock ordering to prevent deadlocks
+- Add lock timeout to prevent indefinite blocking
+
+### 4.3 Error Handling
+
+**Current:** Fail-closed on verification errors (good).
+
+**Hardening requirements:**
+- Never expose stack traces to users (web.py already suppresses logs)
+- Return generic error messages to clients
+- Log detailed errors server-side only
+- Ensure all exception paths close sessions securely
+
+## 5. Input Validation Hardening
+
+### 5.1 Web API (week4/web.py)
+
+**Current:** Validates JSON, content length (32KB), content type.
+
+**Hardening requirements:**
+- Add request rate limiting per token
+- Add maximum requests per session
+- Validate all JSON field types strictly
+- Reject requests with unexpected fields
+- Add `Content-Length: 0` rejection for POST endpoints expecting body
+- Add request timeout
+
+### 5.2 Handshake Messages (week4/qcrypto.py)
+
+**Current:** Validates signatures, key lengths, ciphertext lengths.
+
+**Hardening requirements:**
+- Validate all base64-decoded lengths before use
+- Reject malformed JSON immediately
+- Validate identity key format before use
+- Add maximum handshake message size
+
+### 5.3 Terminal Input (week4/terminal.py)
+
+**Current:** Strips control characters (good), 2000 char limit (good).
+
+**Hardening requirements:**
+- Add maximum input length enforcement at read time
+- Sanitize all user input before logging
+- Prevent command injection in displayed text
+- Add escape sequence filtering (already done via unicodedata)
+
+## 6. Cryptographic Hardening
+
+### 6.1 Key Management
+
+**Hardening requirements:**
+- Add key rotation within sessions (periodic re-keying)
+- Implement key expiration after N messages
+- Add secure key deletion when session ends
+- Separate encryption keys from signing keys (already done)
+- Use domain separation for all key derivations (already done via SUITE)
+
+### 6.2 Random Number Generation
+
+**Week1:** Uses `getrandom` on non-WASM (good).
+
+**Python:** Uses `cryptography` library's `generate()` (good).
+
+**Hardening requirements:**
+- Document RNG source for each module
+- Add RNG health check (startup self-test)
+- Fall back securely if RNG fails
+- Never reuse random nonces
+
+### 6.3 Protocol Hardening
+
+**Hardening requirements:**
+- Add protocol version negotiation
+- Add handshake timeout
+- Add maximum handshake attempts
+- Add connection binding to prevent session hijacking
+- Add key confirmation messages
+
+## 7. Configuration Hardening
+
+### 7.1 Environment Variables
+
+- No `.env` files allowed in repository (already in .gitignore)
+- Document required environment variables separately
+- Never log environment variable values
+- Use secure defaults for all configuration
+
+### 7.2 Command-Line Arguments
+
+- `--identity` and `--pin` accept file paths (validate paths)
+- `--host` defaults to `127.0.0.1` (enforce localhost)
+- `--port` validate range (1-65535)
+- `--web-port` validate range (1-65535)
+
+## 8. Container/Deployment Hardening
+
+### 8.1 Runtime Constraints
+
+If containerized:
+- Run as non-root user
+- Read-only root filesystem where possible
+- Drop all Linux capabilities
+- Set memory and CPU limits
+- No privilege escalation
+
+### 8.2 Network Constraints
+
+- No outbound network access required (all communication is local)
+- No inbound ports exposed beyond localhost
+- DNS resolution not required
+
+## 9. Monitoring and Logging Hardening
+
+### 9.1 Security Logging
+
+**Current:** Basic event logging in session.py (in-memory only).
+
+**Hardening requirements:**
+- Add structured JSON audit logs
+- Log all authentication events (success/failure)
+- Log all verification events (safety number match/mismatch)
+- Log all session state changes
+- Log all errors with context (no secrets)
+- Rotate log files to prevent disk exhaustion
+
+### 9.2 Log Integrity
+
+- Write logs to append-only file
+- Include timestamps in UTC
+- Include process ID and session ID
+- Hash log entries for tamper detection
+- Retain logs per data retention policy
+
+## 10. Hardening Checklist
+
+### Pre-Deployment
+- [ ] Verify all .key files have 0600 permissions
+- [ ] Verify relay binds to 127.0.0.1 only
+- [ ] Verify web server binds to 127.0.0.1 only
+- [ ] Verify no secrets in source code or git history
+- [ ] Verify all dependencies are pinned
+- [ ] Verify rate limiting is configured
+- [ ] Verify session timeout is configured
+- [ ] Verify fail-closed behavior on all error paths
+
+### Runtime
+- [ ] Monitor for unexpected connections
+- [ ] Review audit logs regularly
+- [ ] Monitor dependency vulnerability advisories
+- [ ] Test tamper detection (--tamper flag)
+- [ ] Verify safety number comparison works
+- [ ] Verify pin file mismatch closes session
+
+### Maintenance
+- [ ] Rotate identity keys periodically
+- [ ] Update dependencies when security patches available
+- [ ] Review and update hardening measures quarterly
+- [ ] Conduct annual security assessment
+
+## 11. Implementation Priority
+
+| Priority | Item | Module | Effort |
+|----------|------|--------|--------|
+| Critical | Enforce 0600 on .key files cross-platform | week4/qcrypto.py | Low |
+| Critical | Add rate limiting to week4 relay | week4/relay.py | Medium |
+| Critical | Add session idle timeout | week4/session.py | Low |
+| High | Add structured audit logging | week4/session.py | Medium |
+| High | Add key rotation within sessions | week4/qcrypto.py | High |
+| High | Add X-Frame-Options header | week4/web.py | Low |
+| Medium | Add per-IP connection limits | week3/server.py | Medium |
+| Medium | Add connection timeout | week3/server.py | Low |
+| Medium | Add RNG health check | Week1/src/kem.rs | Medium |
+| Low | Add FIPS self-test | Week1 | High |

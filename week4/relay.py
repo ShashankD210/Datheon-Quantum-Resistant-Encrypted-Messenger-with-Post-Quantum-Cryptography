@@ -6,8 +6,31 @@ import argparse
 import asyncio
 import base64
 import json
+import time
 
 LIMIT = 64 * 1024
+RATE, BURST = 10, 20      # messages per second, per client
+MAX_CONNECTIONS = 100
+IDLE_TIMEOUT = 300        # seconds
+
+
+class RateLimiter:
+    """Simple token bucket rate limiter per connection."""
+
+    def __init__(self, rate: float, burst: int):
+        self.rate = rate
+        self.burst = burst
+        self.tokens = float(burst)
+        self.last = time.monotonic()
+
+    def allow(self) -> bool:
+        now = time.monotonic()
+        self.tokens = min(self.burst, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+        if self.tokens >= 1:
+            self.tokens -= 1
+            return True
+        return False
 
 
 async def main():
@@ -17,10 +40,17 @@ async def main():
     ap.add_argument("--tamper", action="store_true")
     args = ap.parse_args()
     waiting = []
+    active = 0
 
-    async def pipe(reader, writer):
+
+    async def pipe(reader, writer, limiter):
+        nonlocal active
+        active += 1
         try:
-            while line := await reader.readline():
+            while line := await asyncio.wait_for(reader.readline(), IDLE_TIMEOUT):
+                if not limiter.allow():
+                    writer.close()
+                    return
                 msg = json.loads(line)
                 if msg.get("type") == "msg":
                     print(f"relay sees ciphertext only: {msg['ct'][:48]}...")
@@ -30,15 +60,23 @@ async def main():
                         msg["ct"] = base64.b64encode(raw).decode()
                 writer.write((json.dumps(msg) + "\n").encode())
                 await writer.drain()
-        except (ConnectionError, ValueError, KeyError, TypeError, AttributeError):
+        except (ConnectionError, ValueError, KeyError, TypeError, AttributeError,
+                asyncio.TimeoutError):
             pass
         finally:
+            active -= 1
             writer.close()
 
+
     async def handle(reader, writer):
+        nonlocal active
+        if active >= MAX_CONNECTIONS:
+            writer.close()
+            return
+        limiter = RateLimiter(RATE, BURST)
+
         while waiting:
             first_r, first_w = waiting.pop()
-            # A client that left while waiting has already reached end of stream.
             if not (first_r.at_eof() or first_w.is_closing()):
                 break
             first_w.close()
@@ -46,7 +84,8 @@ async def main():
             waiting.append((reader, writer))
             return
         first_w.write(b'{"type":"role","role":"initiator"}\n')
-        await asyncio.gather(pipe(first_r, writer), pipe(reader, first_w))
+        await asyncio.gather(pipe(first_r, writer, limiter), pipe(reader, first_w, limiter))
+
 
     server = await asyncio.start_server(handle, args.host, args.port, limit=LIMIT)
     print(f"relay on {args.host}:{args.port} tamper={args.tamper}")
