@@ -5,10 +5,11 @@ import socket
 import threading
 import time
 
-from qcrypto import Handshake, fingerprint, load_identity
+from qcrypto import Handshake, fingerprint, load_identity, load_pin, save_pin
 
 MAX_CHARS = 2000
 MAX_EVENTS = 500
+MAX_FRAME_BYTES = 64 * 1024
 IDLE_TIMEOUT = 300
 
 
@@ -67,9 +68,8 @@ class Session:
         self._sock.sendall((json.dumps(obj) + "\n").encode())
 
     def _ready(self, channel):
-        pinned = None
-        if self._pin and self._pin.exists():
-            pinned = self._pin.read_text().strip()
+        pinned = load_pin(self._pin) if self._pin else None
+        if pinned:
             if pinned != fingerprint(self._hs.peer_identity):
                 raise ValueError("peer identity differs from the pinned one")
         self.channel = channel
@@ -85,7 +85,13 @@ class Session:
 
     def _read(self):
         try:
-            for line in self._sock.makefile("r", encoding="utf-8"):
+            stream = self._sock.makefile("r", encoding="utf-8")
+            while True:
+                line = stream.readline(MAX_FRAME_BYTES + 1)
+                if not line:
+                    break
+                if len(line.encode("utf-8")) > MAX_FRAME_BYTES or not line.endswith("\n"):
+                    raise ValueError("frame exceeds maximum size")
                 msg = json.loads(line)
                 if not isinstance(msg, dict):
                     raise ValueError("frame must be a JSON object")
@@ -151,4 +157,9 @@ class Session:
                 self.verified = True
                 self.status = "encrypted, identity verified by user"
                 if self._pin:
-                    self._pin.write_text(fingerprint(self._hs.peer_identity))
+                    try:
+                        save_pin(self._pin, fingerprint(self._hs.peer_identity))
+                    except (OSError, ValueError):
+                        self.verified = False
+                        self.status = "encrypted, identity verified for this session only; pin save failed"
+                        self.log("alert", "Peer verified for this session, but the pin could not be saved securely.")
