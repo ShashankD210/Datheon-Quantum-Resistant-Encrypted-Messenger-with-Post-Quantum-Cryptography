@@ -194,3 +194,8 @@ These are readiness artifacts only. No external assessor has been engaged, no pe
 PR #29 merged into main on 2026-12-31 at f8077bf58219b14db47ba071004d331ba469e596. Main CI run 52953357845 was in progress at the time of this record; Windows, macOS and Ubuntu native keyring jobs had succeeded while Python 3.11, Python 3.13 and Rust remained in progress. This is not a completed full-matrix pass. Recheck the workflow before using it as release evidence.
 
 Release remains **BLOCKED** until independent ML-KEM validation, independent cryptographic review, authorized penetration test and retest, approved production PCS integration, administrator-verified repository controls, live SIEM receipt evidence, and an authorized release with verified source/SBOM attestations are complete.
+
+
+## Evidence register validation
+
+A machine-readable status register is maintained at `security/assurance/evidence-register.json`. CI runs `scripts/validate_assurance_evidence.py` and its unit tests. The validator prevents a work package from being marked PASS without an owner, independent verifier, completion date, exact reviewed commit and HTTPS evidence link. This is a record-integrity control only; it does not authenticate the assessor, verify external evidence content, or replace administrator/assessor sign-off. All seven work packages remain in non-PASS states until real evidence is supplied.
