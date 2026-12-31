@@ -199,3 +199,17 @@ Release remains **BLOCKED** until independent ML-KEM validation, independent cry
 ## Evidence register validation
 
 A machine-readable status register is maintained at `security/assurance/evidence-register.json`. CI runs `scripts/validate_assurance_evidence.py` and its unit tests. The validator prevents a work package from being marked PASS without an owner, independent verifier, completion date, exact reviewed commit and HTTPS evidence link. This is a record-integrity control only; it does not authenticate the assessor, verify external evidence content, or replace administrator/assessor sign-off. All seven work packages remain in non-PASS states until real evidence is supplied.
+
+## Main baseline and PR #31 merge verification (2026-12-31)
+
+PR [#31](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/31) is confirmed merged into main at `b416f22052fc4ee52148673f44ad825649277b57`. It includes the assurance evidence validator correction, strict date/schema/URL checks and regression tests. The earlier pending/open status recorded for PR #31 is superseded.
+
+Merge-triggered main CI run [52955940615](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52955940615) was still in progress at this inspection. Windows and macOS native keyring jobs had completed successfully. Python 3.11, Python 3.13, Rust and Ubuntu keyring jobs were not all complete; the Python and Rust jobs were still executing dependency audits or later steps. The full workflow conclusion and all jobs, including assurance evidence validation, must be checked after completion. No full CI pass is claimed.
+
+A fresh open-PR query returned an empty list. No PR merge conflict is outstanding in the current repository snapshot.
+
+## Main branch governance evidence gap (2026-12-31)
+
+The main branch API response points to `b416f22052fc4ee52148673f44ad825649277b57` and reports `protected: true`, but its embedded protection summary reports `enabled: false` and required-status-check enforcement `off`. The dedicated branch-protection endpoint returned HTTP 403 to the connected integration. These inconsistent/limited signals do not establish the effective protection state. Mark branch protection and required checks UNVERIFIED, not PASS, until a repository administrator inspects GitHub Settings, applies PR-only/required-check/review restrictions and a separate `v*` tag ruleset, then records exported or screenshot evidence. See `.github/SECURITY_SETTINGS.md`.
+
+Production release remains **BLOCKED** pending independent ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing and retest, approved production PCS, verified GitHub governance, live SIEM event receipt, and an authorized release with verified source/SBOM attestations.
