@@ -135,3 +135,18 @@ administrator must inspect the UI, apply the controls in this runbook and
 retain evidence. Do not infer secret-scanning, push-protection, Dependabot or
 CodeQL status from this ruleset snapshot; those settings were not verified by
 this read.
+
+
+## 9. Follow-up from live ruleset inspection (2026-12-31)
+
+A fresh read of repository ruleset `30953712` returned the same configuration: active branch-targeting ruleset, all branches included, with only `deletion` and `non_fast_forward` rules. The returned ruleset does not itself require pull requests, approvals or CI checks. The repository ruleset collection did not return a tag-targeting ruleset.
+
+Recommended administrator change, to be applied and tested by a repository owner:
+
+1. Add a separate main-branch ruleset requiring changes through pull requests and blocking direct pushes, with an independent approval where the maintainer model permits it.
+2. Require the exact successful CI contexts observed in GitHub for Python 3.11, Python 3.13, Rust and native keyring on Ubuntu, Windows and macOS. Confirm the final context names in the Checks UI before saving; do not guess or use stale names.
+3. Add a separate `v*` tag ruleset restricting creation, update and deletion to authorized release maintainers.
+4. Keep deletion and non-fast-forward protections enabled. Do not enable a broad bypass actor without a documented operational need.
+5. Test the ruleset with a low-risk PR and verify that direct pushes and incomplete checks are blocked as intended.
+
+These are recommendations, not applied settings. The available GitHub connection supports ruleset reads but not administrative ruleset writes, and the main branch-protection endpoint returned HTTP 403. No repository security setting has been changed by this review. An administrator must apply the configuration and attach evidence before the gate can be marked complete.

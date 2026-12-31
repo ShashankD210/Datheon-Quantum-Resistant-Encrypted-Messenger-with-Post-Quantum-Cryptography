@@ -116,3 +116,54 @@ PR [#26](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Mes
 Dependabot PR #6 (`sha3` 0.10.8 → 0.12.0) and PR #8 (`getrandom` 0.2.15 → 0.4.4) each compare against this main commit as **1 ahead / 175 behind**, status **diverged**. Both PRs are currently reported non-mergeable. Their common merge base is the old commit `c3de05e2e8a52a0bf9005bcadb526edd066d3926`; the branches have not been refreshed against current main. Keep both unmerged. The SHA-3 major update is security-sensitive because it is on the cryptographic dependency path. Require regenerated branches, complete Cargo.lock review, Rust API/behavior review and successful current CI across supported targets before approval. Do not force-push the protected Dependabot branches.
 
 No dependency pins or cryptographic implementation were changed in this refresh. Critical and high release gates remain blocked as listed above; documentation and CI do not substitute for independent validation or operational evidence.
+
+
+### Dependabot stale-PR disposition (2026-12-31)
+
+The stale Dependabot pull requests #6 (`sha3 0.10.8 → 0.12.0`) and #8 (`getrandom 0.2.15 → 0.4.4`) have been **closed without merging**. Both were based on the old main commit `c3de05e2e8a52a0bf9005bcadb526edd066d3926`; a fresh comparison against main commit `e57f0db5268b0e4bad6f5251ca9fb03e415853ba` showed each branch 1 commit ahead / 178 behind and `diverged`. Their original CI runs (52911667591 and 52911679211 respectively) completed with failure. Closing these obsolete PRs is not an acceptance or rejection of the newer dependency versions; it prevents stale lockfile changes being merged.
+
+A closure comment on each PR requests a fresh Dependabot PR against current main. No replacement PR is confirmed yet. Keep `Week1/Cargo.toml` pins at `sha3 = "=0.10.8"` and `getrandom = "=0.2.15"` until replacement PRs receive API/platform review and the full supported CI matrix. The SHA-3 update requires particular care because it changes the digest/crypto dependency graph. The getrandom update changes platform backend dependencies. Do not force-push the protected bot branches.
+
+Main CI run [52950616336](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52950616336) completed successfully for main commit `e57f0db5268b0e4bad6f5251ca9fb03e415853ba`. This validates only the configured CI for that commit; it does not establish cryptographic assurance or close the independent release gates.
+
+
+## Latest repository review (2026-12-31)
+
+- Current main ref observed: `e57f0db5268b0e4bad6f5251ca9fb03e415853ba`.
+- Main push CI run [52950616336](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52950616336) completed with conclusion `success` for that exact main commit.
+- Dependabot PR #6 (`sha3`) and PR #8 (`getrandom`) are both closed, with `merged=false`. Their stale dependency changes were not accepted. Preserve current pins until fresh proposals target current main and receive API/behavior review, complete lockfile inspection, dependency audit and supported-target CI.
+- Documentation PR [#28](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/28) remains open and unmerged. Comparison against main reports 2 commits ahead / 0 behind (`ahead`), and GitHub reports mergeable. Its PR CI run [52951692890](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52951692890) was `in_progress` at this snapshot; do not merge or record it as passed until it completes successfully.
+- No source or cryptographic implementation changes are included in this documentation refresh. Independent ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing, production PCS approval, administrator configuration evidence, live SIEM receipt and verified tagged-release attestations remain open release gates.
+
+
+## PR #28 latest head validation detail (2026-12-31)
+
+For PR #28 head `8227f51296304430820cbfa6a6a6f5ec0064e2de`, the latest GitHub check-run snapshot reports:
+
+- Python 3.11 and Python 3.13: **success**.
+- Native keyring Ubuntu and Windows: **success**.
+- Rust and native keyring macOS: **in progress / queued**, respectively; not yet passed.
+- CodeQL JavaScript/TypeScript, Python and Actions analyses: **success**.
+- Aggregate CodeQL check: **neutral**, with a warning that the PR scan could not find the Rust default-setup configuration present on `main` (`/language:rust`). This means the PR CodeQL comparison cannot establish Rust alerts introduced by this PR. It is not evidence of a clean Rust scan.
+
+Recommended action: repository administrator should inspect the enabled default CodeQL setup and confirm Rust is included for pull-request analysis. Keep default setup as the single owner; do not reintroduce a custom advanced workflow while default setup is enabled. Re-run CodeQL after the administrator confirms/fixes coverage. PR #28 remains open and unmerged; require all CI jobs and applicable code-scanning checks to finish before merge.
+
+
+## Live status refresh — 2026-12-31 (PR #28 head)
+
+This entry supersedes earlier point-in-time PR #28 and Dependabot status entries in this register.
+
+- Main is `e57f0db5268b0e4bad6f5251ca9fb03e415853ba`.
+- PR [#28](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/28) remains open and unmerged at head `95c2ff8e7ffab2acd78403b7caccb1485f29d2d8`. GitHub comparison: 6 commits ahead, 0 behind; mergeable=true. This is a clean ancestry comparison, not a substitute for completed checks or review.
+- CI run [52952183360](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52952183360) targets the exact PR head. At inspection it was queued/starting; Windows and Ubuntu native keyring jobs had succeeded, while Python 3.11, Python 3.13 and Rust were still in progress. The complete matrix, including macOS, must be checked after the run concludes. No full CI pass is claimed here.
+- Dependabot PRs #6 (`sha3`) and #8 (`getrandom`) are closed, unmerged. The stale dependency updates were not accepted; preserve current pins pending fresh proposals based on current main and full review.
+- The CodeQL Rust default-setup coverage warning previously observed on PR #28 remains unresolved by this status refresh. Repository administrator must verify Rust is included in pull-request analysis and rerun code scanning. Do not reintroduce the custom advanced CodeQL workflow while default setup is enabled.
+
+No source or cryptographic implementation changes are represented by this documentation refresh. Release remains **BLOCKED** pending independent ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing, an approved production post-compromise-secure ratchet, administrator security-settings evidence, live SIEM receipt verification, and an actual tagged-release attestation verification.
+
+
+## Branch/tag governance follow-up (2026-12-31)
+
+A fresh API read of active ruleset `30953712` found only `deletion` and `non_fast_forward` rules, targeting branches with `~ALL` included. No pull-request requirement, required-review rule or required-status-check rule was present in that returned ruleset. The repository ruleset collection did not return a tag-targeting ruleset. The GitHub connection is read-only for rulesets; the main branch-protection endpoint returned HTTP 403. Therefore these findings do not prove that all branch protection is absent, but the available evidence is insufficient to mark governance controls complete. Owner action is required to configure and verify main-branch PR/check requirements and a separate `v*` tag protection ruleset, following `.github/SECURITY_SETTINGS.md`.
+
+Suggested required CI contexts must be confirmed from the final successful workflow check names before enforcement. At the time of this snapshot, the latest PR #28 CI and CodeQL workflows were still running; do not enforce an unverified/stale context list or claim a green matrix from partial jobs.
