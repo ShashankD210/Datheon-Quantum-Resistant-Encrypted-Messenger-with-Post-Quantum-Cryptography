@@ -134,3 +134,16 @@ Main CI run [52950616336](https://github.com/ShashankD210/Datheon-Quantum-Resist
 - Dependabot PR #6 (`sha3`) and PR #8 (`getrandom`) are both closed, with `merged=false`. Their stale dependency changes were not accepted. Preserve current pins until fresh proposals target current main and receive API/behavior review, complete lockfile inspection, dependency audit and supported-target CI.
 - Documentation PR [#28](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/28) remains open and unmerged. Comparison against main reports 2 commits ahead / 0 behind (`ahead`), and GitHub reports mergeable. Its PR CI run [52951692890](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52951692890) was `in_progress` at this snapshot; do not merge or record it as passed until it completes successfully.
 - No source or cryptographic implementation changes are included in this documentation refresh. Independent ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing, production PCS approval, administrator configuration evidence, live SIEM receipt and verified tagged-release attestations remain open release gates.
+
+
+## PR #28 latest head validation detail (2026-12-31)
+
+For PR #28 head `8227f51296304430820cbfa6a6a6f5ec0064e2de`, the latest GitHub check-run snapshot reports:
+
+- Python 3.11 and Python 3.13: **success**.
+- Native keyring Ubuntu and Windows: **success**.
+- Rust and native keyring macOS: **in progress / queued**, respectively; not yet passed.
+- CodeQL JavaScript/TypeScript, Python and Actions analyses: **success**.
+- Aggregate CodeQL check: **neutral**, with a warning that the PR scan could not find the Rust default-setup configuration present on `main` (`/language:rust`). This means the PR CodeQL comparison cannot establish Rust alerts introduced by this PR. It is not evidence of a clean Rust scan.
+
+Recommended action: repository administrator should inspect the enabled default CodeQL setup and confirm Rust is included for pull-request analysis. Keep default setup as the single owner; do not reintroduce a custom advanced workflow while default setup is enabled. Re-run CodeQL after the administrator confirms/fixes coverage. PR #28 remains open and unmerged; require all CI jobs and applicable code-scanning checks to finish before merge.
