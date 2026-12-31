@@ -1,94 +1,34 @@
-# Independent security release-gate evidence
+# Independent security and operational release-gate evidence
 
-**Status: BLOCKED — no independent assessor evidence is currently recorded.**
+**Status: BLOCKED — no independent assessor reports or production operations evidence are recorded.**
 
-This document is an acceptance checklist and evidence register. It is not a test
-report, certificate, attestation, or claim that any external assessment has
-occurred. Repository CI, NIST ACVP regression vectors, and project-authored
-self-tests cannot satisfy the independent gates below.
+This register is an acceptance checklist, not proof of assessment or deployment. CI and repository-authored tests cannot satisfy independent or operational gates.
 
-## Gate 1 — Independent ML-KEM cross-implementation validation
+## Critical gates
 
-**Current status:** NOT PERFORMED.
+1. **Independent ML-KEM cross-implementation validation — NOT PERFORMED.** Require an independent assessor, separately maintained implementation provenance, ML-KEM-512/768/1024 comparisons, malformed key/ciphertext and implicit-rejection tests, fuzzing, memory-safety/side-channel results, signed report, remediation and retest. No unresolved critical/high correctness or memory-safety findings.
+2. **Independent cryptographic/protocol review — NOT COMMISSIONED.** Review transcript binding, downgrade resistance, identity, replay, nonce/counter safety, KDF context, state transitions, primitive APIs, key lifecycle, side channels and PCS design. Require written independent approval of the exact commit and no unresolved critical/high findings.
+3. **Authorized penetration test — NOT COMMISSIONED.** Require written scope/rules, isolated allowlisted assets, test accounts/data, authz, tenant/room isolation, credential revocation/expiry, WebSocket abuse, resource exhaustion, malformed input, key storage/recovery, report, remediation and retest. No unresolved critical/high exploitable findings.
 
-Required evidence:
+## High-priority gates
 
-- [ ] Assessor organization, named reviewer and independence/conflict declaration.
-- [ ] Separately maintained implementation name, version, source commit and build provenance.
-- [ ] Exact FIPS 203 parameter sets tested: ML-KEM-512, ML-KEM-768 and ML-KEM-1024.
-- [ ] Reproducible clean-build instructions, toolchain versions and environment.
-- [ ] Deterministic key-generation, encapsulation and decapsulation comparisons, with
-      test-case identifiers and output digests.
-- [ ] Invalid-key, malformed-ciphertext and implicit-rejection behavior results.
-- [ ] Fuzzing, edge-case, memory-safety and side-channel assessment results.
-- [ ] Signed report, findings, remediation references and independent retest results.
-
-Acceptance: all applicable test cases pass; cross-implementation behavior is
-explained and consistent; no unresolved critical/high correctness or memory-safety
-finding remains; the signed report states limitations and exact tested commits.
-
-## Gate 2 — Independent cryptographic and protocol review
-
-**Current status:** NOT COMMISSIONED.
-
-Required evidence:
-
-- [ ] Qualified cryptographer/review team and independence declaration.
-- [ ] Exact repository commit and protocol version in scope.
-- [ ] Threat model and data-flow review covering handshake, transcript binding,
-      downgrade resistance, identity authentication, replay, nonce/counter safety,
-      key separation, KDF context, state transitions and error handling.
-- [ ] Review of ML-KEM/ML-DSA API use, X25519 input handling, AES-GCM nonce
-      uniqueness, key lifecycle, side channels and secret-memory handling.
-- [ ] Explicit analysis of the Week 4 100-message symmetric HKDF evolution and
-      lack of fresh-entropy post-compromise recovery.
-- [ ] Signed report, severity-rated findings, remediation owners and retest evidence.
-
-Acceptance: no unresolved critical/high cryptographic or protocol findings;
-residual risks and security claims are documented; an independent reviewer
-approves the exact candidate commit in writing.
-
-## Gate 3 — Authorized external penetration test
-
-**Current status:** NOT COMMISSIONED.
-
-Required evidence:
-
-- [ ] Written authorization, rules of engagement, scope, dates and emergency contacts.
-- [ ] Isolated test deployment and explicit asset/IP/domain allowlist.
-- [ ] Agreed test accounts, test data, rate limits and denial-of-service constraints.
-- [ ] Tests covering authentication/authorization, tenant and room isolation,
-      credential expiry/revocation, WebSocket abuse, resource exhaustion,
-      malformed input, relay trust assumptions, key storage and recovery.
-- [ ] Report with reproducible findings, severity, impact and remediation.
-- [ ] Retest report showing closure or formally accepted residual risks.
-
-Acceptance: no unresolved critical/high exploitable finding; all fixes are retested;
-the deployment owner signs off on documented residual risks.
+4. **Post-compromise recovery — DESIGN REQUIRED.** See [week4/POST_COMPROMISE_RATCHET_DESIGN.md](../week4/POST_COMPROMISE_RATCHET_DESIGN.md). Current HKDF-only evolution is not PCS. Do not mark PASS until a reviewed ratchet is implemented, adversarial state-machine/interoperability tests pass and independent review approves the exact commit. A fresh contribution cannot heal a continuously compromised endpoint.
+5. **GitHub settings — ADMINISTRATOR ACTION REQUIRED / NOT VERIFIED.** Apply [BRANCH_PROTECTION.md](BRANCH_PROTECTION.md) and [SECURITY_SETTINGS.md](SECURITY_SETTINGS.md), then capture admin evidence. Checklists do not activate settings.
+6. **Release provenance — WORKFLOW IMPLEMENTED; TAGGED RELEASE NOT VERIFIED.** After release approval, verify exact artifacts: `gh attestation verify datheon-source.tar.gz --repo OWNER/REPOSITORY` and `gh attestation verify datheon.cdx.json --repo OWNER/REPOSITORY`. Retain tag, commit, workflow URL, artifact digests, verification output and reviewer. Do not create a release tag merely to clear this gate.
+7. **SIEM forwarding — RUNBOOK AVAILABLE; DEPLOYMENT NOT VERIFIED.** Follow [ops/SIEM_FORWARDING.md](../ops/SIEM_FORWARDING.md). Require mTLS, field minimization, bounded buffering, outage/recovery tests and destination-side receipt/parser confirmation with SIEM-owner sign-off.
 
 ## Release decision
 
-A release candidate must identify one immutable commit SHA. Each gate must be
-marked **PASS** only after the corresponding independent report and retest
-evidence have been reviewed and retained. Otherwise mark it **BLOCKED** or
-**NOT APPLICABLE** with an explicit rationale and approver. Never convert
-"planned", "CI passed", "not tested", or "no finding reported" into "PASS".
+A release candidate must identify one immutable commit SHA. Mark PASS only after evidence is independently reviewed and retained. Otherwise keep BLOCKED or NOT APPLICABLE with rationale and approver. Never convert CI success, planned work or an untested configuration into PASS.
 
-| Gate | Current state | Evidence location / report ID | Reviewer / approval |
+| Gate | Current state | Evidence | Approver |
 |---|---|---|---|
-| ML-KEM cross-implementation validation | BLOCKED | Not supplied | Not assigned |
-| Independent cryptographic/protocol review | BLOCKED | Not supplied | Not assigned |
-| Authorized external penetration test | BLOCKED | Not supplied | Not assigned |
+| ML-KEM validation | BLOCKED | Not supplied | Not assigned |
+| Cryptographic review | BLOCKED | Not supplied | Not assigned |
+| Penetration test | BLOCKED | Not supplied | Not assigned |
+| Post-compromise ratchet | BLOCKED | Design only | Not assigned |
+| GitHub admin controls | NOT VERIFIED | Admin evidence required | Repository admin |
+| Release attestations | NOT VERIFIED | No verified tagged release | Release approver |
+| SIEM forwarding | NOT DEPLOYED | No destination receipt | SIEM owner |
 
-## Evidence handling
-
-Store confidential reports in an access-controlled location, not in public
-repository issues or commits. Keep only non-sensitive report identifiers,
-assessment dates, assessed commit SHA, summary disposition and remediation
-tracking references in this register. Retain signed reports, test artifacts,
-tool versions, logs and retest records according to the organization's
-security evidence-retention policy.
-
-The project owner must commission qualified independent assessors, authorize
-the scope and infrastructure, fund the work, remediate findings and obtain
-retests. A repository maintainer cannot self-certify these independent gates.
+Keep confidential reports in access-controlled evidence storage, not public issues or commits. Retain non-sensitive report IDs, assessed commit, disposition and remediation references here. The project owner must commission assessors, authorize infrastructure, deploy operations and obtain approvals.
