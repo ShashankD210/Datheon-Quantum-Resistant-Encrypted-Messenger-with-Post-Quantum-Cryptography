@@ -32,13 +32,12 @@ defense-in-depth across all four modules. **This is a learning project — not f
 
 ### 2.3 WebSocket Relay (week3/server.py)
 
-**Current:** Has rate limiting (10 msgs/sec, burst 20), room limits (1000), join timeout (10s).
+**Current:** Week 3 enforces a 64 KiB frame limit, per-client rate limit (10 messages/sec, burst 20), 1000-room cap, and 10-second join timeout. Week 4 enforces a 64 KiB stream-reader limit, per-client rate limiting, a configurable concurrent-connection cap, and expiry for unpaired clients.
 
-**Hardening requirements:**
-- Add per-IP connection limits
-- Add maximum message size enforcement (already 64KB)
-- Add connection timeout for idle clients
-- Log connection events for audit
+**Remaining hardening requirements:**
+- Add per-IP connection limits and authenticated room admission.
+- Add structured connection and abuse-event logging without recording ciphertext or identifying metadata unnecessarily.
+- Test load and resource exhaustion under concurrent clients.
 
 ## 3. File System Hardening
 
@@ -256,12 +255,12 @@ If containerized:
 | Priority | Item | Module | Effort |
 |----------|------|--------|--------|
 | Critical | Enforce 0600 on .key files cross-platform | week4/qcrypto.py | Low |
-| Critical | Add rate limiting to week4 relay | week4/relay.py | Medium |
+| Critical | Add rate limiting, waiting-client expiry, and concurrent connection cap to week4 relay | week4/relay.py | Implemented |
 | Critical | Add session idle timeout | week4/session.py | Low |
 | High | Add structured audit logging | week4/session.py | Medium |
 | High | Add key rotation within sessions | week4/qcrypto.py | High |
 | High | Add X-Frame-Options header | week4/web.py | Low |
-| Medium | Add per-IP connection limits | week3/server.py | Medium |
+| Medium | Add per-IP connection limits and authenticated room admission | week3/server.py | Medium |
 | Medium | Add connection timeout | week3/server.py | Low |
 | Medium | Add RNG health check | Week1/src/kem.rs | Medium |
 | Low | Add FIPS self-test | Week1 | High |
