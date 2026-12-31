@@ -27,8 +27,10 @@ def connect(args):
     try:
         password = os.environ.get(args.identity_password_env) if args.identity else None
         return Session(args.host, args.port, args.identity, args.pin, password)
-    except (OSError, ValueError) as exc:
-        raise SystemExit(f"Cannot start: {exc}. Is relay.py running?")
+    except ValueError as exc:
+        raise SystemExit(f"Cannot load identity/configuration: {exc}")
+    except OSError as exc:
+        raise SystemExit(f"Cannot connect to relay: {exc}. Is relay.py running?")
 
 
 class Session:
