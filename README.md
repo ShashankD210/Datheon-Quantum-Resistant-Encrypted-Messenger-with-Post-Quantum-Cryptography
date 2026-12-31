@@ -216,3 +216,12 @@ Do not deploy with real sensitive data until these gates are completed and findi
 ## License
 
 MIT License. Educational and research use only; not independently audited or production-ready.
+
+
+## Remaining production-security work — release blockers
+
+The current Week 4 HKDF-only key evolution is not a post-compromise-secure ratchet. The required protocol redesign and acceptance criteria are documented in [week4/POST_COMPROMISE_RATCHET_DESIGN.md](week4/POST_COMPROMISE_RATCHET_DESIGN.md); no PCS implementation or independent approval is claimed.
+
+The SIEM deployment procedure, mTLS requirements, field-minimization guidance and destination-side verification checklist are in [ops/SIEM_FORWARDING.md](ops/SIEM_FORWARDING.md). This is an operational runbook, not evidence of a live SIEM deployment.
+
+The expanded [release-gate evidence register](.github/RELEASE_GATE_EVIDENCE.md) tracks all critical and high-priority gates. Independent ML-KEM validation, independent cryptographic review and authorized penetration testing remain outstanding. GitHub administrator settings remain unverified; tagged-release provenance has not yet been verified against a real release; SIEM forwarding is not deployed. Do not treat CI success or repository documentation as completion of these gates.
