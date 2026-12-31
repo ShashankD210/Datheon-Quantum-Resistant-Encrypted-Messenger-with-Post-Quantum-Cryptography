@@ -5,12 +5,16 @@ Key exchange: X25519 + ML-KEM-768. Signatures: ML-DSA-65. Messages: AES-256-GCM.
 import base64
 import hashlib
 import os
+import pathlib
+import secrets
 import stat
+import tempfile
 
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem, x25519
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
 SUITE = b"qsecure-v1|X25519+ML-KEM-768|ML-DSA-65|AES-256-GCM"
 _PRIVATE_MODE = 0o600
@@ -54,34 +58,101 @@ def _open_private_file(path, flags, mode=_PRIVATE_MODE):
         raise
 
 
-def load_identity(path):
-    """Load or create an ML-DSA-65 identity seed in a private file.
+_IDENTITY_MAGIC = b"QSK1"
+_IDENTITY_SALT_BYTES = 16
+_IDENTITY_NONCE_BYTES = 12
 
-    POSIX permissions are enforced as 0600. On Windows, protect the containing
-    directory with an account-only ACL; chmod does not provide equivalent ACLs.
+
+def _identity_key(password: str, salt: bytes) -> bytes:
+    if not isinstance(password, str) or len(password) < 12:
+        raise ValueError("identity password must contain at least 12 characters")
+    return Scrypt(salt=salt, length=32, n=2**14, r=8, p=1).derive(
+        password.encode("utf-8"))
+
+
+def _write_identity(path, seed: bytes, password: str):
+    target = pathlib.Path(path)
+    target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if target.exists() and not stat.S_ISREG(target.lstat().st_mode):
+        raise ValueError("identity path must be a regular file, not a symlink")
+    salt, nonce = secrets.token_bytes(_IDENTITY_SALT_BYTES), secrets.token_bytes(_IDENTITY_NONCE_BYTES)
+    key = _identity_key(password, salt)
+    ciphertext = AESGCM(key).encrypt(nonce, seed, _IDENTITY_MAGIC)
+    payload = _IDENTITY_MAGIC + salt + nonce + ciphertext
+    fd, temp_path = tempfile.mkstemp(prefix=".qsecure-key-", dir=str(target.parent))
+    try:
+        if os.name == "posix":
+            os.fchmod(fd, _PRIVATE_MODE)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_path, target)
+        if os.name == "posix":
+            os.chmod(target, _PRIVATE_MODE)
+        try:
+            dir_fd = os.open(str(target.parent), os.O_RDONLY)
+            try:
+                os.fsync(dir_fd)
+            finally:
+                os.close(dir_fd)
+        except OSError:
+            pass
+    except Exception:
+        try:
+            os.unlink(temp_path)
+        except FileNotFoundError:
+            pass
+        raise
+
+
+def load_identity(path, password=None):
+    """Load/create an ML-DSA identity in an authenticated encrypted file.
+
+    Existing legacy raw seeds are migrated in place after successful decoding.
+    The passphrase is supplied by the caller (normally an environment variable),
+    never stored beside the encrypted identity.
     """
     if not path:
         raise ValueError("identity path must not be empty")
+    if not isinstance(password, str) or len(password) < 12:
+        raise ValueError("set QSECURE_IDENTITY_PASSWORD to a passphrase of at least 12 characters")
     try:
         fd = _open_private_file(path, os.O_RDONLY)
     except FileNotFoundError:
+        key = mldsa.MLDSA65PrivateKey.generate()
+        _write_identity(path, key.private_bytes_raw(), password)
+        return key
+    with os.fdopen(fd, "rb") as stream:
+        payload = stream.read()
+    if payload.startswith(_IDENTITY_MAGIC):
+        offset = len(_IDENTITY_MAGIC)
+        salt = payload[offset:offset + _IDENTITY_SALT_BYTES]
+        offset += _IDENTITY_SALT_BYTES
+        nonce = payload[offset:offset + _IDENTITY_NONCE_BYTES]
+        ciphertext = payload[offset + _IDENTITY_NONCE_BYTES:]
+        if len(salt) != _IDENTITY_SALT_BYTES or len(nonce) != _IDENTITY_NONCE_BYTES:
+            raise ValueError("encrypted identity file is truncated")
         try:
-            fd = _open_private_file(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
-        except FileExistsError:
-            # Another process created it between the existence check and create.
-            fd = _open_private_file(path, os.O_RDONLY)
-        else:
-            key = mldsa.MLDSA65PrivateKey.generate()
-            with os.fdopen(fd, "wb") as f:
-                f.write(key.private_bytes_raw())
-                f.flush()
-                os.fsync(f.fileno())
-            return key
-    with os.fdopen(fd, "rb") as f:
-        data = f.read()
-    if not data:
-        raise ValueError("identity file is empty; move it aside and regenerate it")
-    return mldsa.MLDSA65PrivateKey.from_seed_bytes(data)
+            seed = AESGCM(_identity_key(password, salt)).decrypt(
+                nonce, ciphertext, _IDENTITY_MAGIC)
+        except Exception as exc:
+            raise ValueError("identity password is incorrect or file is damaged") from exc
+        return mldsa.MLDSA65PrivateKey.from_seed_bytes(seed)
+    # One-time, explicit migration from the previous plaintext seed format.
+    try:
+        key = mldsa.MLDSA65PrivateKey.from_seed_bytes(payload)
+    except Exception as exc:
+        raise ValueError("identity file format is unknown or damaged") from exc
+    _write_identity(path, key.private_bytes_raw(), password)
+    return key
+
+
+def rotate_identity(path, password):
+    """Replace an identity with a new encrypted ML-DSA key; peers must re-verify."""
+    key = mldsa.MLDSA65PrivateKey.generate()
+    _write_identity(path, key.private_bytes_raw(), password)
+    return key.public_key().public_bytes_raw()
 
 
 def load_pin(path):
