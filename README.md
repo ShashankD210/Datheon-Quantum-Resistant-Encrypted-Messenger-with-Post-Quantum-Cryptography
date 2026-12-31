@@ -142,6 +142,7 @@ GitHub Actions runs the following checks on pushes and pull requests to `main`:
 - Rust release tests, Clippy with warnings denied, and WebAssembly compilation.
 - Python and Rust dependency audits.
 - Security scanner and CycloneDX SBOM generation.
+- Scheduled and PR-triggered CodeQL `security-extended` static analysis for Python (fork PRs are skipped because their tokens are read-only).
 - Native OS keyring integration smoke tests on Linux, Windows and macOS.
 
 A green workflow demonstrates only that the configured checks passed for that commit and
