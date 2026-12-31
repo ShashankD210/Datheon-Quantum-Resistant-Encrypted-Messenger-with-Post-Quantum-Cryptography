@@ -5,6 +5,7 @@ Key exchange: X25519 + ML-KEM-768. Signatures: ML-DSA-65. Messages: AES-256-GCM.
 import base64
 import hashlib
 import os
+import stat
 
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem, x25519
@@ -12,6 +13,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 SUITE = b"qsecure-v1|X25519+ML-KEM-768|ML-DSA-65|AES-256-GCM"
+_PRIVATE_MODE = 0o600
 
 
 def b64(data: bytes) -> str:
@@ -34,22 +36,78 @@ def fingerprint(identity: bytes) -> str:
     return _digest(b"identity", identity).hex()
 
 
-def load_identity(path):
-    """Load the signing key from path, creating it on first use.
-
-    The file holds an UNENCRYPTED private seed; 0600 permissions are enforced
-    cross-platform.
-    """
+def _open_private_file(path, flags, mode=_PRIVATE_MODE):
+    """Open a private file without following symlinks where supported."""
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(os.fspath(path), flags, mode)
     try:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError:
-        with open(path, "rb") as f:
-            return mldsa.MLDSA65PrivateKey.from_seed_bytes(f.read())
-    key = mldsa.MLDSA65PrivateKey.generate()
-    with os.fdopen(fd, "wb") as f:
-        f.write(key.private_bytes_raw())
-    os.chmod(path, 0o600)
-    return key
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError("identity and pin paths must be regular files")
+        if os.name == "posix":
+            os.fchmod(fd, _PRIVATE_MODE)
+            if stat.S_IMODE(os.fstat(fd).st_mode) != _PRIVATE_MODE:
+                raise ValueError("could not enforce 0600 file permissions")
+        return fd
+    except Exception:
+        os.close(fd)
+        raise
+
+
+def load_identity(path):
+    """Load or create an ML-DSA-65 identity seed in a private file.
+
+    POSIX permissions are enforced as 0600. On Windows, protect the containing
+    directory with an account-only ACL; chmod does not provide equivalent ACLs.
+    """
+    if not path:
+        raise ValueError("identity path must not be empty")
+    try:
+        fd = _open_private_file(path, os.O_RDONLY)
+    except FileNotFoundError:
+        try:
+            fd = _open_private_file(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+        except FileExistsError:
+            # Another process created it between the existence check and create.
+            fd = _open_private_file(path, os.O_RDONLY)
+        else:
+            key = mldsa.MLDSA65PrivateKey.generate()
+            with os.fdopen(fd, "wb") as f:
+                f.write(key.private_bytes_raw())
+                f.flush()
+                os.fsync(f.fileno())
+            return key
+    with os.fdopen(fd, "rb") as f:
+        data = f.read()
+    if not data:
+        raise ValueError("identity file is empty; move it aside and regenerate it")
+    return mldsa.MLDSA65PrivateKey.from_seed_bytes(data)
+
+
+def load_pin(path):
+    """Read a peer fingerprint without following symlinks."""
+    if not path:
+        return None
+    try:
+        fd = _open_private_file(path, os.O_RDONLY)
+    except FileNotFoundError:
+        return None
+    with os.fdopen(fd, "r", encoding="ascii") as f:
+        value = f.read().strip()
+    if not value:
+        raise ValueError("pin file is empty; remove it only after verifying the peer")
+    return value
+
+
+def save_pin(path, value: str):
+    """Persist a verified peer fingerprint using private file permissions."""
+    if not path:
+        raise ValueError("pin path must not be empty")
+    fd = _open_private_file(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC)
+    with os.fdopen(fd, "w", encoding="ascii") as f:
+        f.write(value)
+        f.flush()
+        os.fsync(f.fileno())
 
 
 class Channel:

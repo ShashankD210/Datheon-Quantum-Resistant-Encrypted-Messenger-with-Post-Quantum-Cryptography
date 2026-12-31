@@ -61,7 +61,7 @@ Both directions are bound to the full transcript so any alteration of identities
 |----------|-------------|-----------------|
 | Client | Key generation, signing, encryption, safety-number comparison | — |
 | Relay | Availability, pairing two clients, forwarding frames | Confidentiality, integrity, authentication (never sees keys/plaintext) |
-| Identity file (`.key`) | Persisting signing identity across runs | Confidentiality at rest (unencrypted; 0600 on Unix only) |
+| Identity file (`.key`) | Persisting signing identity across runs; POSIX mode enforced as 0600; symlinks rejected where supported | Seed remains unencrypted; Windows ACLs and parent-directory permissions must be secured by the operator |
 | Pin file (`.pin`) | Remembering verified peer identity | Detecting a genuinely rotated peer key |
 | Web UI / browser | Rendering only | Handling keys (keys stay in the Python process) |
 
@@ -84,10 +84,19 @@ Both directions are bound to the full transcript so any alteration of identities
 
 - Not audited; do not use in production.
 - No centralized PKI / certificate transparency; safety numbers are the only authentication.
-- Identity seeds stored unencrypted on disk.
+- Identity seeds remain unencrypted on disk; POSIX files are created/restricted to 0600 and opened without following symlinks where supported. On Windows, protect the parent directory with an account-only ACL.
 - No key rotation or post-compromise recovery within a session.
-- Relay lacks authentication, rate limiting, and idle timeout.
+- Week 4 relay applies per-client rate limiting, a concurrent connection cap, and waiting-client idle expiry, but remains unauthenticated and susceptible to room squatting and metadata exposure. Week 3 has room/rate limits but lacks per-IP admission controls.
 - Session state is in-memory only; no encrypted disk persistence.
 - Python cannot guarantee memory erasure of key material.
 - BB84 is a classical simulation; it produces no key material for the chat.
 - Header metadata (public keys, KEM ciphertext, sequence numbers) is not encrypted.
+
+
+## 10. Dependency and key-file hardening
+
+- Identity and peer-pin files must be regular files; symlinks are rejected where the operating system exposes `O_NOFOLLOW`.
+- POSIX key and pin files are forced to mode `0600` when read or written. This does not encrypt identity seeds.
+- Windows users must place identity and pin files in a directory protected by a user-only NTFS ACL; Python `chmod` is not an equivalent ACL control.
+- CI runs `pip-audit` against the Python requirement files and `cargo audit` against the Week 1 lockfile. Dependabot checks Python, Cargo, and GitHub Actions dependencies weekly.
+- Dependency audit results are point-in-time advisory checks, not proof that the cryptographic implementation or protocol is secure.

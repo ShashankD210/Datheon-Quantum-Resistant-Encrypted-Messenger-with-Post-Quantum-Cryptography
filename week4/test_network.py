@@ -77,6 +77,24 @@ class NetworkTests(unittest.TestCase):
         a, b = self.pair(port)
         self.assertTrue(wait(lambda: a.channel and b.channel))
 
+    def test_waiting_relay_client_expires(self):
+        port = free_port()
+        self.start("relay.py", "--port", str(port), "--idle-timeout", "0.2")
+        client = socket.create_connection(("127.0.0.1", port))
+        client.settimeout(2)
+        self.assertEqual(client.recv(1), b"")
+        client.close()
+
+    def test_relay_connection_limit_includes_waiting_clients(self):
+        port = free_port()
+        self.start("relay.py", "--port", str(port), "--max-connections", "1")
+        first = socket.create_connection(("127.0.0.1", port))
+        second = socket.create_connection(("127.0.0.1", port))
+        second.settimeout(2)
+        self.assertEqual(second.recv(1), b"")
+        first.close()
+        second.close()
+
     def test_tamper_detected(self):
         a, b = self.pair(self.relay("--tamper"))
         self.assertTrue(wait(lambda: a.channel and b.channel))

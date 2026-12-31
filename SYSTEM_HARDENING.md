@@ -32,25 +32,24 @@ defense-in-depth across all four modules. **This is a learning project — not f
 
 ### 2.3 WebSocket Relay (week3/server.py)
 
-**Current:** Has rate limiting (10 msgs/sec, burst 20), room limits (1000), join timeout (10s).
+**Current:** Week 3 enforces a 64 KiB frame limit, per-client rate limit (10 messages/sec, burst 20), 1000-room cap, and 10-second join timeout. Week 4 enforces a 64 KiB stream-reader limit, per-client rate limiting, a configurable concurrent-connection cap, and expiry for unpaired clients.
 
-**Hardening requirements:**
-- Add per-IP connection limits
-- Add maximum message size enforcement (already 64KB)
-- Add connection timeout for idle clients
-- Log connection events for audit
+**Remaining hardening requirements:**
+- Add per-IP connection limits and authenticated room admission.
+- Add structured connection and abuse-event logging without recording ciphertext or identifying metadata unnecessarily.
+- Test load and resource exhaustion under concurrent clients.
 
 ## 3. File System Hardening
 
 ### 3.1 Identity Key Files (.key)
 
-**Current:** Created with `os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600` on Unix only.
+**Current:** Created/opened as a regular file, symlinks are rejected where `O_NOFOLLOW` is available, and POSIX mode is enforced as `0600`.
 
-**Hardening requirements:**
-- Enforce `0600` permissions on all platforms (including Windows)
-- Add post-creation `os.chmod(path, 0o600)` to guarantee permissions
-- Add parent directory permission check (directory must not be world-writable)
-- Warn if key file is created with overly permissive directory
+**Residual requirements:**
+- Identity seeds remain unencrypted; use an encrypted volume or OS-backed secret store for stronger at-rest protection.
+- On Windows, protect the containing directory with a user-only NTFS ACL; `chmod` is not an ACL substitute.
+- Review parent-directory ownership and permissions before storing identity material.
+- Back up identity files securely; losing one changes the user's identity and peer pin relationships.
 
 ### 3.2 Pin Files (.pin)
 
@@ -227,7 +226,8 @@ If containerized:
 ## 10. Hardening Checklist
 
 ### Pre-Deployment
-- [ ] Verify all .key files have 0600 permissions
+- [x] Enforce POSIX 0600 on identity and pin files; reject symlinks where supported
+- [ ] Protect identity and pin directories with user-only ACLs on Windows
 - [ ] Verify relay binds to 127.0.0.1 only
 - [ ] Verify web server binds to 127.0.0.1 only
 - [ ] Verify no secrets in source code or git history
@@ -255,12 +255,22 @@ If containerized:
 | Priority | Item | Module | Effort |
 |----------|------|--------|--------|
 | Critical | Enforce 0600 on .key files cross-platform | week4/qcrypto.py | Low |
-| Critical | Add rate limiting to week4 relay | week4/relay.py | Medium |
+| Critical | Add rate limiting, waiting-client expiry, and concurrent connection cap to week4 relay | week4/relay.py | Implemented |
 | Critical | Add session idle timeout | week4/session.py | Low |
 | High | Add structured audit logging | week4/session.py | Medium |
 | High | Add key rotation within sessions | week4/qcrypto.py | High |
 | High | Add X-Frame-Options header | week4/web.py | Low |
-| Medium | Add per-IP connection limits | week3/server.py | Medium |
+| Medium | Add per-IP connection limits and authenticated room admission | week3/server.py | Medium |
 | Medium | Add connection timeout | week3/server.py | Low |
 | Medium | Add RNG health check | Week1/src/kem.rs | Medium |
 | Low | Add FIPS self-test | Week1 | High |
+
+
+## 12. Implemented dependency controls
+
+- [x] Add weekly Dependabot checks for pip, Cargo, and GitHub Actions.
+- [x] Run `pip-audit` against each Python requirements file in CI.
+- [x] Run `cargo audit` against `Week1/Cargo.lock` in CI.
+- [ ] Pin third-party GitHub Actions to reviewed full commit SHAs.
+- [ ] Generate an SBOM and sign release artifacts after a release process exists.
+- [ ] Review audit findings and update vulnerable dependencies; an audit job passing is not a substitute for cryptographic review.
