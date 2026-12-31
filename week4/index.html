@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QSecure chat</title>
+<style>
+body{font:15px system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 12px;color:#1c2b25}
+#status{padding:10px;border-radius:8px;background:#fff4d6;font-weight:600}
+#status.ok{background:#def3e6}#status.bad{background:#fbe0e0}
+#log{height:320px;overflow:auto;border:1px solid #d5e3db;border-radius:8px;padding:8px;margin:10px 0}
+.wire{color:#6b7c74;font:12px monospace;word-break:break-all}.alert{color:#b00020}
+input{width:70%;padding:8px}button{padding:8px 12px;margin-right:4px}
+</style></head><body>
+<h2>Secure chat with verification</h2>
+<div id="status">connecting</div>
+<p>Safety number: <code id="safety">-</code> <button id="verify">Numbers match</button></p>
+<p>X25519 + ML-KEM-768 &middot; ML-DSA-65 &middot; AES-256-GCM</p>
+<div id="log"></div>
+<form id="form"><input id="text" maxlength="2000" autocomplete="off" placeholder="Message"> <button>Send</button></form>
+<h3>Quantum inspection (BB84 simulation)</h3>
+<button id="clean">Clean channel</button><button id="eve">With eavesdropper</button>
+<p id="bb"></p>
+<script>
+const $ = id => document.getElementById(id);
+const token = location.hash.slice(1) || sessionStorage.getItem('t') || '';
+sessionStorage.setItem('t', token); history.replaceState(null, '', '/');
+const api = (path, body) => fetch(path, {method: body ? 'POST' : 'GET',
+  headers: {'X-Token': token}, body: body && JSON.stringify(body)}).then(r => {
+    if (!r.ok) throw new Error(r.status === 403 ? 'Access refused: reopen the link printed by web.py' : 'Request failed');
+    return r.json(); });
+let shown = 0;
+function line(cls, text) {
+  const d = document.createElement('div'); d.className = cls; d.textContent = text; $('log').append(d);
+}
+async function poll() {
+  try {
+    const s = await api('/state');
+    $('status').textContent = s.status;
+    $('status').className = s.status === 'COMPROMISED' ? 'bad' : s.verified ? 'ok' : '';
+    $('safety').textContent = s.safety || '-';
+    for (const e of s.events.slice(shown)) {
+      line(e.kind, `${e.t} ${e.kind}: ${e.text}`);
+      if (e.wire) line('wire', 'on the wire: ' + e.wire);
+      $('log').scrollTop = $('log').scrollHeight;
+    }
+    shown = s.events.length;
+  } catch (err) { $('status').textContent = err.message; $('status').className = 'bad'; }
+  setTimeout(poll, 700);
+}
+$('form').onsubmit = e => { e.preventDefault(); if ($('text').value) api('/send', {text: $('text').value}); $('text').value = ''; };
+$('verify').onclick = () => api('/verify', {});
+const bb = async eavesdrop => { const r = await api('/bb84', {eavesdrop});
+  $('bb').textContent = `Error rate ${(r.qber*100).toFixed(1)}% on ${r.sifted} sifted bits: ${r.verdict}`; };
+$('clean').onclick = () => bb(false); $('eve').onclick = () => bb(true);
+poll();
+</script></body></html>

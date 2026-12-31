@@ -1,0 +1,120 @@
+"""Network session shared by the terminal and web clients."""
+import json
+import pathlib
+import socket
+import threading
+import time
+
+from qcrypto import Handshake, fingerprint, load_identity
+
+MAX_CHARS = 2000
+
+
+def add_arguments(ap):
+    ap.add_argument("--host", default="127.0.0.1", help="relay host")
+    ap.add_argument("--port", type=int, default=8765, help="relay port")
+    ap.add_argument("--identity", help="file that keeps your identity key between runs")
+    ap.add_argument("--pin", help="file that remembers the verified peer")
+
+
+def connect(args):
+    try:
+        return Session(args.host, args.port, args.identity, args.pin)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Cannot start: {exc}. Is relay.py running?")
+
+
+class Session:
+    def __init__(self, host="127.0.0.1", port=8765, identity=None, pin=None):
+        self.events = []
+        self.channel = None
+        self.status = "waiting for peer"
+        self.safety = ""
+        self.verified = False
+        self._lock = threading.Lock()
+        self._hs = Handshake(load_identity(identity) if identity else None)
+        self._pin = pathlib.Path(pin) if pin else None
+        self._sock = socket.create_connection((host, port))
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def log(self, kind, text, wire=""):
+        self.events.append({"t": time.strftime("%H:%M:%S"), "kind": kind,
+                            "text": text, "wire": wire})
+
+    def _write(self, obj):
+        self._sock.sendall((json.dumps(obj) + "\n").encode())
+
+    def _ready(self, channel):
+        pinned = None
+        if self._pin and self._pin.exists():
+            pinned = self._pin.read_text().strip()
+            if pinned != fingerprint(self._hs.peer_identity):
+                raise ValueError("peer identity differs from the pinned one")
+        self.channel = channel
+        self.safety = self._hs.safety_number()
+        if pinned:
+            self.verified = True
+            self.status = "encrypted, identity matches pinned peer"
+            self.log("system", "Handshake complete. Peer matches the pinned identity.")
+        else:
+            self.status = "encrypted, identity NOT verified"
+            self.log("system", "Handshake complete. Compare the safety number by phone "
+                               f"or in person: {self.safety}")
+
+    def _read(self):
+        try:
+            for line in self._sock.makefile("r", encoding="utf-8"):
+                msg = json.loads(line)
+                kind = msg["type"]
+                with self._lock:
+                    if kind == "role" and msg["role"] == "initiator":
+                        self._write(self._hs.hello())
+                    elif kind == "hello" and not self.channel:
+                        reply, channel = self._hs.respond(msg)
+                        self._write(reply)
+                        self._ready(channel)
+                    elif kind == "reply" and not self.channel:
+                        self._ready(self._hs.finish(msg))
+                    elif kind == "msg" and self.channel:
+                        self.log("peer", self.channel.decrypt(msg), msg["ct"])
+                    else:
+                        raise ValueError(f"unexpected frame: {kind}")
+            self._close("peer disconnected", "Connection closed.")
+        except Exception as exc:  # fail closed on any verification error
+            self._close("COMPROMISED", "Security check failed "
+                        f"({type(exc).__name__}). Session closed.")
+
+    def _close(self, status, text):
+        with self._lock:
+            self.channel = None
+            self.verified = False
+            self.status = status
+            self.log("alert", text)
+        try:
+            self._sock.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+
+    def send(self, text):
+        with self._lock:
+            if not self.channel:
+                self.log("alert", "No secure channel. Message not sent.")
+                return
+            if len(text) > MAX_CHARS:
+                self.log("alert", f"Message over {MAX_CHARS} characters. Not sent.")
+                return
+            try:
+                frame = self.channel.encrypt(text)
+                self._write(frame)
+            except (OSError, UnicodeError):
+                self.log("alert", "Message could not be sent.")
+                return
+            self.log("me", text, frame["ct"])
+
+    def confirm(self):
+        with self._lock:
+            if self.channel:
+                self.verified = True
+                self.status = "encrypted, identity verified by user"
+                if self._pin:
+                    self._pin.write_text(fingerprint(self._hs.peer_identity))

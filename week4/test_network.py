@@ -1,0 +1,114 @@
+"""End-to-end checks with a real relay on a local port."""
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import urllib.error
+import urllib.request
+
+from session import Session
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def wait(condition, seconds=5):
+    end = time.time() + seconds
+    while time.time() < end:
+        if condition():
+            return True
+        time.sleep(0.05)
+    return False
+
+
+class NetworkTests(unittest.TestCase):
+    def start(self, script, *args):
+        p = subprocess.Popen([sys.executable, "-u", os.path.join(HERE, script), *args],
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        self.addCleanup(p.communicate)
+        self.addCleanup(p.kill)
+        return p, p.stdout.readline()
+
+    def relay(self, *extra):
+        port = free_port()
+        self.start("relay.py", "--port", str(port), *extra)
+        return port
+
+    def pair(self, port, a=None, b=None):
+        a = Session(port=port, **(a or {}))
+        time.sleep(0.2)
+        b = Session(port=port, **(b or {}))
+        self.addCleanup(a._sock.close)
+        self.addCleanup(b._sock.close)
+        return a, b
+
+    def test_delivery_limit_and_close(self):
+        a, b = self.pair(self.relay())
+        self.assertTrue(wait(lambda: a.channel and b.channel))
+        a.send("x" * 70000)
+        a.send("hello")
+        self.assertTrue(wait(lambda: b.events[-1]["text"] == "hello"))
+        b.confirm()
+        a._sock.shutdown(socket.SHUT_RDWR)
+        self.assertTrue(wait(lambda: b.channel is None))
+        self.assertFalse(b.verified)
+
+    def test_abandoned_waiting_client(self):
+        port = self.relay()
+        socket.create_connection(("127.0.0.1", port)).close()
+        time.sleep(0.3)
+        a, b = self.pair(port)
+        self.assertTrue(wait(lambda: a.channel and b.channel))
+
+    def test_tamper_detected(self):
+        a, b = self.pair(self.relay("--tamper"))
+        self.assertTrue(wait(lambda: a.channel and b.channel))
+        a.send("pay 10")
+        self.assertTrue(wait(lambda: b.status == "COMPROMISED"))
+
+    def test_pinning(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = lambda n: os.path.join(d, n)
+            alice = {"identity": f("a.key"), "pin": f("a.pin")}
+            bob = {"identity": f("b.key")}
+            a, b = self.pair(self.relay(), alice, bob)
+            self.assertTrue(wait(lambda: a.channel and b.channel))
+            a.confirm()
+            a, b = self.pair(self.relay(), alice, bob)
+            self.assertTrue(wait(lambda: a.verified))
+            a, b = self.pair(self.relay(), alice, {"identity": f("mallory.key")})
+            self.assertTrue(wait(lambda: a.status == "COMPROMISED"))
+
+    def test_web_rejects_bad_requests(self):
+        port, web_port = self.relay(), free_port()
+        _, line = self.start("web.py", "--port", str(port), "--web-port", str(web_port))
+        token = line.split("#")[1].strip()
+
+        def status(path, body=None, tok=token):
+            req = urllib.request.Request(f"http://127.0.0.1:{web_port}{path}", data=body,
+                                         headers={"X-Token": tok})
+            try:
+                with urllib.request.urlopen(req, timeout=3) as r:
+                    return r.status
+            except urllib.error.HTTPError as e:
+                e.close()
+                return e.code
+
+        self.assertEqual(status("/state"), 200)
+        self.assertEqual(status("/state", tok="wrong"), 403)
+        self.assertEqual(status("/send", b"not json"), 400)
+        self.assertEqual(status("/send", b"[1]"), 400)
+        self.assertEqual(status("/nope", b"{}"), 404)
+
+
+if __name__ == "__main__":
+    unittest.main()

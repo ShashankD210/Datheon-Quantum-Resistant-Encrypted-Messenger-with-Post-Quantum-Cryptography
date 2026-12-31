@@ -1,0 +1,56 @@
+# QSecure: encrypted chat with security verification
+
+## Run
+    pip install -r requirements.txt
+    python -m unittest -v          # security tests
+    python relay.py                # terminal 1
+    python web.py                  # terminal 2, open the printed link
+    python terminal.py             # terminal 3
+
+Open the printed link exactly as shown (`127.0.0.1`, not `localhost`).
+
+## Keep identities and pin your peer
+    python web.py --identity alice.key --pin alice-peer.pin
+    python terminal.py --identity bob.key --pin bob-peer.pin
+
+Compare safety numbers once and confirm. Later runs are recognised automatically, and a
+different identity closes the session. Delete the pin file only if your peer really
+changed keys. Keep `.key` files private: they are not encrypted.
+
+The relay pairs clients two at a time. Use `web.py --web-port 8002` for a second browser client.
+
+## Demo script
+1. Start the relay and two clients.
+2. Compare the safety numbers, then press "Numbers match" (terminal: `/verify`).
+3. Send messages. The relay prints ciphertext only.
+4. Run BB84 with and without an eavesdropper (`/bb84`, `/eve`).
+5. Restart with `python relay.py --tamper`. The receiver shows COMPROMISED and closes.
+
+## Four-week plan
+Weeks 1-3 are a proposal; only the Week 4 brief was supplied.
+
+| Week | Goal | Files |
+|---|---|---|
+| 1 | Threat model, BB84 simulation | bb84.py |
+| 2 | Post-quantum handshake and encryption | qcrypto.py |
+| 3 | Relay, session handling, security tests | relay.py, session.py, test_security.py |
+| 4 | Terminal and web interface with verification | terminal.py, web.py, index.html |
+
+## Threat model
+| Threat | Control |
+|---|---|
+| Relay or network reads messages | End-to-end AES-256-GCM |
+| Record now, decrypt later | ML-KEM-768 combined with X25519 |
+| Message or handshake altered | GCM tag, ML-DSA-65 signature |
+| Replay or reordering | Strict sequence number |
+| Man in the middle | Safety number compared out of band, then pinned peer identity |
+| Other web pages calling the local client | Loopback bind, Host check, random token |
+| Script or escape-code injection from peer | textContent, CSP, control-character filtering |
+
+## Limits (learning project, not for production)
+- Without `--identity`, keys are new on every run, so verify each session.
+- Saved identity seeds are unencrypted; file permissions are not restricted on Windows.
+- No key rotation within a session.
+- The relay has no authentication, rate limiting or idle timeout.
+- "Numbers match" records the user's own check; software cannot do it for them.
+- BB84 is a classical simulation and supplies no key to the chat.
