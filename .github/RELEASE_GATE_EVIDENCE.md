@@ -116,3 +116,12 @@ PR [#26](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Mes
 Dependabot PR #6 (`sha3` 0.10.8 → 0.12.0) and PR #8 (`getrandom` 0.2.15 → 0.4.4) each compare against this main commit as **1 ahead / 175 behind**, status **diverged**. Both PRs are currently reported non-mergeable. Their common merge base is the old commit `c3de05e2e8a52a0bf9005bcadb526edd066d3926`; the branches have not been refreshed against current main. Keep both unmerged. The SHA-3 major update is security-sensitive because it is on the cryptographic dependency path. Require regenerated branches, complete Cargo.lock review, Rust API/behavior review and successful current CI across supported targets before approval. Do not force-push the protected Dependabot branches.
 
 No dependency pins or cryptographic implementation were changed in this refresh. Critical and high release gates remain blocked as listed above; documentation and CI do not substitute for independent validation or operational evidence.
+
+
+### Dependabot stale-PR disposition (2026-12-31)
+
+The stale Dependabot pull requests #6 (`sha3 0.10.8 → 0.12.0`) and #8 (`getrandom 0.2.15 → 0.4.4`) have been **closed without merging**. Both were based on the old main commit `c3de05e2e8a52a0bf9005bcadb526edd066d3926`; a fresh comparison against main commit `e57f0db5268b0e4bad6f5251ca9fb03e415853ba` showed each branch 1 commit ahead / 178 behind and `diverged`. Their original CI runs (52911667591 and 52911679211 respectively) completed with failure. Closing these obsolete PRs is not an acceptance or rejection of the newer dependency versions; it prevents stale lockfile changes being merged.
+
+A closure comment on each PR requests a fresh Dependabot PR against current main. No replacement PR is confirmed yet. Keep `Week1/Cargo.toml` pins at `sha3 = "=0.10.8"` and `getrandom = "=0.2.15"` until replacement PRs receive API/platform review and the full supported CI matrix. The SHA-3 update requires particular care because it changes the digest/crypto dependency graph. The getrandom update changes platform backend dependencies. Do not force-push the protected bot branches.
+
+Main CI run [52950616336](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52950616336) completed successfully for main commit `e57f0db5268b0e4bad6f5251ca9fb03e415853ba`. This validates only the configured CI for that commit; it does not establish cryptographic assurance or close the independent release gates.
