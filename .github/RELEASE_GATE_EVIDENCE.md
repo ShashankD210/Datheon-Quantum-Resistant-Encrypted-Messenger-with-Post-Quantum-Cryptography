@@ -147,3 +147,16 @@ For PR #28 head `8227f51296304430820cbfa6a6a6f5ec0064e2de`, the latest GitHub ch
 - Aggregate CodeQL check: **neutral**, with a warning that the PR scan could not find the Rust default-setup configuration present on `main` (`/language:rust`). This means the PR CodeQL comparison cannot establish Rust alerts introduced by this PR. It is not evidence of a clean Rust scan.
 
 Recommended action: repository administrator should inspect the enabled default CodeQL setup and confirm Rust is included for pull-request analysis. Keep default setup as the single owner; do not reintroduce a custom advanced workflow while default setup is enabled. Re-run CodeQL after the administrator confirms/fixes coverage. PR #28 remains open and unmerged; require all CI jobs and applicable code-scanning checks to finish before merge.
+
+
+## Live status refresh — 2026-12-31 (PR #28 head)
+
+This entry supersedes earlier point-in-time PR #28 and Dependabot status entries in this register.
+
+- Main is `e57f0db5268b0e4bad6f5251ca9fb03e415853ba`.
+- PR [#28](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/28) remains open and unmerged at head `95c2ff8e7ffab2acd78403b7caccb1485f29d2d8`. GitHub comparison: 6 commits ahead, 0 behind; mergeable=true. This is a clean ancestry comparison, not a substitute for completed checks or review.
+- CI run [52952183360](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52952183360) targets the exact PR head. At inspection it was queued/starting; Windows and Ubuntu native keyring jobs had succeeded, while Python 3.11, Python 3.13 and Rust were still in progress. The complete matrix, including macOS, must be checked after the run concludes. No full CI pass is claimed here.
+- Dependabot PRs #6 (`sha3`) and #8 (`getrandom`) are closed, unmerged. The stale dependency updates were not accepted; preserve current pins pending fresh proposals based on current main and full review.
+- The CodeQL Rust default-setup coverage warning previously observed on PR #28 remains unresolved by this status refresh. Repository administrator must verify Rust is included in pull-request analysis and rerun code scanning. Do not reintroduce the custom advanced CodeQL workflow while default setup is enabled.
+
+No source or cryptographic implementation changes are represented by this documentation refresh. Release remains **BLOCKED** pending independent ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing, an approved production post-compromise-secure ratchet, administrator security-settings evidence, live SIEM receipt verification, and an actual tagged-release attestation verification.
