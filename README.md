@@ -107,7 +107,7 @@ components are broken.
 
 - **Clients hold all keys** — the relay never sees plaintext or private key material.
 - **Relay is untrusted** for confidentiality and integrity; trusted only for availability/pairing.
-- **Week 4 identity seeds are stored in authenticated encrypted files** (scrypt + AES-256-GCM; POSIX mode 0600); the passphrase is supplied through an environment secret.
+- **Week 4 identity seeds** can use the native OS keyring (`keyring://account`) or authenticated encrypted files (scrypt + AES-256-GCM; POSIX mode 0600).
 - **Web UI is local-only** — loopback bind, Host check, per-instance token, Content-Security-Policy.
 - **Safety numbers must be compared out of band** (phone/in person) and then pinned.
 - **Week 3 room admission** uses per-user credentials and explicit creator/invitee room membership; non-loopback binding requires TLS.
@@ -117,15 +117,15 @@ components are broken.
 - Week 4 identity seeds are stored in authenticated encrypted files (scrypt + AES-256-GCM). Set
   `QSECURE_IDENTITY_PASSWORD` from a password manager or secret injector; do not pass the
   passphrase on the command line or commit it. See `week4/KEY_MANAGEMENT.md`.
-- Inspect and rotate a saved identity with `python week4/identity.py fingerprint` and
-  `python week4/identity.py rotate --identity <identity-file>`. Back up securely first;
-  peers must compare and repin the new fingerprint out of band.
-- Week 3 room admission uses a shared bearer token of at least 32 characters and global/per-IP
-  connection caps. The relay sees the token during admission; this is not user identity
-  authentication. Use TLS (wss://) beyond loopback/trusted isolated networks.
-- No automatic post-compromise recovery or in-session rekey protocol is implemented. Treat
-  compromise as requiring device cleanup, new identity generation and out-of-band peer
-  re-verification; see the key-management guide.
+- Use `python week4/terminal.py --identity keyring://alice` for native OS storage, or
+  `QSECURE_IDENTITY_PASSWORD` for encrypted-file identities. Inspect/rotate with
+  `python week4/identity.py show-fingerprint --identity keyring://alice` and
+  `python week4/identity.py rotate --identity keyring://alice`; peers must re-verify out of band.
+- Week 3 room admission uses unique per-user credentials, explicit room creation and a named
+  invitee allowlist, with global/per-IP caps. Non-loopback binding requires TLS.
+- Week 4 channel keys evolve every 100 messages using a one-way HKDF chain. This is not PCS:
+  a compromised current key exposes future epochs and Python cannot guarantee erasure.
+  Follow `week4/INCIDENT_RECOVERY.md` for the manual incident response procedure.
 
 ## Continuous integration
 
