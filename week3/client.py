@@ -61,8 +61,12 @@ async def handshake(ws, room, action, username, credential, invitee=""):
     await ws.send(json.dumps(request))
     while True:
         msg = await ws.recv()
-        if isinstance(msg, str) and json.loads(msg)["type"] == "ready":
-            break
+        if isinstance(msg, str):
+            kind = json.loads(msg).get("type")
+            if kind == "created":
+                print("Room created; waiting for invited user...", flush=True)
+            elif kind == "ready":
+                break
     private = X25519PrivateKey.generate()
     my_pub = private.public_key().public_bytes_raw()
     await ws.send(my_pub)
