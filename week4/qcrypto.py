@@ -64,7 +64,7 @@ _IDENTITY_SALT_BYTES = 16
 _IDENTITY_NONCE_BYTES = 12
 _KEYRING_SERVICE = "datheon.qsecure.identity"
 _KEYRING_ACCOUNT_RE = re.compile(r"^[A-Za-z0-9_.@+-]{1,128}$")
-_OS_KEYRING_MODULES = {
+CHANNEL_REKEY_INTERVAL = 100\n_OS_KEYRING_MODULES = {
     "keyring.backends.SecretService",
     "keyring.backends.Windows",
     "keyring.backends.macOS",
@@ -239,19 +239,30 @@ def save_pin(path, value: str):
 
 
 class Channel:
-    """One direction per key, with a strict sequence number against replay."""
+    """Directional AES-GCM channels with periodic one-way symmetric key evolution."""
 
     def __init__(self, send_key: bytes, recv_key: bytes):
+        self._send_key = send_key
+        self._recv_key = recv_key
         self._send = AESGCM(send_key)
         self._recv = AESGCM(recv_key)
         self.sent = 0
         self.received = 0
+
+    @staticmethod
+    def _next_key(current: bytes, sequence: int) -> bytes:
+        return HKDF(algorithm=hashes.SHA256(), length=32,
+                    salt=sequence.to_bytes(8, "big"),
+                    info=SUITE + b"|symmetric-rekey-v1").derive(current)
 
     def encrypt(self, text: str) -> dict:
         nonce = self.sent.to_bytes(12, "big")
         ct = self._send.encrypt(nonce, text.encode(), SUITE)
         frame = {"type": "msg", "seq": self.sent, "ct": b64(ct)}
         self.sent += 1
+        if self.sent % CHANNEL_REKEY_INTERVAL == 0:
+            self._send_key = self._next_key(self._send_key, self.sent)
+            self._send = AESGCM(self._send_key)
         return frame
 
     def decrypt(self, frame: dict) -> str:
@@ -260,6 +271,9 @@ class Channel:
         nonce = self.received.to_bytes(12, "big")
         plain = self._recv.decrypt(nonce, unb64(frame["ct"]), SUITE)
         self.received += 1
+        if self.received % CHANNEL_REKEY_INTERVAL == 0:
+            self._recv_key = self._next_key(self._recv_key, self.received)
+            self._recv = AESGCM(self._recv_key)
         return plain.decode()
 
 
