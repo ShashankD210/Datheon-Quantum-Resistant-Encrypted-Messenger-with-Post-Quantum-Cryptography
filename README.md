@@ -161,7 +161,7 @@ These are GitHub-hosted settings and cannot be activated by committing documenta
 connected repository integration did not have permission to verify or change all administrative
 settings; do not interpret the checklists as evidence that those controls are enabled. The
 latest governance PR (#18) was merged and its CI run completed successfully:
-[CI run 52917244186](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52917244186).
+[CI run 52917244186](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52917244186). PR #19, which added this security-settings runbook and the independent release-gate evidence register, was subsequently merged as commit `4ff3c53385a0e62dbf3bbc6a448a635b785ff1c7`. Its latest PR workflow run [52918289399](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52918289399) completed successfully with all six jobs passing. These CI results do not activate repository-admin settings or satisfy the independent external release gates.
 
 ## Mandatory external release gates — not completed
 
