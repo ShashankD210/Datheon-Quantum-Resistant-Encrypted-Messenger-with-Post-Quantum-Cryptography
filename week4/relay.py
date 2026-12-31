@@ -46,18 +46,19 @@ async def main():
     waiting = []
     active = 0
 
-    async def expire_waiter(entry):
+    async def expire_waiter(reader, writer):
         nonlocal active
         try:
             await asyncio.sleep(args.idle_timeout)
-            if entry in waiting:
-                waiting.remove(entry)
-                active -= 1
-                entry[1].close()
-                await entry[1].wait_closed()
+            for entry in waiting:
+                if entry[0] is reader and entry[1] is writer:
+                    waiting.remove(entry)
+                    active -= 1
+                    writer.close()
+                    await writer.wait_closed()
+                    break
         except asyncio.CancelledError:
             pass
-
 
     async def pipe(reader, writer, limiter):
         try:
