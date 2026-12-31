@@ -44,13 +44,13 @@ defense-in-depth across all four modules. **This is a learning project — not f
 
 ### 3.1 Identity Key Files (.key)
 
-**Current:** Created with `os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600` on Unix only.
+**Current:** Created/opened as a regular file, symlinks are rejected where `O_NOFOLLOW` is available, and POSIX mode is enforced as `0600`.
 
-**Hardening requirements:**
-- Enforce `0600` permissions on all platforms (including Windows)
-- Add post-creation `os.chmod(path, 0o600)` to guarantee permissions
-- Add parent directory permission check (directory must not be world-writable)
-- Warn if key file is created with overly permissive directory
+**Residual requirements:**
+- Identity seeds remain unencrypted; use an encrypted volume or OS-backed secret store for stronger at-rest protection.
+- On Windows, protect the containing directory with a user-only NTFS ACL; `chmod` is not an ACL substitute.
+- Review parent-directory ownership and permissions before storing identity material.
+- Back up identity files securely; losing one changes the user's identity and peer pin relationships.
 
 ### 3.2 Pin Files (.pin)
 
@@ -227,7 +227,8 @@ If containerized:
 ## 10. Hardening Checklist
 
 ### Pre-Deployment
-- [ ] Verify all .key files have 0600 permissions
+- [x] Enforce POSIX 0600 on identity and pin files; reject symlinks where supported
+- [ ] Protect identity and pin directories with user-only ACLs on Windows
 - [ ] Verify relay binds to 127.0.0.1 only
 - [ ] Verify web server binds to 127.0.0.1 only
 - [ ] Verify no secrets in source code or git history
@@ -264,3 +265,13 @@ If containerized:
 | Medium | Add connection timeout | week3/server.py | Low |
 | Medium | Add RNG health check | Week1/src/kem.rs | Medium |
 | Low | Add FIPS self-test | Week1 | High |
+
+
+## 12. Implemented dependency controls
+
+- [x] Add weekly Dependabot checks for pip, Cargo, and GitHub Actions.
+- [x] Run `pip-audit` against each Python requirements file in CI.
+- [x] Run `cargo audit` against `Week1/Cargo.lock` in CI.
+- [ ] Pin third-party GitHub Actions to reviewed full commit SHAs.
+- [ ] Generate an SBOM and sign release artifacts after a release process exists.
+- [ ] Review audit findings and update vulnerable dependencies; an audit job passing is not a substitute for cryptographic review.
