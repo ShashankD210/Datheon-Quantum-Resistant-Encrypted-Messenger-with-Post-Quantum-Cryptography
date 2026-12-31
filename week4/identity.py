@@ -8,7 +8,7 @@ from qcrypto import fingerprint, load_identity, rotate_identity
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("show-fingerprint", "rotate"))
-    parser.add_argument("--identity", required=True, help="encrypted identity file")
+    parser.add_argument("--identity", required=True, help="encrypted identity file or keyring://account")
     parser.add_argument("--password-env", default="QSECURE_IDENTITY_PASSWORD")
     args = parser.parse_args()
     password = os.environ.get(args.password_env)
