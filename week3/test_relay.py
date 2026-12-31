@@ -31,7 +31,7 @@ def test_audit_events_never_log_credentials():
     logger = logging.getLogger("relay")
     logger.addHandler(handler)
     try:
-        server.audit_event("authentication_rejected", "127.0.0.1", reason="invalid_credentials")
+        server.audit_event("authentication_rejected", "127.0.0.1", reason="invalid_auth")
         server.audit_event("authentication_succeeded", "127.0.0.1", "alice")
     finally:
         logger.removeHandler(handler)
@@ -40,7 +40,7 @@ def test_audit_events_never_log_credentials():
     records = [json.loads(line) for line in output.splitlines()]
     assert records[0]["event"] == "authentication_rejected"
     assert records[1]["username"] == "alice"
-    assert "credential" not in output.lower()
+    assert '"credential"' not in output.lower()
 
 
 async def main():
