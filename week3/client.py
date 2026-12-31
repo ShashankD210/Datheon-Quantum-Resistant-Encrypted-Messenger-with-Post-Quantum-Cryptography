@@ -47,10 +47,18 @@ class Session:
         return text
 
 
-async def handshake(ws, room, room_token):
-    if not isinstance(room_token, str) or len(room_token) < 32:
-        raise ValueError("DATHEON_ROOM_TOKEN must contain at least 32 characters")
-    await ws.send(json.dumps({"room": room, "token": room_token}))
+async def handshake(ws, room, action, username, credential, invitee=""):
+    if action not in ("create", "join"):
+        raise ValueError("room action must be create or join")
+    if not username or not isinstance(credential, str) or len(credential) < 32:
+        raise ValueError("set DATHEON_RELAY_USERNAME and a 32+ character DATHEON_RELAY_CREDENTIAL")
+    request = {"action": action, "room": room, "username": username,
+               "credential": credential}
+    if action == "create":
+        if not invitee:
+            raise ValueError("set DATHEON_ROOM_INVITEE to the other registered username")
+        request["invitee"] = invitee
+    await ws.send(json.dumps(request))
     while True:
         msg = await ws.recv()
         if isinstance(msg, str) and json.loads(msg)["type"] == "ready":
@@ -70,10 +78,10 @@ def read_stdin(loop, queue):
     loop.call_soon_threadsafe(queue.put_nowait, None)
 
 
-async def main(room, url, room_token):
+async def main(room, url, action, username, credential, invitee=""):
     async with connect(url) as ws:
         print("Waiting for the other person...")
-        session = await handshake(ws, room, room_token)
+        session = await handshake(ws, room, action, username, credential, invitee)
         lines = asyncio.Queue()
         threading.Thread(target=read_stdin, daemon=True,
                          args=(asyncio.get_running_loop(), lines)).start()
@@ -111,12 +119,17 @@ async def main(room, url, room_token):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit("usage: set DATHEON_ROOM_TOKEN to a 32+ character secret; python client.py ROOM [URL]")
+    if len(sys.argv) < 3:
+        sys.exit("usage: set DATHEON_RELAY_USERNAME and DATHEON_RELAY_CREDENTIAL; "
+                 "python client.py create|join ROOM [URL]")
+    action, room = sys.argv[1], sys.argv[2]
     try:
-        asyncio.run(main(sys.argv[1],
-                         sys.argv[2] if len(sys.argv) > 2 else "ws://127.0.0.1:8765",
-                         os.environ.get("DATHEON_ROOM_TOKEN", "")))
+        asyncio.run(main(room,
+                         sys.argv[3] if len(sys.argv) > 3 else "ws://127.0.0.1:8765",
+                         action,
+                         os.environ.get("DATHEON_RELAY_USERNAME", ""),
+                         os.environ.get("DATHEON_RELAY_CREDENTIAL", ""),
+                         os.environ.get("DATHEON_ROOM_INVITEE", "")))
     except KeyboardInterrupt:
         pass
     except ConnectionClosed as e:
