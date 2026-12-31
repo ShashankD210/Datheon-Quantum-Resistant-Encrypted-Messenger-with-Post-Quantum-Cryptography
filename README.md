@@ -114,9 +114,7 @@ components are broken.
 
 ## Identity, relay and recovery controls
 
-- Week 4 identity seeds are stored in authenticated encrypted files (scrypt + AES-256-GCM). Set
-  `QSECURE_IDENTITY_PASSWORD` from a password manager or secret injector; do not pass the
-  passphrase on the command line or commit it. See `week4/KEY_MANAGEMENT.md`.
+- Week 4 identity seeds use the native OS keyring (`keyring://account`) where available, or authenticated encrypted files (scrypt + AES-256-GCM). For file identities, set `QSECURE_IDENTITY_PASSWORD` from a password manager or secret injector; see `week4/KEY_MANAGEMENT.md`.
 - Use `python week4/terminal.py --identity keyring://alice` for native OS storage, or
   `QSECURE_IDENTITY_PASSWORD` for encrypted-file identities. Inspect/rotate with
   `python week4/identity.py show-fingerprint --identity keyring://alice` and
@@ -151,7 +149,7 @@ GitHub Actions runs on every push and pull request:
 | `GRC.md` | Governance structure, risk management process, compliance framework, policy framework, incident management, change management |
 | `SECURITY.md` | Security policy, supported versions, vulnerability reporting |
 | `SECURITY_ASSESSMENT_SCOPE.md` | Independent cryptographic and penetration-test scope (not commissioned) |
-| `Week1/tests/ACVP-PROVENANCE.md` | Pinned NIST ACVP vector provenance and regression coverage |
+| `Week1/tests/ACVP-PROVENANCE.md` | Pinned NIST ACVP vector provenance and regression coverage |\n| `Week1/INDEPENDENT_VALIDATION.md` | Independent ML-KEM validation plan and deployment gate |
 | `week4/KEY_MANAGEMENT.md` | OS keyring, encrypted identity storage, rotation and backups |
 | `week4/INCIDENT_RECOVERY.md` | Compromise response and manual identity recovery procedure |
 | `AGENTS.md` | Agent guidance: test commands, conventions, sensitive files |
