@@ -1,8 +1,8 @@
 # Rust
 target/
 
-# Downloaded test vectors (fetched at test time)
-Week1/tests/vectors.txt
+# Kilo tool config (local, not project code)
+.kilo/
 
 # Python
 __pycache__/
