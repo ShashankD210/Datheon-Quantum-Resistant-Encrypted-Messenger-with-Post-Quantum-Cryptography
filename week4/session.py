@@ -1,5 +1,6 @@
 """Network session shared by the terminal and web clients."""
 import json
+import os
 import pathlib
 import socket
 import threading
@@ -16,19 +17,22 @@ IDLE_TIMEOUT = 300
 def add_arguments(ap):
     ap.add_argument("--host", default="127.0.0.1", help="relay host")
     ap.add_argument("--port", type=int, default=8765, help="relay port")
-    ap.add_argument("--identity", help="file that keeps your identity key between runs")
+    ap.add_argument("--identity", help="encrypted identity file (requires password environment variable)")
+    ap.add_argument("--identity-password-env", default="QSECURE_IDENTITY_PASSWORD",
+                    help="environment variable holding the identity passphrase")
     ap.add_argument("--pin", help="file that remembers the verified peer")
 
 
 def connect(args):
     try:
-        return Session(args.host, args.port, args.identity, args.pin)
+        password = os.environ.get(args.identity_password_env) if args.identity else None
+        return Session(args.host, args.port, args.identity, args.pin, password)
     except (OSError, ValueError) as exc:
         raise SystemExit(f"Cannot start: {exc}. Is relay.py running?")
 
 
 class Session:
-    def __init__(self, host="127.0.0.1", port=8765, identity=None, pin=None):
+    def __init__(self, host="127.0.0.1", port=8765, identity=None, pin=None, identity_password=None):
         self.events = []
         self.channel = None
         self.status = "waiting for peer"
@@ -36,7 +40,7 @@ class Session:
         self.verified = False
         self._lock = threading.RLock()
         self._closed = False
-        self._hs = Handshake(load_identity(identity) if identity else None)
+        self._hs = Handshake(load_identity(identity, identity_password) if identity else None)
         self._pin = pathlib.Path(pin) if pin else None
         self._sock = socket.create_connection((host, port))
         self._idle_timer = None
