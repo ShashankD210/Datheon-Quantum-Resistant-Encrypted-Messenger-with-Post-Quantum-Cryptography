@@ -1,6 +1,7 @@
 """Run: python test_relay.py"""
 import asyncio
 
+from cryptography.exceptions import InvalidTag
 from websockets.asyncio.client import connect
 from websockets.asyncio.server import serve
 
@@ -22,8 +23,8 @@ async def main():
             try:
                 sb.open(tampered)
                 raise AssertionError("tampering accepted")
-            except Exception as e:
-                assert type(e).__name__ == "InvalidTag"
+            except InvalidTag:
+                pass
             assert sb.open(frame) == secret
             try:
                 sb.open(frame)

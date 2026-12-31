@@ -58,8 +58,12 @@ def make_handler(session, token, port):
             result = {}
             if self.path == "/send" and data.get("text"):
                 session.send(str(data["text"]))
+                result = {"status": "sent", "channel": bool(session.channel),
+                          "verified": session.verified}
             elif self.path == "/verify":
                 session.confirm()
+                result = {"status": "verified", "verified": session.verified,
+                          "safety": session.safety}
             elif self.path == "/bb84":
                 result = run_bb84(eavesdrop=bool(data.get("eavesdrop")))
             elif self.path not in ("/send",):

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Week 2 dependencies
+        run: |
+          cd week2 && pip install -r requirements.txt
+
+      - name: Install Week 3 dependencies
+        run: |
+          cd week3 && pip install -r requirements.txt
+
+      - name: Install Week 4 dependencies
+        run: |
+          cd week4 && pip install -r requirements.txt
+
+      - name: Run Week 2 tests
+        run: |
+          cd week2 && python -m pytest -q
+
+      - name: Run Week 4 security tests
+        run: |
+          cd week4 && python -m unittest test_security.py -v
+
+      - name: Run Week 4 network tests
+        run: |
+          cd week4 && python -m unittest test_network.py -v
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Fetch Week 1 test vectors
+        run: |
+          cd Week1 && python3 tests/fetch_vectors.py
+
+      - name: Run Week 1 tests
+        run: |
+          cd Week1 && cargo test --release
+
+      - name: Run Clippy
+        run: |
+          cd Week1 && cargo clippy --release -- -D warnings
