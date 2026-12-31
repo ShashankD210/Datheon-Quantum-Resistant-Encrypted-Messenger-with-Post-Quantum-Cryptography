@@ -29,6 +29,14 @@ jobs:
         run: |
           cd week3 && pip install -r requirements.txt
 
+      - name: Run Week 3 relay tests
+        run: |
+          cd week3 && python test_relay.py
+
+      - name: Run Week 3 e2e tests
+        run: |
+          cd week3 && python test_e2e.py
+
       - name: Install Week 4 dependencies
         run: |
           cd week4 && pip install -r requirements.txt
