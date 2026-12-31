@@ -383,3 +383,12 @@ The documentation PR contains no dependency or cryptographic implementation chan
 #### Branch and tag governance follow-up (2026-12-31)
 
 A fresh read of active repository ruleset `30953712` found only branch deletion and non-fast-forward protections; the returned ruleset did not require pull requests, approvals or CI checks. No tag-targeting ruleset was returned. The GitHub connection cannot write administrative rulesets, and reading main branch protection returned HTTP 403. The repository owner must apply and verify the recommended main-branch required-PR/check rules and a separate `v*` tag ruleset in `.github/SECURITY_SETTINGS.md`. These controls are not claimed as applied.
+
+
+### PR #28 merge and post-merge validation snapshot (2026-12-31)
+
+PR [#28](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/28) was merged into `main` on 2026-12-31 as `1978a0b3112a5a14c4be0a22b1d6298b99d6b424`. Its README, release evidence and security-settings runbook updates are now in the default branch. At the time of this snapshot, the repository had no open pull requests; Dependabot PRs #6 (`sha3`) and #8 (`getrandom`) remained closed and unmerged.
+
+Post-merge CI run [52952691420](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52952691420) and CodeQL run [52952690491](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52952690491) target this exact main commit. At the latest inspection, Rust was in progress and the other CI jobs and CodeQL analyses were queued. These are not completed validation results; recheck the runs before a release decision. The PR #28 head CI run also remained in progress at the time of inspection.
+
+The merge was successful and GitHub reports no open PRs, but that does not close the external assurance or administrator configuration gates. Independent ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing, an approved production PCS design, verified repository settings, live SIEM receipt and tagged-release attestation verification remain outstanding. Release status remains **BLOCKED**.
