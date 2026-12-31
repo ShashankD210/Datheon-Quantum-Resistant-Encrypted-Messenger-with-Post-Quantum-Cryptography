@@ -1,0 +1,115 @@
+# GitHub security settings and release evidence
+
+This is an administrator runbook for the Datheon repository. The presence of this file does
+not mean the listed GitHub features are enabled. Verify each setting in the repository UI
+and record the date, administrator and evidence in the project release record.
+
+## 1. Repository security features
+
+Open **Settings → Code security and analysis** and review:
+
+- **Dependency graph:** enable it so GitHub can identify supported manifests and lockfiles.
+- **Dependabot alerts:** enable alerts for vulnerable dependencies.
+- **Dependabot security updates:** enable automated security-update pull requests where
+  supported. Review and test every update; do not auto-merge cryptographic libraries,
+  Rust toolchain changes or GitHub Actions updates.
+- **Secret scanning:** enable it where available for the repository's visibility and plan.
+- **Push protection:** enable it where available to block supported secret patterns before
+  they enter Git history. Keep the repository's local scanner as a supplementary control;
+  neither scanner guarantees detection of every secret.
+- **Private vulnerability reporting:** enable it under the repository Security settings if
+  available. Confirm that the owner can receive a private report and document the response
+  process in `SECURITY.md`.
+
+Feature availability depends on repository visibility, organization policy and GitHub plan.
+If a setting is unavailable, record that limitation and use an approved alternative; do not
+claim the feature is active.
+
+## 2. Actions hardening
+
+Under **Settings → Actions → General**:
+
+- Set the default workflow token permission to read-only.
+- Require approval for workflows from outside collaborators or first-time contributors,
+  consistent with the maintainer team's operating model.
+- Restrict allowed actions to GitHub-authored actions and explicitly approved actions where
+  practical. The current workflows pin third-party actions to full commit SHAs; continue
+  reviewing those SHAs and their upstream release notes.
+- Do not expose repository or environment secrets to untrusted pull-request code.
+- Keep deployment or release-publishing credentials in protected GitHub Environments with
+  required reviewers and narrowly scoped access, if such credentials are introduced.
+- Review workflow permissions and artifact retention whenever workflows change.
+
+The current CI workflow requests `contents: read` at workflow scope. The release workflow
+requests `id-token: write` and `attestations: write` only in its build/attest job because
+those permissions are needed for GitHub artifact provenance. Do not grant write permissions
+to ordinary test jobs without a documented requirement.
+
+## 3. Branch and release governance
+
+Apply the required checks and main-branch restrictions from
+[`.github/BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md). Confirm the exact status-check
+contexts after a successful workflow run; names shown by GitHub can differ from job IDs.
+Create a separate ruleset for `v*` tags and restrict tag creation, updates and deletion to
+release maintainers.
+
+For a single-maintainer repository, avoid an approval requirement that cannot be satisfied.
+Use a genuinely independent reviewer for security-sensitive changes and record any exception
+rather than treating self-approval as independent review.
+
+## 4. Verify release provenance
+
+The release workflow is triggered by a `v*` tag or manual workflow dispatch. It creates a
+source archive and CycloneDX SBOM, then requests GitHub build-provenance attestations for
+both. No release is considered verified merely because the workflow file exists.
+
+After a trusted release workflow run completes:
+
+1. Download `datheon-source.tar.gz` and `datheon.cdx.json` from the
+   `datheon-signed-release-evidence` Actions artifact.
+2. Verify each downloaded file against the repository's GitHub attestation:
+
+   ```sh
+   gh attestation verify datheon-source.tar.gz \
+     --repo ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography
+
+   gh attestation verify datheon.cdx.json \
+     --repo ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography
+   ```
+
+3. Confirm the attestation's source repository, workflow identity, commit and signer
+   expectations match the approved release. A successful cryptographic verification alone
+   does not establish that the source was reviewed or that the code is safe.
+4. Retain the artifact files, verification output, workflow run URL, tag, commit SHA and
+   release approval record together.
+5. If the attestation is missing, invalid, or points to an unexpected workflow/commit, stop
+   distribution and investigate. Do not bypass the verification step.
+
+The release workflow's current artifacts are Actions artifacts, not a published GitHub
+Release. Operators must not assume a public release asset exists. GitHub artifact and
+attestation availability may depend on repository visibility and account/organization plan.
+
+## 5. Evidence record template
+
+For each quarterly review and each release, record:
+
+- Review date and responsible administrator.
+- Main-branch ruleset and tag-ruleset identifiers, plus screenshots or exported evidence.
+- Dependency graph, Dependabot, secret scanning and push-protection status.
+- Actions default token permissions, allowed-action policy and environment protections.
+- Latest successful CI run URL and exact commit SHA.
+- Source/SBOM artifact names, digests and successful attestation verification output.
+- Open dependency/security alerts, accepted exceptions, owners and expiry dates.
+- Any unavailable GitHub feature and the approved compensating control.
+
+## 6. Project-specific release blockers
+
+GitHub repository settings and green CI do not satisfy independent security assurance.
+Release remains blocked pending:
+
+1. Independent ML-KEM cross-implementation validation for supported parameter sets.
+2. Independent cryptographic and protocol review, including side-channel analysis.
+3. Authorized external penetration testing, remediation and retesting.
+
+Track assessor identity, signed scope, report, finding owners and retest evidence separately.
+Do not place confidential assessor reports or exploit details in public repository issues.
