@@ -29,12 +29,15 @@ def test_audit_events_never_log_credentials():
     stream = io.StringIO()
     handler = logging.StreamHandler(stream)
     logger = logging.getLogger("relay")
+    previous_level = logger.level
+    logger.setLevel(logging.INFO)
     logger.addHandler(handler)
     try:
         server.audit_event("authentication_rejected", "127.0.0.1", reason="invalid_auth")
         server.audit_event("authentication_succeeded", "127.0.0.1", "alice")
     finally:
         logger.removeHandler(handler)
+        logger.setLevel(previous_level)
     output = stream.getvalue()
     assert ALICE not in output and BOB not in output and MALLORY not in output
     records = [json.loads(line) for line in output.splitlines()]
