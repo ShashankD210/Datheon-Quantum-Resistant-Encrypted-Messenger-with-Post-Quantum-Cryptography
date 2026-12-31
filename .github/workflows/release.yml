@@ -8,9 +8,16 @@ on:
 permissions:
   contents: read
 
+# Release evidence is immutable once published; never cancel an in-flight release run.
+concurrency:
+  group: release-provenance-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-attest:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
@@ -22,6 +29,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
+      - name: Validate release tag
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\\.[0-9]+\\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Refusing provenance generation for non-version tag: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          test "$GITHUB_REF" = "refs/tags/$GITHUB_REF_NAME"
       - name: Install dependency inventory
         run: |
           python -m pip install -r week2/requirements.txt
