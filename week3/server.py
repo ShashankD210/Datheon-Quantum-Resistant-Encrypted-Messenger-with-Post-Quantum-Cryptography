@@ -70,13 +70,20 @@ def audit_event(event,ip="unknown",username=None,reason=None):
     log.info(json.dumps(record,sort_keys=True,separators=(",",":")))
 
 def read_registry_file(path):
-    info=os.lstat(path)
-    if not stat.S_ISREG(info.st_mode):
-        raise ValueError("credential registry must be a regular file")
-    if os.name=="posix" and stat.S_IMODE(info.st_mode)&0o077:
-        raise ValueError("credential registry permissions must be 0600 or stricter")
-    with open(path,"r",encoding="utf-8") as stream:
-        return load_user_credentials(stream.read())
+    flags=os.O_RDONLY|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_CLOEXEC",0)
+    fd=os.open(path,flags)
+    try:
+        info=os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError("credential registry must be a regular file")
+        if os.name=="posix" and stat.S_IMODE(info.st_mode)&0o077:
+            raise ValueError("credential registry permissions must be 0600 or stricter")
+        with os.fdopen(fd,"r",encoding="utf-8") as stream:
+            fd=-1
+            return load_user_credentials(stream.read())
+    finally:
+        if fd>=0:
+            os.close(fd)
 
 async def reload_user_credentials(path):
     global USER_CREDENTIALS
