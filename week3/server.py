@@ -44,6 +44,7 @@ async def handler(ws):
     ip_connections[ip] = ip_connections.get(ip, 0) + 1
     room = None
     peers = None
+    joined = False
     try:
         try:
             hello = json.loads(await asyncio.wait_for(ws.recv(), JOIN_TIMEOUT))
@@ -76,6 +77,7 @@ async def handler(ws):
             await ws.close(1008, "room full")
             return
         peers.add(ws)
+        joined = True
         tokens, last = BURST, time.monotonic()
         if len(peers) == 2:
             broadcast(peers, json.dumps({"type": "ready"}))
@@ -100,7 +102,7 @@ async def handler(ws):
     except ConnectionClosed:
         pass
     finally:
-        if peers is not None:
+        if joined and peers is not None:
             peers.discard(ws)
             for peer in list(peers):
                 await control(peer, "peer_left")
