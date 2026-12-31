@@ -160,3 +160,10 @@ This entry supersedes earlier point-in-time PR #28 and Dependabot status entries
 - The CodeQL Rust default-setup coverage warning previously observed on PR #28 remains unresolved by this status refresh. Repository administrator must verify Rust is included in pull-request analysis and rerun code scanning. Do not reintroduce the custom advanced CodeQL workflow while default setup is enabled.
 
 No source or cryptographic implementation changes are represented by this documentation refresh. Release remains **BLOCKED** pending independent ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing, an approved production post-compromise-secure ratchet, administrator security-settings evidence, live SIEM receipt verification, and an actual tagged-release attestation verification.
+
+
+## Branch/tag governance follow-up (2026-12-31)
+
+A fresh API read of active ruleset `30953712` found only `deletion` and `non_fast_forward` rules, targeting branches with `~ALL` included. No pull-request requirement, required-review rule or required-status-check rule was present in that returned ruleset. The repository ruleset collection did not return a tag-targeting ruleset. The GitHub connection is read-only for rulesets; the main branch-protection endpoint returned HTTP 403. Therefore these findings do not prove that all branch protection is absent, but the available evidence is insufficient to mark governance controls complete. Owner action is required to configure and verify main-branch PR/check requirements and a separate `v*` tag protection ruleset, following `.github/SECURITY_SETTINGS.md`.
+
+Suggested required CI contexts must be confirmed from the final successful workflow check names before enforcement. At the time of this snapshot, the latest PR #28 CI and CodeQL workflows were still running; do not enforce an unverified/stale context list or claim a green matrix from partial jobs.
