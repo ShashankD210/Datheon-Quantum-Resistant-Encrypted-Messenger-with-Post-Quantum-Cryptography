@@ -176,3 +176,21 @@ PR [#28](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Mes
 Post-merge CI run [52952691420](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52952691420) and CodeQL run [52952690491](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52952690491) both target the exact merge commit. At inspection, the Rust CI job was in progress while the remaining CI jobs and CodeQL analyses were queued. Do not mark this commit's CI or CodeQL as passed until each workflow completes successfully and coverage is confirmed. The PR-head CI and CodeQL runs were also still in progress in the returned snapshot.
 
 Merge success and an empty open-PR list do not satisfy production security assurance. Outstanding blockers remain: independent ML-KEM cross-implementation validation; independent cryptographic/protocol review; authorized penetration test and retest; approved production post-compromise-secure ratchet; administrator verification/application of branch, tag and repository security controls; deployed SIEM forwarding with received-event evidence; and an authorized tagged release with verified source and SBOM attestations. Release remains **BLOCKED**.
+
+
+## External assurance work-package register (2026-12-31)
+
+The repository contains the preparation pack in security/assurance/:
+
+- MLKEM_INTEROPERABILITY.md: cross-provider and NIST ACVP validation protocol for ML-KEM-512/768/1024. Status: NOT RUN / NOT COMMISSIONED.
+- CRYPTOGRAPHIC_REVIEW.md: independent cryptographic/protocol review work order. Status: NOT COMMISSIONED.
+- PENETRATION_TEST.md: non-production penetration-test scope and rules-of-engagement requirements. Status: NOT AUTHORIZED / NOT COMMISSIONED.
+- PCS_ARCHITECTURE_GATE.md: production post-compromise-security acceptance criteria. Status: BLOCKED; no production PCS implementation is approved.
+- SIEM_DEPLOYMENT_EVIDENCE.md: deployment, mTLS, receipt, parsing and owner sign-off record. Status: NOT DEPLOYED / RECEIPT NOT VERIFIED.
+- GITHUB_GOVERNANCE_VERIFICATION.md: administrator checklist and evidence record. Status: ADMIN SIGN-OFF REQUIRED.
+
+These are readiness artifacts only. No external assessor has been engaged, no penetration test has been authorized, no SIEM endpoint/certificate was supplied or deployed, and no repository administrator setting has been changed by this work. The GitHub connector's available access is insufficient to configure administrative rulesets or verify the main branch-protection endpoint. No release tag was created and no release artifact attestation was generated or verified.
+
+PR #29 merged into main on 2026-12-31 at f8077bf58219b14db47ba071004d331ba469e596. Main CI run 52953357845 was in progress at the time of this record; Windows, macOS and Ubuntu native keyring jobs had succeeded while Python 3.11, Python 3.13 and Rust remained in progress. This is not a completed full-matrix pass. Recheck the workflow before using it as release evidence.
+
+Release remains **BLOCKED** until independent ML-KEM validation, independent cryptographic review, authorized penetration test and retest, approved production PCS integration, administrator-verified repository controls, live SIEM receipt evidence, and an authorized release with verified source/SBOM attestations are complete.
