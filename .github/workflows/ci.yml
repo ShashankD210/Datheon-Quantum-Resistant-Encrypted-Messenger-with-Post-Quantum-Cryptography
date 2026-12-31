@@ -83,6 +83,9 @@ jobs:
       - name: Test release attestation verification helper
         run: python scripts/test_verify_release_attestations.py
 
+      - name: Test strict release tag validation
+        run: python -m unittest discover -s scripts -p 'test_validate_release_tag.py' -v
+
       - name: Generate CycloneDX SBOM
         if: matrix.python-version == '3.13'
         run: |
