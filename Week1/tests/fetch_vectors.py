@@ -33,5 +33,5 @@ expected = {
 }
 if counts != expected:
     raise SystemExit(f"ACVP vector set is incomplete or changed: {counts!r}")
-pathlib.Path(__file__).with_name("vectors.txt").write_text("\\n".join(lines) + "\\n")
+pathlib.Path(__file__).with_name("vectors.txt").write_text("\n".join(lines) + "\n")
 print(f"Validated {len(lines)} NIST ACVP ML-KEM vectors from pinned upstream commit")
