@@ -271,3 +271,45 @@ The initial custom advanced CodeQL workflow conflicted with the repository's ena
 ### Release workflow safeguards
 
 The release provenance workflow now runs only for version tags matching strict SemVer 2.0.0 with a `v` prefix, including optional prerelease/build metadata. The validator rejects malformed identifiers and numeric leading zeroes in the version core/prerelease. A dispatch against a branch is skipped. The workflow has a 30-minute job timeout and per-ref concurrency that does not cancel an in-flight provenance run. This reduces accidental non-release attestations and interrupted evidence generation; it does not replace protected tag rules, release approval or verification of the resulting attestations.
+
+
+### Current repository baseline (2026-12-31)
+
+PR [#24](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/24)
+has been merged into `main` as merge commit
+`c2d95aeee3b87e68eef16083a2b1fc802ba21ad1`. Its pull-request CI run
+[52924744060](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52924744060)
+completed successfully with all six configured jobs passing: Rust, Python 3.11,
+Python 3.13, and native keyring tests on Ubuntu, Windows and macOS.
+
+The post-merge `main` push run
+[52925280576](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52925280576)
+subsequently completed successfully. GitHub reports the workflow conclusion as
+`success`. This is evidence for the merged `main` commit above only; the current
+PR's own checks must pass independently, and CI does not satisfy external release gates.
+
+The repository ruleset API still reports the active `Intern` branch ruleset
+(`deletion` and `non_fast_forward` only). The connected integration cannot read
+the detailed main-branch protection endpoint, so required reviews and status checks
+remain administrator-verification items. The two open Dependabot pull requests
+for `getrandom` and `sha3` also remain separate dependency-review work; they
+have not been merged as part of this baseline update.
+
+
+### Dependency update review (2026-12-31)
+
+Two older Dependabot pull requests were inspected and were not merged:
+
+- [PR #6: sha3 0.10.8 → 0.12.0](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/6) is reported by GitHub as `mergeable=false` / `dirty`; its branch is 153 commits behind current `main`, and its original CI run `52911667591` failed.
+- [PR #8: getrandom 0.2.15 → 0.4.4](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/8) is reported `mergeable=true` but `mergeable_state=unstable`; its branch is 153 commits behind current `main`, and its original CI run `52911679211` failed.
+
+The current `Week1/Cargo.toml` still pins `sha3 = 0.10.8` and `getrandom = 0.2.15`. These updates are not automatically safe to accept: SHA-3 is on the cryptographic path, and the `sha3` 0.12 update changes its dependency graph and may require API/build compatibility review. The `getrandom` 0.4 update also changes platform backend dependencies. Do not merge either stale PR based on version recency alone. Follow-up inspection confirmed that Dependabot could not update either PR because its branch was protected; recreation was requested, but no fresh branch or validation run has been confirmed.
+
+Recommended remediation is to have Dependabot recreate/rebase each update against current `main`, then run the full supported Rust/CI matrix and inspect the resolved dependency graph, target-platform behavior and relevant cryptographic tests. Retain the existing pinned versions until those checks pass. This is a review finding, not evidence that either dependency version is vulnerable.
+
+
+### PR #25 CI completion and conflict check (2026-12-31)
+
+The PR #25 workflow run [52925821681](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52925821681) has now completed successfully. All six configured jobs passed: Python 3.11, Python 3.13, Rust (including dependency audit), and native keyring tests on Ubuntu, Windows and macOS. This is CI evidence for the PR head commit `539c8f7e8896c1c69db8b88650251ff3258964f4` only.
+
+The latest comparison confirms this documentation branch is ahead of `main` and zero commits behind. GitHub reports PR #25 as mergeable; its only changed files are this README and `.github/RELEASE_GATE_EVIDENCE.md`. No merge conflict or rebase is indicated, and PR #25 remains open and unmerged. The later CI run [52926472566](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52926472566) did not complete as a full pass: its Rust job was cancelled, while Python 3.11, Python 3.13 and native keyring jobs on Ubuntu, Windows and macOS passed. This run targeted an earlier documentation commit, not the latest PR head. GitHub's workflow-run lookup did not return a run for the latest head at the time of this update. A fresh successful run for the exact latest head is required before treating PR CI as green.

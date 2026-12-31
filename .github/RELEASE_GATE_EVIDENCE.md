@@ -42,3 +42,48 @@ smoke tests on Ubuntu, Windows and macOS. This result applies only to that exact
 it does not establish independent cryptographic assurance, external penetration testing,
 production PCS, administrator configuration, SIEM deployment or tagged-release provenance.
 Any later commit requires its own applicable CI evidence.
+
+
+## Current repository baseline (2026-12-31; informational only)
+
+PR [#24](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/24)
+was merged as `c2d95aeee3b87e68eef16083a2b1fc802ba21ad1`. Its PR workflow run
+[52924744060](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52924744060)
+completed successfully; all six configured jobs passed (Python 3.11, Python 3.13,
+Rust, and native keyring on Ubuntu, Windows and macOS).
+
+The post-merge push workflow run
+[52925280576](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52925280576)
+subsequently completed with GitHub conclusion `success`. This evidence applies only
+to the merged `main` commit and its runner configuration; it cannot satisfy any
+external release gate. The current documentation PR requires its own checks.
+
+The active repository ruleset observed through the API is `Intern`, with only
+branch deletion and non-fast-forward restrictions. The detailed main branch
+protection endpoint was not readable by the connected integration. Therefore,
+required reviews, required status checks, tag protections and other admin controls
+remain unverified and require a repository administrator's evidence.
+
+
+## 9. Dependency update review (2026-12-31)
+
+The open Dependabot PRs were checked against current `main`:
+
+- PR #6 (`sha3` 0.10.8 → 0.12.0): GitHub reports a dirty/non-mergeable state; branch is 153 commits behind current main; original PR workflow run `52911667591` failed.
+- PR #8 (`getrandom` 0.2.15 → 0.4.4): GitHub reports mergeable but unstable; branch is 153 commits behind current main; original PR workflow run `52911679211` failed.
+
+Neither update is approved for merge. Current `Week1/Cargo.toml` remains pinned to `sha3 = 0.10.8` and `getrandom = 0.2.15`. Request fresh Dependabot branches against current main, review API and target-platform compatibility, inspect the complete lockfile diff, and require successful current CI before considering either change. Because SHA-3 is in the cryptographic dependency path, treat its major-version update as security-sensitive and require focused tests/review. These observations do not establish that the pinned versions have a known vulnerability.
+
+
+## PR #25 CI completion and branch comparison (2026-12-31)
+
+The PR #25 workflow run [52925821681](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52925821681) completed successfully. All six configured jobs passed: Python 3.11, Python 3.13, Rust (including dependency audit), and native keyring tests on Ubuntu, Windows and macOS. The run applies to PR head commit `539c8f7e8896c1c69db8b88650251ff3258964f4`; it is not an external assessment.
+
+The latest branch comparison confirms `docs/current-main-release-evidence-20261231` is ahead of and zero commits behind `main`. GitHub reports PR #25 as mergeable. The branch changes only `README.md` and this evidence register; no conflict or rebase is indicated. PR #25 remains open and unmerged.
+
+Dependabot comments confirm that both stale dependency PR branches were protected and could not be updated by Dependabot. Recreation was requested, but no fresh branches or successful replacement CI runs have been confirmed. Keep both updates unmerged pending current-main recreation and review.
+
+
+## Latest PR #25 CI status (2026-12-31)
+
+The PR-head workflow run [52926472566](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52926472566) targeted earlier head commit `66a15851077a3681a7dbd04473f98ad8f4c06fca` and did not complete as a full pass. Its Rust job was cancelled; Python 3.11, Python 3.13 and native keyring jobs on Ubuntu, Windows and macOS completed successfully. This run does not validate later documentation commits. No newer workflow run for the latest head was returned by the GitHub workflow-run lookup at the time of this update. Require a fresh successful run for the exact latest PR head before recording CI as passed.
