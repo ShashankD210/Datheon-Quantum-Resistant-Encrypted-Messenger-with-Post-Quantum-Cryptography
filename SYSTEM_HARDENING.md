@@ -32,12 +32,12 @@ defense-in-depth across all four modules. **This is a learning project — not f
 
 ### 2.3 WebSocket Relay (week3/server.py)
 
-**Current:** Week 3 enforces a 64 KiB frame limit, per-client rate limit (10 messages/sec, burst 20), 1000-room cap, 10-second join timeout, shared bearer-token room admission, 500 global connections and 4 connections per source IP. Week 4 enforces a 64 KiB stream-reader limit, per-client rate limiting, a configurable concurrent-connection cap, and expiry for unpaired clients.
+**Current:** Week 3 enforces a 64 KiB frame limit, per-client rate limiting, a room cap, join timeout, unique per-user bearer credentials, explicit create/join actions, and creator-selected invitee membership. The server stores SHA-256 credential digests; credentials remain bearer secrets. Global and per-source-IP connection caps apply. Non-loopback binding requires configured TLS. Week 4 enforces a 64 KiB stream-reader limit, per-client rate limiting, a configurable concurrent-connection cap, and expiry for unpaired clients; Week 4 relay does not authenticate users.
 
 **Remaining hardening requirements:**
-- Add account-level identity and token revocation; current room token is a shared bearer credential visible to the relay.
-- Add structured connection and abuse-event logging without recording ciphertext or identifying metadata unnecessarily.
-- Test load and resource exhaustion under concurrent clients and behind a trusted reverse proxy.
+- Add credential expiry/revocation lifecycle and protected credential provisioning for Week 3; the current digest allowlist requires an operator-managed update/restart.
+- Add structured connection and abuse-event logging without recording ciphertext, bearer credentials, or unnecessary identifying metadata.
+- Test load and resource exhaustion under concurrent clients. Do not trust client-supplied forwarded-IP headers; any proxy-aware deployment needs an explicit trusted-proxy boundary.
 
 ## 3. File System Hardening
 
@@ -54,12 +54,11 @@ defense-in-depth across all four modules. **This is a learning project — not f
 
 ### 3.2 Pin Files (.pin)
 
-**Current:** Written without explicit permission control.
+**Current:** Pin files are treated as sensitive local integrity state and file operations use restrictive POSIX permissions where supported; verify the current implementation and host ACLs before deployment. Pin contents are identity fingerprints, not private keys, but tampering can undermine peer verification.
 
-**Hardening requirements:**
-- Create with `0600` permissions
-- Verify permissions after write
-- Document that .pin files contain identity fingerprints (not secrets)
+**Remaining requirements:**
+- Verify file and parent-directory permissions on supported operating systems.
+- Protect the containing directory with a user-only NTFS ACL on Windows.
 
 ### 3.3 Source Code and Configuration
 
@@ -227,7 +226,8 @@ If containerized:
 ## 10. Hardening Checklist
 
 ### Pre-Deployment
-- [x] Enforce POSIX 0600 on identity and pin files; reject symlinks where supported
+- [x] Enforce POSIX 0600 on encrypted identity files and reject symlinks where supported
+- [ ] Independently verify pin-file and parent-directory permissions on every supported OS
 - [x] Encrypt Week 4 identity seeds with scrypt + AES-256-GCM
 - [ ] Protect identity and pin directories with user-only ACLs on Windows
 - [ ] Store the identity passphrase in an approved secret manager
@@ -274,7 +274,7 @@ If containerized:
 - [x] Add weekly Dependabot checks for pip, Cargo, and GitHub Actions.
 - [x] Run `pip-audit` against each Python requirements file in CI.
 - [x] Run `cargo audit` against `Week1/Cargo.lock` in CI.
-- [ ] Pin third-party GitHub Actions to reviewed full commit SHAs.
+- [x] Pin third-party GitHub Actions to full commit SHAs.
 - [ ] Generate an SBOM and sign release artifacts after a release process exists.
 - [ ] Review audit findings and update vulnerable dependencies; an audit job passing is not a substitute for cryptographic review.
 
@@ -282,8 +282,17 @@ If containerized:
 ## 13. Newly implemented controls
 
 - [x] Encrypted Week 4 identity file storage, legacy migration, passphrase failure handling, and explicit rotation command.
-- [x] Week 3 shared-token room admission and global/per-IP connection limits.
+- [x] Week 3 per-user bearer credential admission, creator/invitee room membership, and global/per-IP connection limits.
 - [x] Exact 240-case NIST ACVP matrix assertions for all three ML-KEM parameter sets.
 - [x] Pinned third-party GitHub Actions by full commit SHA.
 - [x] CycloneDX 1.5 SBOM generation and artifact upload.
 - [ ] Commission and complete independent cryptographic review and penetration testing.
+
+
+## 14. Environment review and open deployment gates
+
+- CI currently validates Python 3.11/3.13 and stable Rust/WASM on Ubuntu. It does not validate native keyring integration on macOS, Windows, or Linux desktop sessions; add OS-specific integration runners before claiming cross-platform keyring support is validated.
+- Week 4 relay remains unauthenticated. Keep it loopback-only; do not expose it to a network or treat its room pairing as user authentication.
+- Week 3 bearer credentials have no automated expiry/revocation service. Provision them out of band, restrict access to the server configuration, and rotate by replacing the allowlist and restarting the relay.
+- The current CI SBOM is generated from the Python 3.13 job and Cargo.lock. Preserve the artifact with the tested commit identity; do not treat an SBOM as a vulnerability-free attestation.
+- No external cryptographic review, penetration test, cross-implementation ML-KEM validation, or production deployment qualification has been completed. These remain release-blocking gates.

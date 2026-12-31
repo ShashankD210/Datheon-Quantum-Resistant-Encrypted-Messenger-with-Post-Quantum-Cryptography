@@ -125,14 +125,22 @@ components are broken.
   a compromised current key exposes future epochs and Python cannot guarantee erasure.
   Follow `week4/INCIDENT_RECOVERY.md` for the manual incident response procedure.
 
+## Environment and deployment posture
+
+- Supported CI runtimes are Python 3.11 and 3.13 on Ubuntu, plus the stable Rust toolchain and the `wasm32-unknown-unknown` target. The native OS keyring backend must be available and configured on the operator's host; CI mocks keyring behavior and does not certify macOS Keychain, Windows Credential Locker, or Linux Secret Service integration.
+- Keep relays and the web UI bound to loopback unless a separately reviewed deployment terminates TLS and enforces network access controls. Week 3 requires TLS certificate/key configuration for non-loopback binds; Week 4 relay is loopback-only and does not provide user authentication.
+- Treat credentials, identity seeds, pin files, logs, SBOMs, and scan reports according to their sensitivity. Never place bearer credentials in shell history, CI logs, source control, or issue attachments. Rotate credentials after suspected exposure.
+- Use an isolated virtual environment for each Python module, install only its declared requirements, and run the documented tests before changes are promoted. Dependency audit and SBOM output are evidence for a specific commit, not a guarantee of safety.
+- Review Windows NTFS ACLs and Linux/macOS keyring unlock policies on actual deployment hosts. The repository cannot enforce host-level ACLs or keyring configuration remotely.
+
 ## Continuous integration
 
 GitHub Actions runs on every push and pull request:
 - **Rust**: `cargo test --release`, `cargo clippy --release -- -D warnings`, WASM build
 - **Python (3.11 & 3.13)**: Week 2 pytest, Week 3 relay + e2e tests, Week 4 security + network tests
 - **Security scanner**: URL/IP/secret scan with JSON, HTML, and PDF reports; fails CI on CRITICAL/HIGH risk
-- **Supply chain**: third-party actions pinned to reviewed full commit SHAs, Python/Rust dependency
-  audits, and a CycloneDX 1.5 SBOM uploaded as a 30-day workflow artifact (generated in Python 3.13 job)
+- **Supply chain**: third-party actions pinned to full commit SHAs, Python/Rust dependency
+  audits, and a CycloneDX SBOM uploaded as a 30-day workflow artifact (generated in Python 3.13 job)
 - **ACVP regression**: pinned NIST ACVP source provenance and exact ML-KEM-512/768/1024 test-case matrix;
   this is regression evidence, not NIST validation or independent cryptographic certification
 
@@ -149,7 +157,8 @@ GitHub Actions runs on every push and pull request:
 | `GRC.md` | Governance structure, risk management process, compliance framework, policy framework, incident management, change management |
 | `SECURITY.md` | Security policy, supported versions, vulnerability reporting |
 | `SECURITY_ASSESSMENT_SCOPE.md` | Independent cryptographic and penetration-test scope (not commissioned) |
-| `Week1/tests/ACVP-PROVENANCE.md` | Pinned NIST ACVP vector provenance and regression coverage |\n| `Week1/INDEPENDENT_VALIDATION.md` | Independent ML-KEM validation plan and deployment gate |
+| `Week1/tests/ACVP-PROVENANCE.md` | Pinned NIST ACVP vector provenance and regression coverage |
+| `Week1/INDEPENDENT_VALIDATION.md` | Independent ML-KEM validation plan and deployment gate |
 | `week4/KEY_MANAGEMENT.md` | OS keyring, encrypted identity storage, rotation and backups |
 | `week4/INCIDENT_RECOVERY.md` | Compromise response and manual identity recovery procedure |
 | `AGENTS.md` | Agent guidance: test commands, conventions, sensitive files |
