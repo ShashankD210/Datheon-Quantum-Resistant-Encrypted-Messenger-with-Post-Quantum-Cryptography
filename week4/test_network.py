@@ -55,6 +55,13 @@ class NetworkTests(unittest.TestCase):
         self.addCleanup(b._sock.close)
         return a, b
 
+    def test_week4_relay_refuses_remote_bind(self):
+        result = subprocess.run(
+            [sys.executable, os.path.join(HERE, "relay.py"), "--host", "0.0.0.0"],
+            capture_output=True, text=True, timeout=5)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("remote binding is disabled", result.stderr)
+
     def test_idle_timeout_closes_without_deadlock(self):
         a, b = self.pair(self.relay())
         self.assertTrue(wait(lambda: a.channel and b.channel))

@@ -47,3 +47,11 @@ A qualified assessor who did not author this implementation should:
 Do not use this custom implementation to protect real data until the independent
 assessment is complete, findings are remediated, and retesting is documented.
 A green repository CI run is not a substitute for this gate.
+
+
+## Current implementation status
+
+No second-party ML-KEM implementation is invoked by project CI, and no
+cross-implementation equivalence result is claimed. This must be completed by
+an independent assessor using a separately maintained implementation and signed
+evidence. The current NIST ACVP regression set alone is insufficient.

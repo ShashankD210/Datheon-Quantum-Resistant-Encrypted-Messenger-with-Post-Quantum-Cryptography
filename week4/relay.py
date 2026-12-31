@@ -25,10 +25,12 @@ async def main():
     ap.add_argument("--idle-timeout",type=float,default=IDLE_TIMEOUT)
     ap.add_argument("--max-connections",type=int,default=MAX_CONNECTIONS)
     args=ap.parse_args()
-    if args.idle_timeout<=0 or args.max_connections<1: ap.error("invalid timeout or connection limit")
+    if args.idle_timeout<=0 or args.max_connections<1:
+        ap.error("idle timeout must be positive and max connections at least 1")
     try: loopback=args.host=="localhost" or ipaddress.ip_address(args.host).is_loopback
     except ValueError: loopback=False
-    if not loopback: ap.error("Week 4 relay is unauthenticated and has no TLS; remote binding is disabled")
+    if not loopback:
+        ap.error("Week 4 relay is unauthenticated and has no TLS; remote binding is disabled")
     waiting=[]
     active=0
     async def expire_waiter(reader,writer):
@@ -46,12 +48,14 @@ async def main():
     async def pipe(reader,writer,limiter):
         try:
             while line:=await asyncio.wait_for(reader.readline(),args.idle_timeout):
-                if not limiter.allow(): writer.close(); return
+                if not limiter.allow():
+                    writer.close()
+                    return
                 msg=json.loads(line)
-                if not isinstance(msg,dict): raise ValueError("frame must be JSON object")
+                if not isinstance(msg,dict): raise ValueError("frame must be a JSON object")
                 if msg.get("type")=="msg":
                     ciphertext=msg.get("ct")
-                    if not isinstance(ciphertext,str): raise ValueError("ciphertext must be string")
+                    if not isinstance(ciphertext,str): raise ValueError("ciphertext must be a string")
                     print(f"relay sees ciphertext only: {ciphertext[:48]}...")
                     if args.tamper:
                         raw=bytearray(base64.b64decode(ciphertext,validate=True))
@@ -64,7 +68,10 @@ async def main():
         finally: writer.close()
     async def handle(reader,writer):
         nonlocal active
-        if active>=args.max_connections: writer.close(); await writer.wait_closed(); return
+        if active>=args.max_connections:
+            writer.close()
+            await writer.wait_closed()
+            return
         active+=1
         limiter=RateLimiter(RATE,BURST)
         while waiting:
@@ -78,7 +85,8 @@ async def main():
             waiting.append((reader,writer,expiry,limiter))
             return
         first_w.write(b'{"type":"role","role":"initiator"}\n')
-        try: await asyncio.gather(pipe(first_r,writer,first_limiter),pipe(reader,first_w,limiter))
+        try:
+            await asyncio.gather(pipe(first_r,writer,first_limiter),pipe(reader,first_w,limiter))
         finally: active-=2
     server=await asyncio.start_server(handle,args.host,args.port,limit=LIMIT)
     print(f"relay on {args.host}:{args.port} tamper={args.tamper}")

@@ -1,5 +1,5 @@
 """Week 3 relay tests."""
-import asyncio,json,io,logging,time
+import asyncio,json,io,logging,time,os,tempfile
 from cryptography.exceptions import InvalidTag
 from websockets.asyncio.client import connect
 from websockets.asyncio.server import serve
@@ -43,6 +43,24 @@ async def main():
     configure_users()
     test_expiry()
     test_audit()
+
+    # Verify registry reload immediately closes an already authenticated session.
+    configure_users()
+    async with serve(server.handler,"127.0.0.1",0) as listener:
+        url=f"ws://127.0.0.1:{listener.sockets[0].getsockname()[1]}"
+        async with connect(url) as owner:
+            await owner.send(json.dumps({"action":"create","room":"revoke-test","username":"alice","credential":ALICE,"invitee":"bob"}))
+            assert json.loads(await owner.recv())["type"]=="created"
+            with tempfile.NamedTemporaryFile("w",delete=False,encoding="utf-8") as registry:
+                json.dump({"bob":server.credential_digest(BOB)},registry)
+                registry_path=registry.name
+            if os.name=="posix": os.chmod(registry_path,0o600)
+            try: await server.reload_user_credentials(registry_path)
+            finally: os.unlink(registry_path)
+            try: await owner.recv()
+            except ConnectionClosed as exc: assert exc.rcvd and exc.rcvd.code==1008
+            else: raise AssertionError("revoked session remained connected")
+    configure_users()
     server.rooms.clear()
     async with serve(server.handler,"127.0.0.1",0) as listener:
         url=f"ws://127.0.0.1:{listener.sockets[0].getsockname()[1]}"

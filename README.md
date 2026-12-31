@@ -189,3 +189,31 @@ GitHub Actions runs on every push and pull request:
 ## License & scope
 
 MIT License. Learning project only — not audited, not for production use. An independent cryptographic review and penetration test remain mandatory before deployment; no external assessment has been commissioned or completed.
+
+
+## Production-security follow-up
+
+Week 3 now supports optional expiry timestamps in the protected credential registry,
+SIGHUP-driven reload on POSIX, immediate disconnection of changed or removed
+credentials, and a five-second expiry sweeper. On Windows, restart the service
+after editing the registry. See week3/README.md.
+
+Week 4's demonstration relay refuses non-loopback binds because it has no TLS or
+user authentication. Use the authenticated Week 3 relay over TLS for remote access.
+
+CI includes bounded Week 3 connection-exhaustion testing and native OS keyring
+smoke tests on Windows, macOS and Linux. These are integration and smoke tests,
+not production capacity certification or a substitute for checking the operator's
+actual desktop keychain.
+
+The tagged-release workflow generates a source archive and CycloneDX SBOM and
+creates GitHub artifact provenance attestations for both. Push a v* tag to trigger it.
+
+Relay JSON audit events are written to stdout. The sample systemd unit forwards
+them to journald; configure the approved collector to forward over mutually
+authenticated TLS. See ops/README.md.
+
+**Still mandatory before production:** independent ML-KEM cross-implementation
+validation, independent cryptographic review, and an authorized external
+penetration test remain NOT PERFORMED / NOT COMMISSIONED. The 240 NIST ACVP
+regression cases and project-authored CI do not satisfy those independent gates.

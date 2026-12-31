@@ -1,0 +1,50 @@
+name: Signed source and SBOM provenance
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-attest:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - name: Install dependency inventory
+        run: |
+          python -m pip install -r week2/requirements.txt
+          python -m pip install -r week3/requirements.txt
+          python -m pip install -r week4/requirements.txt
+      - name: Generate SBOM
+        run: python scripts/generate_sbom.py --output datheon.cdx.json
+      - name: Create source archive
+        run: git archive --format=tar.gz --prefix=datheon/ HEAD > datheon-source.tar.gz
+      - name: Attest source archive
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: datheon-source.tar.gz
+      - name: Attest SBOM
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: datheon.cdx.json
+      - name: Upload release evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: datheon-signed-release-evidence
+          path: |
+            datheon-source.tar.gz
+            datheon.cdx.json
+          if-no-files-found: error
+          retention-days: 90
