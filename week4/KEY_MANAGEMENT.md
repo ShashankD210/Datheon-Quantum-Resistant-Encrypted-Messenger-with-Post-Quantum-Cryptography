@@ -1,5 +1,36 @@
 # Identity key lifecycle and recovery
 
+## Native OS keyring (preferred where available)
+
+Week 4 supports an OS-managed identity reference such as `keyring://alice`.
+The private ML-DSA seed is stored as a secret under the service
+`datheon.qsecure.identity` and account `alice` using Python `keyring`.
+The application accepts only the native macOS Keychain, Windows Credential
+Locker, or Linux Secret Service backends. It fails closed rather than silently
+using a plaintext/file fallback when a supported OS backend is unavailable.
+
+Install the pinned dependency with `pip install -r requirements.txt`, ensure
+the operating-system keyring is unlocked and configured, then launch with:
+
+```sh
+python terminal.py --identity keyring://alice
+```
+
+No identity passphrase environment variable is needed for this reference.
+Use one unique account name per local identity. The OS account/session and
+keyring unlock policy remain part of the trusted computing base. For headless
+servers without a supported native secret service, continue to use the
+authenticated encrypted-file format described below; do not configure an
+insecure keyring backend.
+
+Maintenance commands accept the same reference:
+
+```sh
+python identity.py show-fingerprint --identity keyring://alice
+python identity.py rotate --identity keyring://alice
+```
+
+
 ## Stored identity format
 
 Week 4 stores the ML-DSA-65 seed in an authenticated encrypted file. The file
