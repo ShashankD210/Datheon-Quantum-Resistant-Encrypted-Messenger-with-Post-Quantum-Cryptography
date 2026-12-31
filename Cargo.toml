@@ -1,0 +1,30 @@
+[package]
+name = "pq-kex"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+license = "MIT"
+description = "Experimental post-quantum encrypted messenger"
+
+[dependencies]
+aes-gcm = "0.11.1"
+argon2 = "0.6.0"
+ed25519-dalek = "3.0.0"
+futures-util = { version = "0.3.34", features = ["sink"] }
+getrandom = "0.4"
+hkdf = "0.13.0"
+hmac = "0.13"
+ml-kem = { version = "0.3.8", features = ["getrandom", "zeroize"] }
+rpassword = "8.0.0"
+sha2 = "0.11.3"
+tokio = { version = "1.55.1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-std", "io-util"] }
+tokio-tungstenite = "0.30.0"
+x25519-dalek = { version = "3.0.0", features = ["getrandom", "static_secrets"] }
+zeroize = "1.9.2"
+
+[dev-dependencies]
+serde_json = "1.0.157"
+
+[dev-dependencies.ml-kem]
+version = "0.3.8"
+features = ["hazmat"]

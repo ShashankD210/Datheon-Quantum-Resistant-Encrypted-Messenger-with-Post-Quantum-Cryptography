@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>datheon</title>
+<style>
+:root{color-scheme:light dark}
+body{font:15px system-ui,sans-serif;max-width:46rem;margin:auto;padding:1rem}
+#log{height:65vh;overflow:auto;border:1px solid #8886;border-radius:8px;padding:.75rem;font-family:ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+input{flex:1 1 12rem;min-width:0}
+input,button{font:inherit;padding:.5rem}
+</style>
+</head>
+<body>
+<h1>datheon</h1>
+<p><strong>Experimental and unaudited.</strong> <span id="state">Connecting…</span></p>
+<div id="log" role="log" aria-live="polite"></div>
+<div class="row">
+  <input id="text" maxlength="1000" aria-label="Message" placeholder="Message, or y / N to answer a request">
+  <button id="send">Send</button>
+  <button id="inspect">Security check</button>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const ws = new WebSocket(`ws://${location.host}/ws`);
+ws.onopen = () => { ws.send(location.hash.slice(1)); $('state').textContent = 'Local client connected.'; };
+ws.onclose = () => $('state').textContent = 'Disconnected. Open the full link printed in the terminal.';
+ws.onmessage = e => {
+  const line = document.createElement('div');
+  line.textContent = e.data;
+  $('log').append(line);
+  $('log').scrollTop = $('log').scrollHeight;
+};
+function send(value) {
+  if (ws.readyState !== 1) return;
+  ws.send(value);
+}
+function submit() {
+  send($('text').value);
+  $('text').value = '';
+}
+$('send').onclick = submit;
+$('text').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) submit(); };
+$('inspect').onclick = () => send('/inspect');
+</script>
+</body>
+</html>
