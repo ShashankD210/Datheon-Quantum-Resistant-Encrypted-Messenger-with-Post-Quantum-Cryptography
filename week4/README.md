@@ -51,10 +51,24 @@ Weeks 1-3 are a proposal; only the Week 4 brief was supplied.
 | Other web pages calling the local client | Loopback bind, Host check, random token |
 | Script or escape-code injection from peer | textContent, CSP, control-character filtering |
 
+## Identity storage and lifecycle
+
+For native OS-backed storage, install `requirements.txt` and use
+`--identity keyring://alice` (macOS Keychain, Windows Credential Locker, or
+Linux Secret Service). The app fails closed if no supported native backend is
+available. Encrypted identity files remain supported with
+`QSECURE_IDENTITY_PASSWORD`.
+
+Week 4 updates directional channel keys every 100 messages using a one-way
+HKDF chain. This is bounded key evolution, not a complete double ratchet or
+post-compromise security: a compromised current key exposes future epochs and
+Python cannot guarantee erasure of old key bytes. See
+`INCIDENT_RECOVERY.md` for the manual recovery procedure.
+
 ## Key lifecycle and security limits (learning project, not for production)
 - Identity rotation replaces the long-term identity; back up securely and re-verify the new fingerprint with every peer out of band.
 - Passphrase loss means the encrypted identity cannot be recovered; there is no escrow or recovery key.
-- Rotation does not provide automatic in-session rekeying or post-compromise recovery. After suspected compromise, revoke/discard the old identity, generate a new one, clean affected devices and re-verify peers.
+- Automatic symmetric channel key evolution is enabled every 100 messages; it does not provide post-compromise security. After suspected compromise, follow the manual incident response and identity replacement steps in `INCIDENT_RECOVERY.md`.
 - The Week 4 relay does not authenticate user accounts; the Week 3 relay's shared bearer-token admission is a separate control.
 - The project has not received an independent cryptographic review or penetration test. Do not deploy with real data.
 - "Numbers match" records the user's own check; software cannot do it for them.
