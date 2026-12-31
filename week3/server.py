@@ -104,6 +104,7 @@ async def handler(ws):
                 return
             state = {"owner": username, "members": {username, invitee}, "peers": set()}
             rooms[room] = state
+            await control(ws, "created")
         elif state is None:
             await ws.close(1008, "room does not exist; create it explicitly first")
             return
