@@ -121,8 +121,11 @@ key bytes. The relay remains able to observe metadata and deny service.
 - CI covers Python 3.11 and 3.13, Rust tests and Clippy, a WASM build, dependency audits,
   secret scanning, SBOM generation, bounded resource-exhaustion smoke testing, and native
   keyring set/get/delete smoke tests on Ubuntu, Windows and macOS.
-- GitHub Actions third-party dependencies are pinned to commit SHAs. Dependabot is configured
-  to propose updates for Python dependencies, Cargo dependencies and GitHub Actions.
+- GitHub Actions third-party dependencies are pinned to commit SHAs. Checkout steps disable
+  persisted Git credentials (`persist-credentials: false`); jobs use read-only repository
+  permissions except the release attestation job's narrowly scoped OIDC/attestation grants.
+  Dependabot is configured to propose updates for Python dependencies, Cargo dependencies and
+  GitHub Actions.
 - The tagged-release workflow builds a source archive and CycloneDX SBOM and creates GitHub
   artifact provenance attestations. It accepts only strict SemVer 2.0.0 tags prefixed with `v`,
   validated by `scripts/validate_release_tag.py` and regression-tested in CI on Python 3.11 and
@@ -147,6 +150,11 @@ GitHub Actions runs the following checks on pushes and pull requests to `main`:
 - Security scanner and CycloneDX SBOM generation.
 - GitHub CodeQL code scanning through the repository's **default setup** (configured in GitHub repository settings). The repository deliberately does not ship an advanced CodeQL workflow, because GitHub rejects advanced-workflow SARIF uploads while default setup is enabled. Confirm scan completion and triage alerts in the Security tab; a workflow or enabled setting alone is not evidence of a clean scan.
 - Native OS keyring integration smoke tests on Linux, Windows and macOS.
+
+Checkout actions in CI and the release workflow set `persist-credentials: false`, so the
+checkout token is not left in the local Git configuration for later build/test steps. This
+reduces the opportunity for untrusted build commands to reuse the checkout credential; it does
+not replace job-level permission scoping or secret isolation.
 
 A green workflow demonstrates only that the configured checks passed for that commit and
 runner environment. It is not a capacity benchmark, cryptographic certification, independent
