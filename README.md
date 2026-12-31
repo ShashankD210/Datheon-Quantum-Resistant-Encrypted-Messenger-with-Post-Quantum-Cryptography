@@ -175,7 +175,9 @@ The following activities remain **NOT PERFORMED / NOT COMMISSIONED**:
 
 These require qualified independent assessors, written scope and rules of engagement,
 authorized test infrastructure, remediation and retesting. The repository includes
-[SECURITY_ASSESSMENT_SCOPE.md](SECURITY_ASSESSMENT_SCOPE.md) as a handoff document.
+[SECURITY_ASSESSMENT_SCOPE.md](SECURITY_ASSESSMENT_SCOPE.md) as a handoff document and
+[.github/RELEASE_GATE_EVIDENCE.md](.github/RELEASE_GATE_EVIDENCE.md) as a controlled
+acceptance/evidence checklist.
 Do not deploy with real sensitive data until these gates are completed and findings resolved.
 
 ## Operational security
@@ -207,7 +209,9 @@ Do not deploy with real sensitive data until these gates are completed and findi
 | `week4/KEY_MANAGEMENT.md` | Identity storage and lifecycle |
 | `week4/INCIDENT_RECOVERY.md` | Compromise and recovery procedure |
 | `ops/README.md` | Audit-log forwarding and operations |
-| `.github/BRANCH_PROTECTION.md` | GitHub branch and release-tag governance checklist |\n| `.github/SECURITY_SETTINGS.md` | GitHub security settings and release-attestation verification procedure |
+| `.github/BRANCH_PROTECTION.md` | GitHub branch and release-tag governance checklist |
+| `.github/SECURITY_SETTINGS.md` | GitHub security settings and release-attestation verification procedure |
+| `.github/RELEASE_GATE_EVIDENCE.md` | Evidence and sign-off criteria for independent release gates |
 
 ## License
 
