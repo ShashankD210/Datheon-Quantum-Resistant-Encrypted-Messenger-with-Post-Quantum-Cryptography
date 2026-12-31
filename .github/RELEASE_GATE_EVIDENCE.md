@@ -63,3 +63,13 @@ branch deletion and non-fast-forward restrictions. The detailed main branch
 protection endpoint was not readable by the connected integration. Therefore,
 required reviews, required status checks, tag protections and other admin controls
 remain unverified and require a repository administrator's evidence.
+
+
+## 9. Dependency update review (2026-12-31)
+
+The open Dependabot PRs were checked against current `main`:
+
+- PR #6 (`sha3` 0.10.8 → 0.12.0): GitHub reports a dirty/non-mergeable state; branch is 153 commits behind current main; original PR workflow run `52911667591` failed.
+- PR #8 (`getrandom` 0.2.15 → 0.4.4): GitHub reports mergeable but unstable; branch is 153 commits behind current main; original PR workflow run `52911679211` failed.
+
+Neither update is approved for merge. Current `Week1/Cargo.toml` remains pinned to `sha3 = 0.10.8` and `getrandom = 0.2.15`. Request fresh Dependabot branches against current main, review API and target-platform compatibility, inspect the complete lockfile diff, and require successful current CI before considering either change. Because SHA-3 is in the cryptographic dependency path, treat its major-version update as security-sensitive and require focused tests/review. These observations do not establish that the pinned versions have a known vulnerability.
