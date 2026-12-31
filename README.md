@@ -17,18 +17,20 @@ modules, from the KEM primitive up to a verified chat client.
 | `week4/` | Python + HTML/JS | QSecure chat: hybrid handshake, session, relay client, terminal + web UI |
 
 ### Week 1 — ML-KEM primitive (Rust/WASM)
+
 Implements ML-KEM-512/768/1024 (FIPS 203): field arithmetic mod 3329, NTT, encoding/sampling,
 inner PKE, KEM with input checks and implicit rejection, plus WASM bindings and a Node demo.
-NIST ACVP test vectors are fetched and validated.
+NIST ACVP test vectors are committed (`Week1/tests/vectors.txt`) so tests run offline.
 
     cd Week1
-    python3 tests/fetch_vectors.py   # NIST vectors, pinned commit
     cargo test --release -- --nocapture
+    cargo clippy --release -- -D warnings
     rustup target add wasm32-unknown-unknown
     cargo build --release --target wasm32-unknown-unknown
     node web/demo.mjs
 
 ### Week 2 — Hybrid double ratchet (Python)
+
 X25519 Diffie-Hellman combined with ML-KEM-768 encapsulation, mixed via HKDF-SHA256 into a root
 key; per-message chain keys derive AES-256-GCM keys/nonces. Strict sequence numbers, bounded
 skipped-message cache, thread-locked sessions, copy/pickle blocked.
@@ -38,6 +40,7 @@ skipped-message cache, thread-locked sessions, copy/pickle blocked.
     python -m pytest -q
 
 ### Week 3 — WebSocket relay (Python)
+
 Untrusted relay that pairs two clients per room and forwards opaque binary frames. Clients swap
 X25519 public keys and derive per-direction AES-256-GCM keys; the relay never sees plaintext.
 
@@ -49,16 +52,18 @@ X25519 public keys and derive per-direction AES-256-GCM keys; the relay never se
     python client.py myroom   # terminals 2 & 3
 
 ### Week 4 — QSecure chat (Python + web UI)
+
 Full integrated messenger: ML-KEM-768 + X25519 hybrid handshake signed with ML-DSA-65;
 AES-256-GCM channels with strict sequence numbers; safety numbers compared out of band and
 pinned to a `.pin` file; classical BB84 demonstration; terminal and local web clients.
 
     cd week4
     pip install -r requirements.txt
-    python -m unittest -v            # security tests
-    python relay.py                  # terminal 1
-    python web.py                    # terminal 2 (open the printed link)
-    python terminal.py               # terminal 3
+    python -m unittest test_security.py -v   # security tests
+    python -m unittest test_network.py -v    # network tests
+    python relay.py                          # terminal 1
+    python web.py                            # terminal 2 (open the printed link)
+    python terminal.py                       # terminal 3
 
 Compare safety numbers, then press "Numbers match" (or `/verify`). Later runs recognize the
 pinned peer automatically.
@@ -82,22 +87,45 @@ components are broken.
 
 - **Clients hold all keys** — the relay never sees plaintext or private key material.
 - **Relay is untrusted** for confidentiality and integrity; trusted only for availability/pairing.
-- **Identity seeds are stored unencrypted** on disk (0600 on Unix only).
+- **Identity seeds are stored unencrypted** on disk (0600 enforced cross-platform).
 - **Web UI is local-only** — loopback bind, Host check, per-instance token, Content-Security-Policy.
 - **Safety numbers must be compared out of band** (phone/in person) and then pinned.
 
+## Continuous integration
+
+GitHub Actions runs on every push and pull request:
+- **Rust**: `cargo test --release`, `cargo clippy --release -- -D warnings`, WASM build
+- **Python (3.11 & 3.13)**: Week 2 pytest, Week 3 relay + e2e tests, Week 4 security + network tests
+
 ## Documentation
 
-- `ARCHITECTURE.md` — system architecture, module map, data flow, trust boundaries.
-- `SECURITY_ARCHITECTURE.md` — threat model, cryptographic controls, fail-closed behavior.
-- Each week folder contains its own `README.md` and `REVIEW.md`.
+| Document | Contents |
+|----------|----------|
+| `ARCHITECTURE.md` | System architecture, module map, data flow, trust boundaries |
+| `SECURITY_ARCHITECTURE.md` | Threat model, cryptographic controls, fail-closed behavior |
+| `ARCHITECTURE_DIAGRAMS.md` | Mermaid diagrams: module overview, handshake sequence, trust boundaries |
+| `SECURITY_COMPLIANCE.md` | Cryptographic compliance, control assessment, gap analysis, risk register |
+| `SYSTEM_HARDENING.md` | Network, filesystem, process, crypto hardening with implementation checklist |
+| `IT_AUDIT.md` | Audit findings, control testing results, recommendations, audit opinion |
+| `GRC.md` | Governance structure, risk management, compliance framework, policy framework |
+| `SECURITY.md` | Security policy, supported versions, vulnerability reporting |
+| `AGENTS.md` | Agent guidance: test commands, conventions, sensitive files |
+| Each week folder | Its own `README.md` and `REVIEW.md` |
 
 ## Requirements
 
 - Rust (Week1)
-- Python 3.9+ (weeks 2–4), with `cryptography` ≥ 51.0.1 for ML-KEM/ML-DSA
+- Python 3.9+ (weeks 2–4), with `cryptography==51.0.1` for ML-KEM/ML-DSA
 - Node 20+ (Week1 WASM demo)
+
+## Sensitive files — never commit
+
+- `*.key` — unencrypted identity seed files
+- `*.pin` — peer pin files
+- `.env` — environment secrets
+- `Week1/target/` — build artifacts
+- `__pycache__/`, `.pytest_cache/` — Python cache
 
 ## License & scope
 
-Learning project only — not audited, not for production use.
+MIT License. Learning project only — not audited, not for production use.
