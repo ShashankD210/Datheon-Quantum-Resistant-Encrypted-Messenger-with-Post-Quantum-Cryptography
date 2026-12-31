@@ -16,7 +16,7 @@ ALLOWED_STATUSES = {
     "NOT_IMPLEMENTED", "NOT_DEPLOYED", "BLOCKED", "IN_PROGRESS", "PASS",
 }
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
-DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def valid_date(value: Any) -> bool:
