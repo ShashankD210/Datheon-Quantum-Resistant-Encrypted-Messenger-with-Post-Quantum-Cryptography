@@ -353,3 +353,10 @@ The stale Dependabot pull requests #6 (`sha3 0.10.8 → 0.12.0`) and #8 (`getran
 A closure comment on each PR requests a fresh Dependabot PR against current main. No replacement PR is confirmed yet. Keep `Week1/Cargo.toml` pins at `sha3 = "=0.10.8"` and `getrandom = "=0.2.15"` until replacement PRs receive API/platform review and the full supported CI matrix. The SHA-3 update requires particular care because it changes the digest/crypto dependency graph. The getrandom update changes platform backend dependencies. Do not force-push the protected bot branches.
 
 Main CI run [52950616336](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52950616336) completed successfully for main commit `e57f0db5268b0e4bad6f5251ca9fb03e415853ba`. This validates only the configured CI for that commit; it does not establish cryptographic assurance or close the independent release gates.
+
+
+### Latest repository review (2026-12-31)
+
+The stale Dependabot PRs #6 (SHA-3) and #8 (getrandom) are now **closed without merging**; neither dependency update was accepted. Their old branches diverged from current main and their original CI runs failed. The existing exact dependency pins remain in place pending fresh, current-base Dependabot proposals and full compatibility review. Documentation of the disposition is tracked in [PR #28](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/28).
+
+At this review, main is `e57f0db5268b0e4bad6f5251ca9fb03e415853ba`; its push CI run [52950616336](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52950616336) completed successfully. PR #28 is two commits ahead and zero behind main, with GitHub reporting it mergeable; its CI run [52951692890](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52951692890) was in progress at the time of this snapshot. No merge is claimed. See the evidence register for the exact remaining release blockers.
