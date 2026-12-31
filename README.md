@@ -52,7 +52,8 @@ X25519 public keys and derive per-direction AES-256-GCM keys; the relay never se
     python test_relay.py
     python test_e2e.py
     python server.py          # terminal 1
-    python client.py myroom   # terminals 2 & 3
+    export DATHEON_ROOM_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+    python client.py myroom   # terminals 2 & 3 (same token, securely shared)
 
 ### Week 4 — QSecure chat (Python + web UI)
 
@@ -108,12 +109,31 @@ components are broken.
 - **Safety numbers must be compared out of band** (phone/in person) and then pinned.
 - **Week 3 room admission** requires a shared bearer token and enforces global/per-IP connection caps; use TLS for non-loopback networks.
 
+## Identity, relay and recovery controls
+
+- Week 4 identity seeds are stored in authenticated encrypted files (scrypt + AES-256-GCM). Set
+  `QSECURE_IDENTITY_PASSWORD` from a password manager or secret injector; do not pass the
+  passphrase on the command line or commit it. See `week4/KEY_MANAGEMENT.md`.
+- Inspect and rotate a saved identity with `python week4/identity.py fingerprint` and
+  `python week4/identity.py rotate --identity <identity-file>`. Back up securely first;
+  peers must compare and repin the new fingerprint out of band.
+- Week 3 room admission uses a shared bearer token of at least 32 characters and global/per-IP
+  connection caps. The relay sees the token during admission; this is not user identity
+  authentication. Use TLS (wss://) beyond loopback/trusted isolated networks.
+- No automatic post-compromise recovery or in-session rekey protocol is implemented. Treat
+  compromise as requiring device cleanup, new identity generation and out-of-band peer
+  re-verification; see the key-management guide.
+
 ## Continuous integration
 
 GitHub Actions runs on every push and pull request:
 - **Rust**: `cargo test --release`, `cargo clippy --release -- -D warnings`, WASM build
 - **Python (3.11 & 3.13)**: Week 2 pytest, Week 3 relay + e2e tests, Week 4 security + network tests
 - **Security scanner**: URL/IP/secret scan with JSON, HTML, and PDF reports; fails CI on CRITICAL/HIGH risk
+- **Supply chain**: third-party actions pinned to reviewed full commit SHAs, Python/Rust dependency
+  audits, and a CycloneDX 1.5 SBOM uploaded as a 30-day workflow artifact (generated in Python 3.13 job)
+- **ACVP regression**: pinned NIST ACVP source provenance and exact ML-KEM-512/768/1024 test-case matrix;
+  this is regression evidence, not NIST validation or independent cryptographic certification
 
 ## Documentation
 
@@ -128,6 +148,8 @@ GitHub Actions runs on every push and pull request:
 | `GRC.md` | Governance structure, risk management process, compliance framework, policy framework, incident management, change management |
 | `SECURITY.md` | Security policy, supported versions, vulnerability reporting |
 | `SECURITY_ASSESSMENT_SCOPE.md` | Independent cryptographic and penetration-test scope (not commissioned) |
+| `Week1/tests/ACVP-PROVENANCE.md` | Pinned NIST ACVP vector provenance and regression coverage |
+| `week4/KEY_MANAGEMENT.md` | Encrypted identity storage, rotation and recovery |
 | `week4/KEY_MANAGEMENT.md` | Encrypted identity storage, rotation and recovery |
 | `AGENTS.md` | Agent guidance: test commands, conventions, sensitive files |
 | Each week folder | Its own `README.md` and `REVIEW.md` |
@@ -150,4 +172,4 @@ GitHub Actions runs on every push and pull request:
 
 ## License & scope
 
-MIT License. Learning project only — not audited, not for production use.
+MIT License. Learning project only — not audited, not for production use. An independent cryptographic review and penetration test remain mandatory before deployment; no external assessment has been commissioned or completed.
