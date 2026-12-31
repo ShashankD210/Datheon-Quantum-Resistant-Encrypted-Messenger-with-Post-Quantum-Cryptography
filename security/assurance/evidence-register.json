@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-31",
+  "items": [
+    {
+      "id": "github_branch_tag_protection",
+      "status": "ADMIN_REQUIRED",
+      "owner": null,
+      "verifier": null,
+      "completed_at": null,
+      "reviewed_commit": null,
+      "evidence_urls": [],
+      "required_evidence": [
+        "Administrator-exported main branch ruleset requiring pull requests and required checks",
+        "Administrator-exported v* tag ruleset with restricted tag creation/update/deletion",
+        "Successful low-risk enforcement test"
+      ]
+    },
+    {
+      "id": "mlkem_independent_validation",
+      "status": "NOT_COMMISSIONED",
+      "owner": null,
+      "verifier": null,
+      "completed_at": null,
+      "reviewed_commit": null,
+      "evidence_urls": [],
+      "required_evidence": [
+        "Official NIST ACVP vector results for ML-KEM-512/768/1024",
+        "Cross-provider interoperability results from a distinct independent implementation",
+        "Independent signed review and resolved findings"
+      ]
+    },
+    {
+      "id": "independent_cryptographic_review",
+      "status": "NOT_COMMISSIONED",
+      "owner": null,
+      "verifier": null,
+      "completed_at": null,
+      "reviewed_commit": null,
+      "evidence_urls": [],
+      "required_evidence": [
+        "Independent signed report identifying reviewed commit",
+        "Threat model and cryptographic/protocol findings",
+        "Remediation and independent retest evidence"
+      ]
+    },
+    {
+      "id": "authorized_penetration_test",
+      "status": "NOT_AUTHORIZED",
+      "owner": null,
+      "verifier": null,
+      "completed_at": null,
+      "reviewed_commit": null,
+      "evidence_urls": [],
+      "required_evidence": [
+        "Signed rules of engagement and asset-owner authorization",
+        "Independent assessor report",
+        "Remediation and retest evidence"
+      ]
+    },
+    {
+      "id": "production_pcs_ratchet",
+      "status": "NOT_IMPLEMENTED",
+      "owner": null,
+      "verifier": null,
+      "completed_at": null,
+      "reviewed_commit": null,
+      "evidence_urls": [],
+      "required_evidence": [
+        "Approved maintained protocol/library and architecture decision",
+        "Active-attacker, replay, rollback and recovery tests",
+        "Independent protocol and integration review"
+      ]
+    },
+    {
+      "id": "siem_integration",
+      "status": "NOT_DEPLOYED",
+      "owner": null,
+      "verifier": null,
+      "completed_at": null,
+      "reviewed_commit": null,
+      "evidence_urls": [],
+      "required_evidence": [
+        "Approved deployment/change record and sanitized configuration",
+        "mTLS positive and negative verification",
+        "SIEM-side event receipt, parsing and owner sign-off"
+      ]
+    },
+    {
+      "id": "release_attestations",
+      "status": "NOT_AUTHORIZED",
+      "owner": null,
+      "verifier": null,
+      "completed_at": null,
+      "reviewed_commit": null,
+      "evidence_urls": [],
+      "required_evidence": [
+        "Authorized release approval and exact immutable tag",
+        "Source archive and SBOM provenance attestations",
+        "Successful independent gh attestation verify output"
+      ]
+    }
+  ]
+}
