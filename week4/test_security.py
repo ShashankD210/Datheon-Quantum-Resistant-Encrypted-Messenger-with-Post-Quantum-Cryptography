@@ -45,6 +45,15 @@ class SecurityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cb.decrypt(frame)
 
+    def test_channel_rekeys_automatically_across_epochs(self):
+        _, _, ca, cb = pair()
+        for i in range(250):
+            message = f"epoch-message-{i}"
+            self.assertEqual(cb.decrypt(ca.encrypt(message)), message)
+        self.assertEqual(ca.sent, 250)
+        self.assertEqual(cb.received, 250)
+        self.assertEqual(ca._send_key, cb._recv_key)
+
     def test_altered_handshake_rejected(self):
         a, b = Handshake(), Handshake()
         hello = a.hello()
