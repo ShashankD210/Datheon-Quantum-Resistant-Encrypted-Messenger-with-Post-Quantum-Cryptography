@@ -46,8 +46,10 @@ async def main():
     try:
         await expect(procs[0], "listening")
         a = await start("client.py", "create", "r", user=("alice", ALICE), invitee="bob")
+        procs.append(a)
+        await expect(a, "Room created")
         b = await start("client.py", "join", "r", user=("bob", BOB))
-        procs += [a, b]
+        procs.append(b)
         await expect(a, "match?")
         await expect(b, "match?")
         type_(a, "y")
