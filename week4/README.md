@@ -14,7 +14,7 @@ Open the printed link exactly as shown (`127.0.0.1`, not `localhost`).
     python web.py --identity alice.key --pin alice-peer.pin
     python terminal.py --identity bob.key --pin bob-peer.pin
 
-Identity files are encrypted with scrypt-derived AES-256-GCM keys. Set the passphrase
+Identity files are stored in authenticated encrypted files using scrypt-derived AES-256-GCM keys. Set the passphrase
 through `QSECURE_IDENTITY_PASSWORD` (or `--identity-password-env`); do not put it in
 command-line arguments or source control. Existing plaintext seed files are migrated
 on first successful load. Read `KEY_MANAGEMENT.md` before migrating, backing up or
@@ -51,10 +51,11 @@ Weeks 1-3 are a proposal; only the Week 4 brief was supplied.
 | Other web pages calling the local client | Loopback bind, Host check, random token |
 | Script or escape-code injection from peer | textContent, CSP, control-character filtering |
 
-## Limits (learning project, not for production)
-- Without `--identity`, keys are new on every run, so verify each session.
-- Saved identity seeds are unencrypted; file permissions are not restricted on Windows.
-- No key rotation within a session.
-- The relay has no authentication, rate limiting or idle timeout.
+## Key lifecycle and security limits (learning project, not for production)
+- Identity rotation replaces the long-term identity; back up securely and re-verify the new fingerprint with every peer out of band.
+- Passphrase loss means the encrypted identity cannot be recovered; there is no escrow or recovery key.
+- Rotation does not provide automatic in-session rekeying or post-compromise recovery. After suspected compromise, revoke/discard the old identity, generate a new one, clean affected devices and re-verify peers.
+- The Week 4 relay does not authenticate user accounts; the Week 3 relay's shared bearer-token admission is a separate control.
+- The project has not received an independent cryptographic review or penetration test. Do not deploy with real data.
 - "Numbers match" records the user's own check; software cannot do it for them.
 - BB84 is a classical simulation and supplies no key to the chat.
