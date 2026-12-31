@@ -1,6 +1,5 @@
 import copy
 import json
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -57,12 +56,23 @@ class AssuranceEvidenceTests(unittest.TestCase):
 
     def test_non_https_evidence_is_rejected(self):
         data = sample_register()
-        data["items"][0].update({
-            "status": "PASS", "owner": "Owner", "verifier": "Verifier",
-            "completed_at": "2026-12-31", "reviewed_commit": "b" * 40,
-            "evidence_urls": ["http://example.org/report"],
-        })
+        data["items"][0]["evidence_urls"] = ["http://example.org/report"]
         self.assertTrue(any("HTTPS" in error for error in validate_register(data)))
+
+    def test_https_url_without_host_is_rejected(self):
+        data = sample_register()
+        data["items"][0]["evidence_urls"] = ["https:///report"]
+        self.assertTrue(any("valid HTTPS" in error for error in validate_register(data)))
+
+    def test_url_with_embedded_credentials_is_rejected(self):
+        data = sample_register()
+        data["items"][0]["evidence_urls"] = ["https://user:password@example.org/report"]
+        self.assertTrue(any("valid HTTPS" in error for error in validate_register(data)))
+
+    def test_whitespace_in_url_is_rejected(self):
+        data = sample_register()
+        data["items"][0]["evidence_urls"] = ["https://example.org/report with spaces"]
+        self.assertTrue(any("valid HTTPS" in error for error in validate_register(data)))
 
     def test_duplicate_ids_are_rejected(self):
         data = sample_register()
@@ -73,6 +83,23 @@ class AssuranceEvidenceTests(unittest.TestCase):
         data = sample_register()
         data["items"][0]["status"] = "DONE"
         self.assertTrue(any("allowed status" in error for error in validate_register(data)))
+
+    def test_boolean_schema_version_is_rejected(self):
+        data = sample_register()
+        data["schema_version"] = True
+        self.assertTrue(any("schema_version" in error for error in validate_register(data)))
+
+    def test_noncanonical_or_invalid_date_is_rejected(self):
+        data = sample_register()
+        data["updated_at"] = "20261231"
+        self.assertTrue(any("YYYY-MM-DD" in error for error in validate_register(data)))
+        data["updated_at"] = "2026-02-30"
+        self.assertTrue(any("YYYY-MM-DD" in error for error in validate_register(data)))
+
+    def test_malformed_evidence_urls_rejected_even_before_pass(self):
+        data = sample_register()
+        data["items"][0]["evidence_urls"] = "https://example.org/report"
+        self.assertTrue(any("valid HTTPS" in error for error in validate_register(data)))
 
 
 if __name__ == "__main__":
