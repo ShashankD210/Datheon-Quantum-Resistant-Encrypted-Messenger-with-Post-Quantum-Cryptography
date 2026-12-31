@@ -80,12 +80,26 @@ Both directions are bound to the full transcript so any alteration of identities
 - Any unexpected frame → `ValueError` → session closed.
 - Relay tamper demo (`--tamper`) flips a ciphertext byte → receiver detects `InvalidTag` and shows `COMPROMISED`.
 
-## 9. Security limitations (learning project)
+## 9. Channel key evolution and incident recovery
+
+Week 4 derives a new directional AES-GCM key from the current directional key
+using HKDF after every 100 messages. Sequence numbers determine update
+boundaries, so both peers advance at the same point. This is a one-way
+symmetric key chain, not a full DH/KEM ratchet: it cannot recover from
+compromise of the current key, and Python does not guarantee erasure of old
+key bytes. Do not claim post-compromise security.
+
+The manual incident response procedure is documented in
+`week4/INCIDENT_RECOVERY.md`: terminate sessions, remediate endpoints,
+revoke relay credentials, replace compromised identities, notify peers out of
+band, and re-pin only after independent fingerprint verification.
+
+## 10. Security limitations (learning project)
 
 - Not audited; do not use in production.
 - No centralized PKI / certificate transparency; safety numbers are the only authentication.
-- Week 4 identity seeds are stored in scrypt-derived AES-256-GCM encrypted files; POSIX file permissions are restricted to 0600. The passphrase is supplied externally through an environment variable.
-- No key rotation or post-compromise recovery within a session.
+- Week 4 supports native OS keyring storage (macOS Keychain, Windows Credential Locker, Linux Secret Service) via `keyring://account`, failing closed on unsupported backends; authenticated encrypted files remain available as fallback.
+- No authenticated fresh-entropy DH/KEM ratchet or automatic post-compromise security; see the periodic symmetric key evolution and manual incident recovery procedure.
 - Week 4 relay applies per-client rate limiting, a concurrent connection cap, and waiting-client idle expiry, but remains unauthenticated. Week 3 requires a shared bearer room token, caps connections globally and per source IP, and applies per-client rate limits. The Week 3 relay sees the bearer token during admission; use TLS beyond loopback. A malicious relay can impersonate participants.
 - Session state is in-memory only; no encrypted disk persistence.
 - Python cannot guarantee memory erasure of key material.
@@ -104,9 +118,9 @@ Both directions are bound to the full transcript so any alteration of identities
 
 ## 11. Additional hardening and residual risks
 
-- Week 4 identity seeds are encrypted at rest using scrypt and AES-256-GCM. The passphrase must be delivered through a separate secret-management channel; environment variables may still be exposed to privileged local processes.
-- Identity rotation is explicit and invalidates peer pins. Peers must authenticate the new fingerprint out of band. Lost passphrases without backups are unrecoverable.
-- Week 3 room admission uses a shared bearer token with a minimum length of 32 characters. The relay sees the token at join time; this is not end-user authentication and does not protect against a malicious relay.
+- Week 4 identity seeds can be stored in a native OS keyring or in scrypt/AES-GCM encrypted files. OS keyring unlock policy and host compromise remain trusted dependencies.
+- Identity rotation is explicit and invalidates peer pins. Peers must authenticate the new fingerprint out of band. The manual recovery procedure is in `week4/INCIDENT_RECOVERY.md`.
+- Week 3 room admission uses unique per-user high-entropy credentials, explicit room creation and a named invitee allowlist. The relay stores SHA-256 digests and requires TLS for non-loopback binding. Credentials remain bearer secrets and the relay remains untrusted.
 - Week 3 limits active connections globally and per source IP. Behind a proxy, the WebSocket server sees the proxy address unless a trusted proxy-aware design is implemented; do not trust client-supplied forwarding headers.
 - NIST ACVP vector coverage is pinned to an upstream commit and asserts 240 expected cases. This is not certification or independent cryptographic review.
 - The independent assessment scope is documented in `SECURITY_ASSESSMENT_SCOPE.md`; no external assessment has been commissioned or performed.
