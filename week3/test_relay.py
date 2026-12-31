@@ -10,12 +10,28 @@ from websockets.exceptions import ConnectionClosed
 import server
 from client import handshake
 
+ALICE = "alice-credential-test-000000000000000000000000"
+BOB = "bob-credential-test-00000000000000000000000000"
+MALLORY = "mallory-credential-test-00000000000000000000"
+
+
+def configure_users():
+    server.USER_CREDENTIALS = {
+        "alice": server.credential_digest(ALICE),
+        "bob": server.credential_digest(BOB),
+        "mallory": server.credential_digest(MALLORY),
+    }
+
 
 async def main():
+    configure_users()
+    server.rooms.clear()
     async with serve(server.handler, "127.0.0.1", 0) as s:
         url = f"ws://127.0.0.1:{s.sockets[0].getsockname()[1]}"
         async with connect(url) as a, connect(url) as b:
-            sa, sb = await asyncio.gather(handshake(a, "t", "test-room-token-with-at-least-32-chars"), handshake(b, "t", "test-room-token-with-at-least-32-chars"))
+            sa, sb = await asyncio.gather(
+                handshake(a, "t", "create", "alice", ALICE, "bob"),
+                handshake(b, "t", "join", "bob", BOB))
             assert sa.safety_code == sb.safety_code
             secret = "meet at noon"
             await a.send(sa.seal(secret))
@@ -35,25 +51,52 @@ async def main():
                 pass
             await b.send(sb.seal("ok"))
             assert sa.open(await a.recv()) == "ok"
+
+    server.rooms.clear()
     async with serve(server.handler, "127.0.0.1", 0) as s:
         url = f"ws://127.0.0.1:{s.sockets[0].getsockname()[1]}"
         async with connect(url) as owner:
-            await owner.send(json.dumps({"room": "auth", "token": "correct-room-token-with-at-least-32-chars"}))
+            await owner.send(json.dumps({
+                "action": "create", "room": "auth", "username": "alice",
+                "credential": ALICE, "invitee": "bob"}))
             async with connect(url) as impostor:
-                await impostor.send(json.dumps({"room": "auth", "token": "wrong-room-token-with-at-least-32-chars"}))
+                await impostor.send(json.dumps({
+                    "action": "join", "room": "auth", "username": "bob",
+                    "credential": "wrong-bob-credential-00000000000000000000"}))
                 try:
                     await impostor.recv()
-                    raise AssertionError("wrong room token was accepted")
+                    raise AssertionError("wrong user credential was accepted")
+                except ConnectionClosed as exc:
+                    assert exc.rcvd and exc.rcvd.code == 1008
+            async with connect(url) as uninvited:
+                await uninvited.send(json.dumps({
+                    "action": "join", "room": "auth", "username": "mallory",
+                    "credential": MALLORY}))
+                try:
+                    await uninvited.recv()
+                    raise AssertionError("uninvited account was accepted")
+                except ConnectionClosed as exc:
+                    assert exc.rcvd and exc.rcvd.code == 1008
+            async with connect(url) as squatter:
+                await squatter.send(json.dumps({
+                    "action": "create", "room": "auth", "username": "bob",
+                    "credential": BOB, "invitee": "alice"}))
+                try:
+                    await squatter.recv()
+                    raise AssertionError("duplicate room creation was accepted")
                 except ConnectionClosed as exc:
                     assert exc.rcvd and exc.rcvd.code == 1008
 
     old_limit = server.MAX_CONNECTIONS_PER_IP
     server.MAX_CONNECTIONS_PER_IP = 1
+    server.rooms.clear()
     try:
         async with serve(server.handler, "127.0.0.1", 0) as s:
             url = f"ws://127.0.0.1:{s.sockets[0].getsockname()[1]}"
             async with connect(url) as first:
-                await first.send(json.dumps({"room": "ip-limit", "token": "same-room-token-with-at-least-32-chars"}))
+                await first.send(json.dumps({
+                    "action": "create", "room": "ip-limit", "username": "alice",
+                    "credential": ALICE, "invitee": "bob"}))
                 async with connect(url) as second:
                     try:
                         await second.recv()
