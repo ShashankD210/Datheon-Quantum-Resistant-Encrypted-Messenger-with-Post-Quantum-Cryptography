@@ -73,7 +73,7 @@ def _identity_key(password: str, salt: bytes) -> bytes:
 def _write_identity(path, seed: bytes, password: str):
     target = pathlib.Path(path)
     target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    if target.exists() and not stat.S_ISREG(target.lstat().st_mode):
+    if target.is_symlink() or (target.exists() and not stat.S_ISREG(target.lstat().st_mode)):
         raise ValueError("identity path must be a regular file, not a symlink")
     salt, nonce = secrets.token_bytes(_IDENTITY_SALT_BYTES), secrets.token_bytes(_IDENTITY_NONCE_BYTES)
     key = _identity_key(password, salt)
@@ -150,6 +150,8 @@ def load_identity(path, password=None):
 
 def rotate_identity(path, password):
     """Replace an identity with a new encrypted ML-DSA key; peers must re-verify."""
+    if os.path.lexists(path):
+        load_identity(path, password)  # Verify the current passphrase before replacement.
     key = mldsa.MLDSA65PrivateKey.generate()
     _write_identity(path, key.private_bytes_raw(), password)
     return key.public_key().public_bytes_raw()
