@@ -294,3 +294,15 @@ the detailed main-branch protection endpoint, so required reviews and status che
 remain administrator-verification items. The two open Dependabot pull requests
 for `getrandom` and `sha3` also remain separate dependency-review work; they
 have not been merged as part of this baseline update.
+
+
+### Dependency update review (2026-12-31)
+
+Two older Dependabot pull requests were inspected and were not merged:
+
+- [PR #6: sha3 0.10.8 → 0.12.0](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/6) is reported by GitHub as `mergeable=false` / `dirty`; its branch is 153 commits behind current `main`, and its original CI run `52911667591` failed.
+- [PR #8: getrandom 0.2.15 → 0.4.4](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/8) is reported `mergeable=true` but `mergeable_state=unstable`; its branch is 153 commits behind current `main`, and its original CI run `52911679211` failed.
+
+The current `Week1/Cargo.toml` still pins `sha3 = 0.10.8` and `getrandom = 0.2.15`. These updates are not automatically safe to accept: SHA-3 is on the cryptographic path, and the `sha3` 0.12 update changes its dependency graph and may require API/build compatibility review. The `getrandom` 0.4 update also changes platform backend dependencies. Do not merge either stale PR based on version recency alone.
+
+Recommended remediation is to have Dependabot recreate/rebase each update against current `main`, then run the full supported Rust/CI matrix and inspect the resolved dependency graph, target-platform behavior and relevant cryptographic tests. Retain the existing pinned versions until those checks pass. This is a review finding, not evidence that either dependency version is vulnerable.
