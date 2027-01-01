@@ -47,3 +47,13 @@ or an external SIEM owner. No third-party engagement is represented as
 commissioned. The engagement packages above are ready for an accountable owner
 to issue to qualified assessors. Keep each gate BLOCKED until signed independent
 reports, remediation and retest evidence are recorded in the register.
+
+
+## Engagement execution boundary
+
+The repository change process does not provide procurement authority, an
+independent assessor, a penetration-testing authorization, a production target,
+or an external SIEM owner. No third-party engagement is represented as
+commissioned. The engagement packages above are ready for an accountable owner
+to issue to qualified assessors. Keep each gate BLOCKED until signed independent
+reports, remediation and retest evidence are recorded in the register.
