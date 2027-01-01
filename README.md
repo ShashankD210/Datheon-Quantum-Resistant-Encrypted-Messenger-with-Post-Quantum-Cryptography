@@ -79,6 +79,7 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m unittest test_security.py -v
 python -m unittest test_network.py -v
+python -m unittest test_protocol_fuzz.py -v
 python test_native_keyring.py
 ```
 
@@ -124,6 +125,10 @@ reviewed replacement for Week 4 and does not close the PCS release gate.
   and ciphertext.
 - Week 4 refuses non-loopback relay binds. It is a local demonstration, not a remotely
   authenticated relay.
+- Week 4 emits privacy-filtered JSON audit events for connection lifecycle, pairing, expiry,
+  protocol errors and rate limiting. An allowlist prevents message content, ciphertext, keys,
+  tokens, peer identifiers and safety numbers from entering these events; no SIEM destination
+  is configured. Week 4 frame validation also has bounded Hypothesis property-based tests.
 - CI covers Python 3.11 and 3.13, Rust tests and Clippy, a WASM build, dependency audits,
   secret scanning, SBOM generation, bounded resource-exhaustion smoke testing, and native
   keyring set/get/delete smoke tests on Ubuntu, Windows and macOS.
@@ -150,7 +155,7 @@ for architecture and hardening details.
 
 GitHub Actions runs the following checks on pushes and pull requests to `main`:
 
-- Python test suites on Python 3.11 and 3.13.
+- Python test suites on Python 3.11 and 3.13, including bounded Hypothesis-based Week 4 relay-frame fuzz tests.
 - Rust release tests, Clippy with warnings denied, and WebAssembly compilation.
 - Python and Rust dependency audits.
 - Security scanner and CycloneDX SBOM generation.
@@ -418,11 +423,13 @@ PR [#31](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Mes
 ## Security follow-up and current implementation status
 
 The security branch adds a hard-link defense for private identity and peer-pin files.
-The pin writer now validates the opened file descriptor before truncating it, and a
-regression test checks that a hard-linked target is not modified. Additional relay
-regression tests exercise malformed JSON, non-object frames, invalid message fields
-and oversized frames. These tests are regression coverage, not a substitute for
-sustained fuzzing or a security assessment.
+The pin writer validates the opened file descriptor before truncating it, and a
+regression test checks that a hard-linked target is not modified. Week 4 now emits
+privacy-filtered JSON audit events for connection lifecycle, pairing, expiry, protocol
+errors and rate limiting. It also has Hypothesis property-based tests over arbitrary
+byte frames and generated JSON objects, alongside malformed-input regression cases.
+These bounded tests are not a substitute for longer-running coverage-guided fuzzing
+or an independent security assessment.
 
 The following controls remain release blockers or operator tasks:
 
@@ -434,7 +441,8 @@ The following controls remain release blockers or operator tasks:
   [week4/POST_COMPROMISE_RATCHET_DESIGN.md](week4/POST_COMPROMISE_RATCHET_DESIGN.md)
   is a design document, not an implementation.
 - Browser endpoint tests use Python HTTP clients; a real-browser security test suite
-  has not yet been added.
+  has not yet been added. Add isolated Playwright/WebDriver coverage before relying on
+  browser-engine security behavior.
 - Independent ML-KEM cross-implementation validation, independent cryptographic
   review, and an authorized external penetration test remain outstanding.
 - GitHub branch protection, required checks, secret scanning, push protection and
