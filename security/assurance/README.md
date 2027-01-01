@@ -65,3 +65,19 @@ independent ML-KEM interoperability validation, independent cryptographic review
 authorized penetration test, production PCS ratchet, SIEM receipt and release
 attestation verification are not completed by a successful CI run or documentation
 change. Keep these gates open until their specified evidence is available.
+
+
+## Latest CI evidence refresh — PR #37 — 2027-01-01
+
+The merge-triggered CodeQL run
+[53086160678](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086160678)
+has completed successfully for the PR #36 merge commit, with Rust, Python,
+JavaScript/TypeScript and Actions analyses passing. Main CI run
+[53086161017](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086161017)
+still had the Rust job in progress; its other eight jobs passed. PR #37 CI
+[53086378938](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086378938)
+and PR #37 CodeQL
+[53086376299](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086376299)
+were in progress at this poll. These statuses are snapshots, not final
+conclusions; recheck before merge. External and administrator-only gates above
+remain open and require their specified evidence.
