@@ -444,9 +444,9 @@ The following controls remain release blockers or operator tasks:
   ratchet. The redesign specification in
   [week4/POST_COMPROMISE_RATCHET_DESIGN.md](week4/POST_COMPROMISE_RATCHET_DESIGN.md)
   is a design document, not an implementation.
-- A basic isolated Chromium/Playwright smoke suite now exercises the Week 4 UI, security headers,
-  token rejection and text-only rendering. Cross-browser coverage and deeper browser threat testing
-  remain outstanding.
+- Isolated Playwright smoke tests now run against Chromium, Firefox and WebKit and exercise
+  the Week 4 UI, security headers, token rejection and text-only rendering. Deeper browser
+  threat testing and independent browser security review remain outstanding.
 - Independent ML-KEM cross-implementation validation, independent cryptographic
   review, and an authorized external penetration test remain outstanding.
 - GitHub branch protection, required checks, secret scanning, push protection and
@@ -469,11 +469,14 @@ native-keyring jobs and Chromium browser job failed at dependency installation a
 therefore did not execute their tests. A fresh workflow run for the corrected branch
 head is required. Do not interpret the dependency correction as a passing test result.
 
-This status entry supersedes any earlier statement that the latest PR #33 workflow
-had no runs. PR #33 remains open; the latest observed head before this correction was
-`6edc834ad2475e9dbaf33144bfdc534055a34439`, 31 commits ahead and zero behind
-`main`, with GitHub reporting the PR mergeable. The dependency fix is being pushed
-to the same PR branch. External cryptographic review, ML-KEM interoperability
+This paragraph is a historical incident record. PR #33 was subsequently
+corrected and merged into `main` on 2027-01-01 as merge commit
+`f9fade8c6621e7938a4733e71e44157d032763fc`. Its corrected PR workflow run
+[53080189601](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53080189601)
+completed successfully across Python, Rust, native keyring and browser jobs. The
+merge-triggered `main` run [53080424084](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53080424084)
+had all jobs pass except the Rust dependency audit, which was still in progress at
+the time of this update. External cryptographic review, ML-KEM interoperability
 validation, authorized penetration testing, production PCS approval, SIEM deployment
 and administrator-applied repository protections remain separate release gates.
 
