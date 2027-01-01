@@ -81,3 +81,26 @@ and PR #37 CodeQL
 were in progress at this poll. These statuses are snapshots, not final
 conclusions; recheck before merge. External and administrator-only gates above
 remain open and require their specified evidence.
+
+
+## Corrected main CI and current PR #37 status — 2027-01-01
+
+The previous section's main-branch CI snapshot is superseded. Main CI run
+[53086161017](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086161017) completed
+successfully for merge commit `0e4f6c94a6919eebc3b5a38721c82f7c327de9a7`,
+with all nine jobs passing. Main CodeQL run
+[53086160678](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086160678) also
+completed successfully for that commit across Rust, Python, JavaScript/TypeScript
+and Actions.
+
+PR #37 latest-head CI run
+[53086460133](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086460133) and CodeQL
+run [53086459365](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086459365) were
+still in progress at this check. Native-keyring jobs had passed; browser,
+Python and Rust CI jobs remained active. Python and Actions CodeQL analyses had
+passed; Rust and JavaScript/TypeScript analyses remained active. Do not treat
+these partial results as a completed PR validation.
+
+GitHub reports PR #37 as mergeable, and the branch comparison is four commits
+ahead and zero behind `main`; no file conflict is reported. The open external
+and administrator-only gates in the Current status section remain unchanged.
