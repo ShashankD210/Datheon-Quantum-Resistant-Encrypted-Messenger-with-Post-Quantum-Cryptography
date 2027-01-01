@@ -716,3 +716,42 @@ The in-progress status recorded in the preceding snapshot is superseded by final
 The subsequent README refresh PR #38 head `4f7a1b003758b897522dcd69fff7b2045a4e1c53` was also validated: CI run [53087693964](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53087693964) passed all nine jobs, and CodeQL run [53087690221](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53087690221) passed all four analyses. The branch compares one commit ahead and zero behind `main`; GitHub reports it mergeable. These results validate only the cited commits and configured checks. They do not close the external, operational or administrator-only release gates listed above.
 
 No new production code change is justified by these results alone. In particular, do not fabricate an Actions transitive lockfile, administrator policy, independent cryptographic assessment, authorized penetration-test result, deployed SIEM receipt, production PCS ratchet approval or release-attestation evidence. Those require authenticated maintainer/admin access, independent assessors, deployed infrastructure or a real authorized release.
+
+
+## PR #38 merge and current main validation — 2027-01-01
+
+PR [#38](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/38) was merged into `main` as commit `01b3a8628eb6600c429a544f982098f4331fe13e`. Its final PR-head CI run [53090773488](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53090773488) completed successfully with all nine jobs passing, including Rust, Python 3.11/3.13, Chromium/Firefox/WebKit browser security and native keyring on Ubuntu/Windows/macOS.
+
+The merge-triggered main-branch CI run [53093929070](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53093929070) subsequently completed successfully with all nine jobs passing. This is validation of the merged main commit for the configured CI suite; no new CodeQL result for the merge commit is claimed here.
+
+PR #38's merge incorporates the README validation correction and retains the outstanding production-security gates. Authenticated transitive Actions lockfile generation, administrator-verified branch/tag protections, independent ML-KEM and cryptographic review, authorized penetration testing, production PCS ratchet approval, SIEM deployment with destination-side receipt, and real-release provenance verification remain open. Do not mark these gates complete without their required evidence.
+
+
+### Final validation correction — PR #39 and merged main — 2027-01-01
+
+The merge-triggered main CI run [53093929070](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53093929070) has now completed successfully: all nine jobs passed, covering Python 3.11/3.13, Rust, Chromium/Firefox/WebKit browser security, and native keyring on Ubuntu, Windows and macOS. The SBOM generation and upload steps ran successfully in the Python 3.13 job.
+
+The preceding README-only PR #39 head `45aa8a1a55879a4fb82f66ea75548e1fc03860d2` had a completed successful CI run [53093988958](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53093988958). The subsequent README evidence-correction commit `4acf6c7579f0f0dc11664561b4ed92f9f24753d2` passed all nine CI jobs in run [53096477002](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53096477002). No new CodeQL result is asserted for either commit in this update.
+
+The branch comparison after the README evidence refresh reports three commits ahead and zero behind `main`. GitHub reports the PR mergeable; no divergence is reported. These CI results validate configured automated checks only. They do not close the outstanding transitive Actions lockfile, administrator-only governance, independent ML-KEM/cryptographic review, authorized penetration testing, production PCS ratchet, deployed SIEM receipt, or real tagged-release provenance gates.
+
+
+### Latest README validation refresh — 2027-01-01
+
+The latest README evidence-correction commit `4acf6c7579f0f0dc11664561b4ed92f9f24753d2` completed CI run [53096477002](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53096477002) successfully. All nine jobs passed: Python 3.11 and 3.13, Rust, Chromium/Firefox/WebKit browser security, and native keyring on Ubuntu, Windows and macOS. This confirms the documented correction commit only; the next README-only update, if any, requires its own validation.
+
+The branch comparison at this review reported three commits ahead and zero behind `main`, and GitHub reported the PR mergeable. The repository's configured CI is green, but no new CodeQL result is claimed. External and administrator-dependent release gates remain open as described in the assurance register.
+
+
+### Latest PR #39 head CI confirmation — 2027-01-01
+
+The current PR #39 head before this README refresh, commit `40427e0b76bd757eb600fe951717ae2f24f71278`, completed pull-request CI run [53101234502](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53101234502) successfully. All nine jobs passed: Python 3.11 and 3.13, Rust, browser security on Chromium/Firefox/WebKit, and native keyring checks on Ubuntu, Windows and macOS. The Python 3.13 job also completed the configured dependency/security checks, assurance-evidence validation and CycloneDX SBOM generation/upload steps. Some platform-specific steps are intentionally skipped where not applicable; the containing jobs passed.
+
+This result applies to the exact commit above. The README update that records it creates a new commit and must receive its own CI validation. The PR branch comparison at this check reports four commits ahead and zero behind `main`; GitHub reports it mergeable. No content conflict is reported by that comparison. Outstanding external and administrator-dependent gates remain open; this CI result does not constitute cryptographic certification, independent assessment, production PCS approval, SIEM deployment, GitHub administrator-policy verification or tagged-release provenance.
+
+
+### Latest PR #39 CI validation — 2027-01-01
+
+The current PR #39 head before this README update, commit `50c1eef37d0e31fb7a8e9df4d65efc51dc19f7e3`, completed pull-request CI run [53102289427](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53102289427) successfully. All nine jobs passed: Python 3.11 and 3.13, Rust (including the dependency audit), browser security on Chromium/Firefox/WebKit, and native keyring checks on Ubuntu, Windows and macOS. The Python 3.13 job completed dependency auditing, workflow-pin/permission validation, security scanning, assurance-register validation, release-helper tests, and CycloneDX SBOM generation/upload. Platform-specific steps are skipped where not applicable; the containing jobs passed.
+
+This CI result applies to the exact commit above. This README-only evidence update creates a new commit and requires its own CI run. At the time of this update, PR #39 compares five commits ahead and zero behind `main`; GitHub reports it mergeable, with no branch divergence. The PR remains open and unmerged. No new CodeQL result is asserted. All external and administrator-dependent release gates remain open: authenticated transitive Actions lockfile generation, administrator-verified branch/tag protections, independent ML-KEM validation and cryptographic review, authorized penetration testing, production PCS ratchet implementation and approval, SIEM deployment with destination-side receipt, and real tagged-release provenance verification. CI success does not close these gates.
