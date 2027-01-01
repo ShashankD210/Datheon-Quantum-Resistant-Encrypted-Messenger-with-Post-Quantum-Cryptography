@@ -725,3 +725,12 @@ PR [#38](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Mes
 The merge-triggered main-branch CI run [53093929070](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53093929070) was still in progress at this documentation update. Its final result must be checked before describing the merged main commit as fully validated. The PR-head success above is not a substitute for the merge-triggered run. No new CodeQL result for the merge commit is claimed here.
 
 PR #38's merge incorporates the README validation correction and retains the outstanding production-security gates. Authenticated transitive Actions lockfile generation, administrator-verified branch/tag protections, independent ML-KEM and cryptographic review, authorized penetration testing, production PCS ratchet approval, SIEM deployment with destination-side receipt, and real-release provenance verification remain open. Do not mark these gates complete without their required evidence.
+
+
+### Final validation correction — PR #39 and merged main — 2027-01-01
+
+The merge-triggered main CI run [53093929070](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53093929070) has now completed successfully: all nine jobs passed, covering Python 3.11/3.13, Rust, Chromium/Firefox/WebKit browser security, and native keyring on Ubuntu, Windows and macOS. The SBOM generation and upload steps ran successfully in the Python 3.13 job.
+
+The current README-only PR #39 head `45aa8a1a55879a4fb82f66ea75548e1fc03860d2` also has a completed successful CI run [53093988958](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53093988958). This is separate from the main-branch run above. No new CodeQL result is asserted for either commit in this update.
+
+The branch comparison currently reports one commit ahead and zero behind `main`, with GitHub reporting the PR mergeable; no divergence is reported. These CI results validate configured automated checks only. They do not close the outstanding transitive Actions lockfile, administrator-only governance, independent ML-KEM/cryptographic review, authorized penetration testing, production PCS ratchet, deployed SIEM receipt, or real tagged-release provenance gates.
