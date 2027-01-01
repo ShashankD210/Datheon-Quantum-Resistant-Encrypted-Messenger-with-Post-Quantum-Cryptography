@@ -513,7 +513,9 @@ mutable tag or branch instead of a full 40-character commit SHA. Local repositor
 actions remain allowed. This protects the direct workflow references in the checked
 workflow files; it does not verify transitive action dependencies, prove the identity
 of an upstream repository, lock runner images, or replace GitHub's action dependency
-lockfile and allowed-actions policies.
+lockfile and allowed-actions policies. The validator also rejects top-level write
+permission scopes and unsupported inline permission syntax, with regression tests
+for both escalation cases.
 
 The new guard is a repository-side regression check, not an administrative policy.
 Keep the GitHub Actions default token permission read-only, retain narrow job-level
@@ -538,3 +540,16 @@ the regression suite correctly blocked the PR. The matcher has been corrected
 to recognize both step-level action references and job-level reusable workflow
 references, and a regression test now covers a mutable reusable-workflow ref.
 A fresh PR workflow run must pass before this guard is considered validated.
+
+
+### Workflow permission-escalation guard — 2027-01-01
+
+A follow-up review found that checking only for a top-level `contents: read`
+entry could still allow another top-level permission scope to be set to `write`.
+The workflow validator now requires a supported top-level permission mapping with
+`contents: read` and rejects any other top-level `write` scope or unsupported
+inline permission syntax. Regression tests cover both cases. This is deliberately
+a conservative parser for the repository's current workflow syntax, not a general
+YAML parser; future workflow syntax changes should update the validator and tests
+together. Job-level permissions remain separately scoped and must be reviewed
+against the needs of each job.
