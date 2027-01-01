@@ -80,6 +80,9 @@ pip install -r requirements.txt
 python -m unittest test_security.py -v
 python -m unittest test_network.py -v
 python -m unittest test_protocol_fuzz.py -v
+pip install -r requirements-browser.txt
+python -m playwright install chromium
+python -m unittest test_browser.py -v
 python test_native_keyring.py
 ```
 
