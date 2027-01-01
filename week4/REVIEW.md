@@ -14,12 +14,17 @@
 - Web page reports a refused token instead of "not reachable".
 - Network tests added for delivery, tampering, pinning and web input.
 
-## Recommendations, not yet built
-| Priority | Item | Why |
+## Remaining recommendations and implementation status
+
+| Priority | Item | Status and next action |
 |---|---|---|
-| High | TLS and client authentication on the relay | Metadata is visible and anyone can connect |
-| High | Passphrase encryption of the identity key | A copied file allows impersonation |
-| Medium | Key ratchet within a session | Limits damage if a session key leaks |
-| Medium | Rate limits and idle timeouts on the relay | Resists denial of service |
-| Medium | Browser test of the web page | Not yet done |
-| Low | Audit log of verification and failure events | Useful for incident handling |
+| Critical | TLS and client authentication for Week 4 relay | Not implemented. Keep the relay loopback-only; do not expose it remotely. |
+| Critical | Complete post-compromise-secure DH/KEM ratchet for Week 4 | Not implemented. The existing 100-message HKDF chain is not a complete DH/KEM ratchet. Follow `POST_COMPROMISE_RATCHET_DESIGN.md`, then obtain independent protocol review before deployment. |
+| High | Independent cryptographic review and ML-KEM cross-implementation validation | Not performed. Commission qualified reviewers and retain signed reports and remediation evidence. |
+| High | Browser-driven security tests | Not implemented. Existing HTTP endpoint tests do not exercise a real browser engine; add an isolated Playwright/WebDriver job before relying on browser security behavior. |
+| Medium | Structured audit events in Week 4 | Not implemented. Add privacy-reviewed events for verification, authentication failures and session closure without logging message content, keys or safety numbers. |
+| Medium | Protocol fuzzing | Basic malformed, non-object, invalid-field and oversized-frame regression cases are being added; sustained property-based fuzzing remains outstanding. |
+| High | Authorized external penetration test | Not performed. Requires written scope, isolated infrastructure, remediation and retesting. |
+
+The Week 4 passphrase-encrypted identity file, peer pinning, relay rate limits and idle
+timeouts are already implemented; they should not be tracked as unbuilt recommendations.
