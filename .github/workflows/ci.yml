@@ -66,6 +66,9 @@ jobs:
       - name: Run Week 4 network tests
         run: |
           cd week4 && python -m unittest test_network.py -v
+      - name: Run Week 4 property-based relay frame tests
+        run: |
+          cd week4 && python -m unittest test_protocol_fuzz.py -v
 
       - name: Install scanner dependencies
         run: |
