@@ -162,6 +162,14 @@ class NetworkTests(unittest.TestCase):
         first.settimeout(2)
         second.settimeout(2)
         time.sleep(0.1)
+        # The first connection receives a role banner when the pair is formed.
+        # Consume that valid protocol frame before asserting both sockets close.
+        greeting = bytearray()
+        while not greeting.endswith(b"\n"):
+            chunk = first.recv(1)
+            self.assertTrue(chunk, "relay closed before sending the role banner")
+            greeting.extend(chunk)
+        self.assertIn(b'"role":"initiator"', greeting)
         first.sendall(b"{not-json}\n")
         self.assertEqual(second.recv(1), b"")
         self.assertEqual(first.recv(1), b"")
