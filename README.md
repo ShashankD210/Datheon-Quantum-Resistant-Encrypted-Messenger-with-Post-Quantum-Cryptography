@@ -500,20 +500,7 @@ Chromium, Firefox and WebKit. The three matrix checks must all pass before
 cross-browser coverage is considered validated.
 
 
-### Cross-browser and CI regression follow-up — 2027-01-01
 
-The first run after correcting the Hypothesis pin exposed a test-fixture issue:
-the paired-relay regression test asserted EOF on the first socket without first
-consuming the valid role-banner frame sent when the pair is established. The
-test now consumes and validates that frame before checking that malformed input
-closes both sockets. This corrects the test's protocol expectations; it does not
-weaken frame validation.
-
-The browser job now uses the supported `ubuntu-24.04` runner instead of the
-moving `ubuntu-latest` alias, which had resolved to Ubuntu 26.04 unsupported by
-the pinned Playwright version. The browser suite is parameterized and runs
-Chromium, Firefox and WebKit. The three matrix checks must all pass before
-cross-browser coverage is considered validated.
 
 ### CI workflow supply-chain guard — 2027-01-01
 
@@ -532,12 +519,12 @@ release permissions, review Dependabot action updates before merging, and consid
 adopting GitHub's generated `.github/workflows/actions.lock` with `gh actions-lock`
 when that tooling is available to the maintainers.
 
-The post-merge CI run [53080424084](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53080424084)
-has passed Python 3.11/3.13, Rust tests, Clippy, WASM compilation, Python dependency
-audits, native keyring tests on Linux/Windows/macOS, and Chromium/Firefox/WebKit
-browser checks. At the time this README update was prepared, the Rust dependency
-audit step was still running, so the overall workflow is **not yet recorded as
-successful**. Recheck the run before treating the complete matrix as green.
+The corrected PR #34 CI run
+[53081234700](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53081234700)
+completed successfully for head commit `ae0514ac3b61fe85a169ddc1ecdf2db8330cb0f0`.
+All nine jobs passed, including Python 3.11/3.13, Rust tests, Clippy, WASM
+compilation, dependency audits, workflow-pin validator and regression tests,
+native keyring tests on Linux/Windows/macOS, and Chromium/Firefox/WebKit.
 
 ### Workflow guard regression and correction — 2027-01-01
 
