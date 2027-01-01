@@ -578,3 +578,56 @@ attestation verification remain separate open gates.
 The current PR #34 head is `a6237c8f80dcb458874e2eab7eeb7729a88c6be6`. GitHub Actions run [53083992633](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53083992633) completed successfully with all nine jobs passing: Python 3.11/3.13, Rust, native keyring on Ubuntu/Windows/macOS, and browser security on Chromium/Firefox/WebKit. This run validates the current head and supersedes the earlier in-progress snapshot; it does not satisfy independent cryptographic, ML-KEM, penetration-testing, SIEM, production PCS, administrator-governance, transitive action-lockfile or real-release attestation gates.
 
 The live PR comparison reports 20 commits ahead and 0 behind `main`; GitHub reports the PR mergeable and no merge conflict. PR #34 remains open and unmerged. The transitive Actions lockfile has not been generated because the authenticated `gh actions-lock` tooling and online verification are not available in this repository-editing session. Do not fabricate lockfile metadata or enable an enforcement policy without a verified generated lockfile.
+
+
+### PR #34 merge and post-merge validation — 2027-01-01
+
+PR [#34](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/34)
+was merged into `main` as commit
+`65b8a334ca3eec1cedfe1a1370ba64937e758e4a`. The merge incorporated the
+workflow direct-SHA/permission validator, regression tests, action-locking
+runbook and the preceding README refresh. This supersedes the earlier snapshot
+above that described PR #34 as open and unmerged.
+
+The PR-head CI run
+[53084401522](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53084401522)
+targets head `3ee1861e5a8577b60499a1a8c4a6b5c77c0288c4`. At this status
+refresh, Python 3.11/3.13, Rust-independent browser checks (Chromium, Firefox,
+WebKit), and native keyring checks on Ubuntu, Windows and macOS had passed;
+the Rust job was still running. The run must not be recorded as fully passed
+until GitHub reports its final conclusion.
+
+The merge-triggered main CI run
+[53084486910](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53084486910)
+and CodeQL run
+[53084486424](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53084486424)
+target the merge commit above and were still in progress at this snapshot.
+Recheck both before claiming the merged main baseline is fully green.
+
+The PR branch now compares as one commit behind `main` because `main`
+contains the merge commit; this is expected after merge, not an unresolved
+content conflict. PR #34 is closed and merged. No additional conflict
+resolution was required. The external release gates listed above remain
+open: independent ML-KEM validation, independent cryptographic review,
+authorized penetration testing, production post-compromise recovery approval,
+administrator-verified GitHub governance, live SIEM receipt, generated and
+verified transitive Actions lockfile, and real tagged-release attestation
+verification. CI success cannot substitute for these gates.
+
+
+### Verified PR #34 and current post-merge checks — 2027-01-01
+
+The final PR #34 CI run [53084401522](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53084401522) has now completed successfully on head `3ee1861e5a8577b60499a1a8c4a6b5c77c0288c4`. All nine jobs passed, including Python 3.11/3.13, Rust, native keyring on Ubuntu/Windows/macOS and browser security on Chromium/Firefox/WebKit. This supersedes the immediately preceding in-progress snapshot.
+
+At this refresh, the merge-triggered main CI run [53084486910](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53084486910) had all non-Rust jobs passed and Rust still in progress. CodeQL run [53084486424](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53084486424) had Python, JavaScript/TypeScript and Actions analyses completed successfully, with Rust analysis still in progress. The documentation PR #35 CI run [53084579716](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53084579716) had eight jobs passed and Rust still in progress. Recheck these runs for final conclusions; none is claimed fully green in this snapshot.
+
+PR #35 contains a documentation-only README update. Its branch compares one commit ahead and zero behind `main`; GitHub reports it mergeable with no conflict. Do not merge it until its own CI completes successfully. All external release gates remain open as stated above.
+
+
+### Main-branch CI and CodeQL confirmation; PR #35 refresh — 2027-01-01
+
+The merge-triggered main CI run [53084486910](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53084486910) completed successfully on merge commit `65b8a334ca3eec1cedfe1a1370ba64937e758e4a`; all nine jobs passed. CodeQL run [53084486424](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53084486424) also completed successfully, including Python, JavaScript/TypeScript, Rust and Actions analyses. These results supersede the earlier in-progress snapshot above.
+
+PR [#35](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/35) remains an open, documentation-only README update. Its current head is `52e2954c170eef4aa3c3892a22a0ccc95d1a333c`; the branch compares 2 commits ahead and 0 behind `main`, and GitHub reports it mergeable. The current PR CI run [53084719358](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53084719358) has eight of nine jobs successful; the Rust job is still in progress. Do not mark PR #35 CI as passed or merge it until the current head's run completes successfully. This README refresh will create a new head and therefore requires a fresh CI run.
+
+No unresolved file conflict is reported by the current PR comparison. The open external release gates remain unchanged: authenticated generation and verification of the transitive GitHub Actions lockfile; administrator-applied branch, status-check and release-tag protections; independent ML-KEM interoperability validation and cryptographic review; authorized penetration testing; production post-compromise-secure ratchet design and approval; live SIEM receipt; and verified release provenance/attestation. These require maintainer credentials, external assessors, service-owner evidence or an actual release and cannot be truthfully completed by repository-only edits.
