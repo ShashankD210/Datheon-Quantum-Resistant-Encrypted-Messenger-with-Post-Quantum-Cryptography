@@ -135,6 +135,9 @@ reviewed replacement for Week 4 and does not close the PCS release gate.
 - CI covers Python 3.11 and 3.13, Rust tests and Clippy, a WASM build, dependency audits,
   secret scanning, SBOM generation, bounded resource-exhaustion smoke testing, and native
   keyring set/get/delete smoke tests on Ubuntu, Windows and macOS.
+
+- **Workflow dependency lockfile:** direct external action references are SHA-pinned and checked by a CI regression validator. A generated lockfile covering transitive dependencies is not yet onboarded. Follow [`.github/ACTIONS_LOCKING.md`](.github/ACTIONS_LOCKING.md) to generate and verify `.github/workflows/actions.lock` with GitHub's `gh actions-lock` extension before enabling administrator-enforced lockfile policy.
+
 - GitHub Actions third-party dependencies are pinned to commit SHAs. Checkout steps disable
   persisted Git credentials (`persist-credentials: false`); jobs use read-only repository
   permissions except the release attestation job's narrowly scoped OIDC/attestation grants.
@@ -444,9 +447,9 @@ The following controls remain release blockers or operator tasks:
   ratchet. The redesign specification in
   [week4/POST_COMPROMISE_RATCHET_DESIGN.md](week4/POST_COMPROMISE_RATCHET_DESIGN.md)
   is a design document, not an implementation.
-- A basic isolated Chromium/Playwright smoke suite now exercises the Week 4 UI, security headers,
-  token rejection and text-only rendering. Cross-browser coverage and deeper browser threat testing
-  remain outstanding.
+- Isolated Playwright smoke tests now run against Chromium, Firefox and WebKit and exercise
+  the Week 4 UI, security headers, token rejection and text-only rendering. Deeper browser
+  threat testing and independent browser security review remain outstanding.
 - Independent ML-KEM cross-implementation validation, independent cryptographic
   review, and an authorized external penetration test remain outstanding.
 - GitHub branch protection, required checks, secret scanning, push protection and
@@ -469,13 +472,18 @@ native-keyring jobs and Chromium browser job failed at dependency installation a
 therefore did not execute their tests. A fresh workflow run for the corrected branch
 head is required. Do not interpret the dependency correction as a passing test result.
 
-This status entry supersedes any earlier statement that the latest PR #33 workflow
-had no runs. PR #33 remains open; the latest observed head before this correction was
-`6edc834ad2475e9dbaf33144bfdc534055a34439`, 31 commits ahead and zero behind
-`main`, with GitHub reporting the PR mergeable. The dependency fix is being pushed
-to the same PR branch. External cryptographic review, ML-KEM interoperability
-validation, authorized penetration testing, production PCS approval, SIEM deployment
-and administrator-applied repository protections remain separate release gates.
+This paragraph is a historical incident record. PR #33 was subsequently
+corrected and merged into `main` on 2027-01-01 as merge commit
+`f9fade8c6621e7938a4733e71e44157d032763fc`. Its corrected PR workflow run
+[53080189601](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53080189601)
+completed successfully across Python, Rust, native keyring and browser jobs. The
+merge-triggered `main` run [53080424084](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53080424084)
+subsequently completed successfully. The later PR #34 workflow run
+[53081234700](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53081234700)
+also passed all nine jobs on commit `ae0514ac3b61fe85a169ddc1ecdf2db8330cb0f0`.
+External cryptographic review, ML-KEM interoperability validation, authorized
+penetration testing, production PCS approval, SIEM deployment and
+administrator-applied repository protections remain separate release gates.
 
 
 ### Cross-browser and CI regression follow-up — 2027-01-01
@@ -494,17 +502,79 @@ Chromium, Firefox and WebKit. The three matrix checks must all pass before
 cross-browser coverage is considered validated.
 
 
-### Cross-browser and CI regression follow-up — 2027-01-01
 
-The first run after correcting the Hypothesis pin exposed a test-fixture issue:
-the paired-relay regression test asserted EOF on the first socket without first
-consuming the valid role-banner frame sent when the pair is established. The
-test now consumes and validates that frame before checking that malformed input
-closes both sockets. This corrects the test's protocol expectations; it does not
-weaken frame validation.
 
-The browser job now uses the supported `ubuntu-24.04` runner instead of the
-moving `ubuntu-latest` alias, which had resolved to Ubuntu 26.04 unsupported by
-the pinned Playwright version. The browser suite is parameterized and runs
-Chromium, Firefox and WebKit. The three matrix checks must all pass before
-cross-browser coverage is considered validated.
+### CI workflow supply-chain guard — 2027-01-01
+
+The CI pipeline now runs `scripts/validate_workflow_security.py` and its regression
+tests. The validator fails closed if a workflow has no explicit top-level permission
+declaration or if an external GitHub Action/reusable workflow is referenced by a
+mutable tag or branch instead of a full 40-character commit SHA. Local repository
+actions remain allowed. This protects the direct workflow references in the checked
+workflow files; it does not verify transitive action dependencies, prove the identity
+of an upstream repository, lock runner images, or replace GitHub's action dependency
+lockfile and allowed-actions policies. The validator also rejects top-level write
+permission scopes and unsupported inline permission syntax, with regression tests
+for both escalation cases.
+
+The new guard is a repository-side regression check, not an administrative policy.
+Keep the GitHub Actions default token permission read-only, retain narrow job-level
+release permissions, review Dependabot action updates before merging, and consider
+adopting GitHub's generated `.github/workflows/actions.lock` with `gh actions-lock`
+when that tooling is available to the maintainers.
+
+The corrected PR #34 CI run
+[53081234700](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53081234700)
+completed successfully for head commit `ae0514ac3b61fe85a169ddc1ecdf2db8330cb0f0`.
+All nine jobs passed, including Python 3.11/3.13, Rust tests, Clippy, WASM
+compilation, dependency audits, workflow-pin validator and regression tests,
+native keyring tests on Linux/Windows/macOS, and Chromium/Firefox/WebKit.
+
+### Workflow guard regression and correction — 2027-01-01
+
+The first PR #34 validation run found a parser defect in the newly added workflow
+supply-chain guard: its `uses:` matcher did not account for the YAML list marker
+(`- uses:`) used by action steps. As a result, two guard regression tests failed
+on both Python 3.11 and 3.13. The repository's actual workflow scan passed, but
+the regression suite correctly blocked the PR. The matcher has been corrected
+to recognize both step-level action references and job-level reusable workflow
+references, and a regression test now covers a mutable reusable-workflow ref.
+A fresh PR workflow run must pass before this guard is considered validated.
+
+
+### Workflow permission-escalation guard — 2027-01-01
+
+A follow-up review found that checking only for a top-level `contents: read`
+entry could still allow another top-level permission scope to be set to `write`.
+The workflow validator now requires a supported top-level permission mapping with
+`contents: read` and rejects any other top-level `write` scope or unsupported
+inline permission syntax. Regression tests cover both cases. This is deliberately
+a conservative parser for the repository's current workflow syntax, not a general
+YAML parser; future workflow syntax changes should update the validator and tests
+together. Job-level permissions remain separately scoped and must be reviewed
+against the needs of each job.
+
+### Current hardening-branch validation — 2027-01-01
+
+PR [#34](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/34)
+head `f0e609bbcbe0f15fc5e8f77485d4bea335f4fabf` was validated by GitHub Actions
+run [53082420093](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53082420093).
+All nine jobs completed successfully: Python 3.11 and 3.13, Rust tests/Clippy/WASM,
+Ubuntu/Windows/macOS native keyring, and Chromium/Firefox/WebKit browser security.
+The run also passed the workflow pin/permission validator, assurance-register
+validation, release helper tests and dependency audits. This evidence applies to
+that exact commit only; later commits require their own successful checks.
+
+The branch comparison against `main` reports 17 commits ahead and 0 behind, and
+GitHub currently reports the PR as mergeable. No merge was performed as part of
+this validation. The transitive Actions lockfile, administrator-applied branch
+and tag protections, independent cryptographic/ML-KEM reviews, authorized
+penetration test, production PCS approval, SIEM deployment and real-release
+attestation verification remain separate open gates.
+
+
+### Latest hardening-branch validation refresh — 2027-01-01
+
+The current PR #34 head is `a6237c8f80dcb458874e2eab7eeb7729a88c6be6`. GitHub Actions run [53083992633](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53083992633) completed successfully with all nine jobs passing: Python 3.11/3.13, Rust, native keyring on Ubuntu/Windows/macOS, and browser security on Chromium/Firefox/WebKit. This run validates the current head and supersedes the earlier in-progress snapshot; it does not satisfy independent cryptographic, ML-KEM, penetration-testing, SIEM, production PCS, administrator-governance, transitive action-lockfile or real-release attestation gates.
+
+The live PR comparison reports 20 commits ahead and 0 behind `main`; GitHub reports the PR mergeable and no merge conflict. PR #34 remains open and unmerged. The transitive Actions lockfile has not been generated because the authenticated `gh actions-lock` tooling and online verification are not available in this repository-editing session. Do not fabricate lockfile metadata or enable an enforcement policy without a verified generated lockfile.

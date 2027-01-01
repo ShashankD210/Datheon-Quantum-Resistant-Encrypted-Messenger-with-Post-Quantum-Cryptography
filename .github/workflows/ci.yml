@@ -81,6 +81,11 @@ jobs:
           pip-audit -r week3/requirements.txt
           pip-audit -r week4/requirements.txt
 
+      - name: Validate workflow action pins and permissions
+        run: |
+          python scripts/validate_workflow_security.py
+          python -m unittest discover -s scripts -p 'test_validate_workflow_security.py' -v
+
       - name: Run security scanner
         run: |
           python scripts/scan_secrets.py

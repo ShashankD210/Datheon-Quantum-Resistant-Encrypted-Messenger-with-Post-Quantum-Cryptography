@@ -141,13 +141,3 @@ no live forwarder was installed and no event was transmitted to an external
 collector during this repository change. The existing configuration remains a
 template. Do not set the status to deployed until the service owner and SIEM
 owner complete the deployment and destination-side receipt evidence above.
-
-
-## 7. Current deployment boundary
-
-This repository has no provisioned relay host, approved SIEM endpoint, client
-certificate, CA bundle, service identity or operator authorization. Therefore
-no live forwarder was installed and no event was transmitted to an external
-collector during this repository change. The existing configuration remains a
-template. Do not set the status to deployed until the service owner and SIEM
-owner complete the deployment and destination-side receipt evidence above.

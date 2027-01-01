@@ -40,6 +40,16 @@ Under **Settings → Actions → General**:
   required reviewers and narrowly scoped access, if such credentials are introduced.
 - Review workflow permissions and artifact retention whenever workflows change.
 
+The CI workflow also executes `scripts/validate_workflow_security.py` with
+regression tests. This fails the build when a workflow lacks an explicit top-level
+`contents: read` permission declaration, grants any top-level permission scope
+`write`, uses unsupported inline permission syntax, or references an external
+action/reusable workflow by a mutable tag or branch instead of a full commit SHA.
+It checks direct references only; it does not inspect transitive action dependencies
+or verify upstream repository ownership. Where maintainers can use GitHub's generated action dependency
+lockfile tooling (`gh actions-lock`), prefer the lockfile because it records transitive
+dependencies and source repository identity as well.
+
 The current CI workflow requests `contents: read` at workflow scope. The release workflow
 requests `id-token: write` and `attestations: write` only in its build/attest job because
 those permissions are needed for GitHub artifact provenance. Do not grant write permissions
@@ -166,21 +176,6 @@ record the exact run URL and commit SHA before selecting any new required status
 check. Do not mark the browser check as a required gate until it has completed
 successfully and appeared on a commit. This incident does not establish a defect in
 the tests themselves because the affected test commands did not execute.
-
-
-## 11. Cross-browser CI and runner pinning (2027-01-01)
-
-CI run `53079685014` exposed two follow-up issues after the Hypothesis pin
-correction. The Week 4 network test failed because its first socket still had
-the relay's valid role-banner frame buffered; the test now consumes that frame
-before asserting both peers close on malformed input. The browser job failed
-because the moving `ubuntu-latest` image resolved to Ubuntu 26.04, unsupported
-by the pinned Playwright 1.55.0 package. The browser job now pins Ubuntu 24.04
-and runs Chromium, Firefox and WebKit as separate matrix checks.
-
-After the next run, verify the exact check names exposed by GitHub. Do not make
-these contexts required until all three have passed on a commit and the
-repository administrator has confirmed the context names in the Checks UI.
 
 
 ## 11. Cross-browser CI and runner pinning (2027-01-01)
