@@ -52,8 +52,8 @@ GitHub's repository **default CodeQL setup** is the single owner of code scannin
 ## 4. Branch and release governance
 
 Apply the required checks and main-branch restrictions from
-[`.github/BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md). Confirm the exact status-check
-contexts after a successful workflow run; names shown by GitHub can differ from job IDs.
+[`.github/BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md). The CI workflow now includes separate `Browser security (chromium)`, `Browser security (firefox)` and `Browser security (webkit)` matrix checks in addition to the Python, Rust and native-keyring checks. Confirm the exact status-check
+contexts after a successful workflow run; names shown by GitHub can differ from job IDs. Do not require a context until it has completed successfully and appeared on a commit.
 Create a separate ruleset for `v*` tags and restrict tag creation, updates and deletion to
 release maintainers.
 
@@ -150,3 +150,49 @@ Recommended administrator change, to be applied and tested by a repository owner
 5. Test the ruleset with a low-risk PR and verify that direct pushes and incomplete checks are blocked as intended.
 
 These are recommendations, not applied settings. The available GitHub connection supports ruleset reads but not administrative ruleset writes, and the main branch-protection endpoint returned HTTP 403. No repository security setting has been changed by this review. An administrator must apply the configuration and attach evidence before the gate can be marked complete.
+
+
+## 10. CI dependency-resolution incident (2027-01-01)
+
+The first PR #33 workflow run after adding the Hypothesis property tests was
+`53079209099`. The Rust job passed. The Python 3.11/3.13, Ubuntu/Windows/macOS
+native-keyring and Chromium browser jobs failed during dependency installation,
+before their test commands, because `hypothesis==6.184.1` was unavailable from
+the package index used by GitHub Actions. The runner's available-version list
+ended at `6.179.0`. The project pin has been corrected to `6.179.0`.
+
+A fresh workflow run must complete on the corrected PR head. Verify all jobs and
+record the exact run URL and commit SHA before selecting any new required status
+check. Do not mark the browser check as a required gate until it has completed
+successfully and appeared on a commit. This incident does not establish a defect in
+the tests themselves because the affected test commands did not execute.
+
+
+## 11. Cross-browser CI and runner pinning (2027-01-01)
+
+CI run `53079685014` exposed two follow-up issues after the Hypothesis pin
+correction. The Week 4 network test failed because its first socket still had
+the relay's valid role-banner frame buffered; the test now consumes that frame
+before asserting both peers close on malformed input. The browser job failed
+because the moving `ubuntu-latest` image resolved to Ubuntu 26.04, unsupported
+by the pinned Playwright 1.55.0 package. The browser job now pins Ubuntu 24.04
+and runs Chromium, Firefox and WebKit as separate matrix checks.
+
+After the next run, verify the exact check names exposed by GitHub. Do not make
+these contexts required until all three have passed on a commit and the
+repository administrator has confirmed the context names in the Checks UI.
+
+
+## 11. Cross-browser CI and runner pinning (2027-01-01)
+
+CI run `53079685014` exposed two follow-up issues after the Hypothesis pin
+correction. The Week 4 network test failed because its first socket still had
+the relay's valid role-banner frame buffered; the test now consumes that frame
+before asserting both peers close on malformed input. The browser job failed
+because the moving `ubuntu-latest` image resolved to Ubuntu 26.04, unsupported
+by the pinned Playwright 1.55.0 package. The browser job now pins Ubuntu 24.04
+and runs Chromium, Firefox and WebKit as separate matrix checks.
+
+After the next run, verify the exact check names exposed by GitHub. Do not make
+these contexts required until all three have passed on a commit and the
+repository administrator has confirmed the context names in the Checks UI.

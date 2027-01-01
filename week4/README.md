@@ -8,6 +8,10 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m unittest test_security.py -v
 python -m unittest test_network.py -v
+python -m unittest test_protocol_fuzz.py -v
+pip install -r requirements-browser.txt
+python -m playwright install chromium
+python -m unittest test_browser.py -v
 python test_native_keyring.py
 python relay.py
 ```
@@ -20,7 +24,9 @@ python terminal.py
 ```
 
 Open the exact loopback URL printed by the web server. The demonstration relay is loopback-only
-and unauthenticated; it must not be exposed remotely.
+and unauthenticated; it must not be exposed remotely. It emits minimal JSON audit events to stdout for connection lifecycle, pairing, expiry,
+protocol errors and rate limiting. An allowlist excludes message content, ciphertext, keys,
+tokens, peer identifiers and safety numbers. No SIEM destination is configured by this project.
 
 ## Identity storage and peer verification
 
@@ -73,3 +79,48 @@ certify the local desktop unlock policy, endpoint ACLs, backups or operational c
 This is an educational/research project, not approved for production. Independent ML-KEM
 cross-implementation validation, independent cryptographic review and an authorized external
 penetration test remain NOT PERFORMED / NOT COMMISSIONED. Do not use real sensitive data.
+
+
+## CI dependency pin follow-up (2027-01-01)
+
+The first CI run for the hardening branch found that the pinned Hypothesis version
+`6.184.1` was not available from the package index used by GitHub Actions. The
+dependency is now pinned to `6.179.0`, which was present in the index's available
+release list. A new run must complete for the corrected commit; this dependency fix
+is not itself evidence that the Python, browser or native-keyring tests pass.
+
+
+## Cross-browser CI coverage
+
+The Playwright smoke test is parameterized with `DATHEON_BROWSER` and can run
+against Chromium, Firefox or WebKit. CI pins the browser runner to Ubuntu 24.04
+to avoid unsupported changes behind the `ubuntu-latest` alias. Install the
+selected browser with:
+
+```sh
+python -m playwright install --with-deps chromium
+DATHEON_BROWSER=chromium python -m unittest test_browser.py -v
+```
+
+Use `firefox` or `webkit` in both commands for the other engines. These are
+smoke tests, not a complete browser penetration test. Confirm all three CI matrix
+checks pass on the exact commit before recording cross-browser coverage as
+complete.
+
+
+## Cross-browser CI coverage
+
+The Playwright smoke test is parameterized with `DATHEON_BROWSER` and can run
+against Chromium, Firefox or WebKit. CI pins the browser runner to Ubuntu 24.04
+to avoid unsupported changes behind the `ubuntu-latest` alias. Install the
+selected browser with:
+
+```sh
+python -m playwright install --with-deps chromium
+DATHEON_BROWSER=chromium python -m unittest test_browser.py -v
+```
+
+Use `firefox` or `webkit` in both commands for the other engines. These are
+smoke tests, not a complete browser penetration test. Confirm all three CI matrix
+checks pass on the exact commit before recording cross-browser coverage as
+complete.

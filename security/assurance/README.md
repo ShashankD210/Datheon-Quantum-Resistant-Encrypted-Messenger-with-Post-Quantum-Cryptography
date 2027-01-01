@@ -37,3 +37,23 @@ These are status declarations, not a security certification.
 ## Machine-readable evidence register
 
 Update [evidence-register.json](evidence-register.json) when evidence is produced. The CI validator in `scripts/validate_assurance_evidence.py` accepts only explicit lifecycle statuses and rejects a `PASS` entry unless it includes an accountable owner, independent verifier, completion date, exact reviewed commit SHA and at least one HTTPS evidence URL. A passing schema check validates record completeness only; it does not validate the truth or quality of the external evidence. Keep credentials and private keys out of the register.
+
+
+## Engagement execution boundary
+
+The repository change process does not provide procurement authority, an
+independent assessor, a penetration-testing authorization, a production target,
+or an external SIEM owner. No third-party engagement is represented as
+commissioned. The engagement packages above are ready for an accountable owner
+to issue to qualified assessors. Keep each gate BLOCKED until signed independent
+reports, remediation and retest evidence are recorded in the register.
+
+
+## Engagement execution boundary
+
+The repository change process does not provide procurement authority, an
+independent assessor, a penetration-testing authorization, a production target,
+or an external SIEM owner. No third-party engagement is represented as
+commissioned. The engagement packages above are ready for an accountable owner
+to issue to qualified assessors. Keep each gate BLOCKED until signed independent
+reports, remediation and retest evidence are recorded in the register.

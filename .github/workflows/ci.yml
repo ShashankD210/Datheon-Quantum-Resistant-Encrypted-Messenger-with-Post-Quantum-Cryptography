@@ -66,6 +66,9 @@ jobs:
       - name: Run Week 4 network tests
         run: |
           cd week4 && python -m unittest test_network.py -v
+      - name: Run Week 4 property-based relay frame tests
+        run: |
+          cd week4 && python -m unittest test_protocol_fuzz.py -v
 
       - name: Install scanner dependencies
         run: |
@@ -179,3 +182,29 @@ jobs:
         if: runner.os != 'Linux'
         working-directory: week4
         run: python test_native_keyring.py
+
+  browser-security:
+    name: Browser security (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - name: Install Week 4 and browser test dependencies
+        run: |
+          cd week4 && pip install -r requirements.txt -r requirements-browser.txt
+      - name: Install ${{ matrix.browser }}
+        run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Run real-browser security tests
+        working-directory: week4
+        env:
+          DATHEON_BROWSER: ${{ matrix.browser }}
+        run: python -m unittest test_browser.py -v

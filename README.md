@@ -79,6 +79,10 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m unittest test_security.py -v
 python -m unittest test_network.py -v
+python -m unittest test_protocol_fuzz.py -v
+pip install -r requirements-browser.txt
+python -m playwright install chromium
+python -m unittest test_browser.py -v
 python test_native_keyring.py
 ```
 
@@ -124,6 +128,10 @@ reviewed replacement for Week 4 and does not close the PCS release gate.
   and ciphertext.
 - Week 4 refuses non-loopback relay binds. It is a local demonstration, not a remotely
   authenticated relay.
+- Week 4 emits privacy-filtered JSON audit events for connection lifecycle, pairing, expiry,
+  protocol errors and rate limiting. An allowlist prevents message content, ciphertext, keys,
+  tokens, peer identifiers and safety numbers from entering these events; no SIEM destination
+  is configured. Week 4 frame validation also has bounded Hypothesis property-based tests.
 - CI covers Python 3.11 and 3.13, Rust tests and Clippy, a WASM build, dependency audits,
   secret scanning, SBOM generation, bounded resource-exhaustion smoke testing, and native
   keyring set/get/delete smoke tests on Ubuntu, Windows and macOS.
@@ -150,7 +158,8 @@ for architecture and hardening details.
 
 GitHub Actions runs the following checks on pushes and pull requests to `main`:
 
-- Python test suites on Python 3.11 and 3.13.
+- Python test suites on Python 3.11 and 3.13, including bounded Hypothesis-based Week 4 relay-frame fuzz tests.
+- Isolated Playwright browser smoke jobs for Chromium, Firefox and WebKit covering Week 4 UI security headers, token enforcement, basic controls and safe text rendering.
 - Rust release tests, Clippy with warnings denied, and WebAssembly compilation.
 - Python and Rust dependency audits.
 - Security scanner and CycloneDX SBOM generation.
@@ -413,3 +422,89 @@ The external assurance work packages have a machine-readable status register at 
 The first CI run for PR #31 (run [52954189440](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52954189440)) exposed a defect in the canonical-date regular expression: an over-escaped pattern rejected valid `YYYY-MM-DD` dates, causing the assurance-register validation step to fail on both Python 3.11 and 3.13. The validator has been corrected to use the intended digit pattern, and a focused regression test now checks that a valid date is accepted while malformed and impossible dates are rejected. Other CI jobs in that run passed, but the workflow conclusion was failure. A new CI run for the corrected PR head must complete successfully before merge; no pass is inferred from the fix being pushed.
 
 PR [#31](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/31) remains an open validation-hardening change until its corrected head passes CI and the configured CodeQL checks. Repository release status remains **BLOCKED** by the independent cryptographic, ML-KEM, penetration-testing, production PCS, GitHub administrator, SIEM and release-attestation gates listed above.
+
+
+## Security follow-up and current implementation status
+
+The security branch adds a hard-link defense for private identity and peer-pin files.
+The pin writer validates the opened file descriptor before truncating it, and a
+regression test checks that a hard-linked target is not modified. Week 4 now emits
+privacy-filtered JSON audit events for connection lifecycle, pairing, expiry, protocol
+errors and rate limiting. It also has Hypothesis property-based tests over arbitrary
+byte frames and generated JSON objects, alongside malformed-input regression cases.
+These bounded tests are not a substitute for longer-running coverage-guided fuzzing
+or an independent security assessment.
+
+The following controls remain release blockers or operator tasks:
+
+- Week 4's local relay is unauthenticated and has no TLS. It must remain bound to
+  loopback; use the separate Week 3 relay for authenticated network experiments,
+  with TLS enabled for non-loopback traffic.
+- Week 4's periodic HKDF chain is not a complete post-compromise-secure DH/KEM
+  ratchet. The redesign specification in
+  [week4/POST_COMPROMISE_RATCHET_DESIGN.md](week4/POST_COMPROMISE_RATCHET_DESIGN.md)
+  is a design document, not an implementation.
+- A basic isolated Chromium/Playwright smoke suite now exercises the Week 4 UI, security headers,
+  token rejection and text-only rendering. Cross-browser coverage and deeper browser threat testing
+  remain outstanding.
+- Independent ML-KEM cross-implementation validation, independent cryptographic
+  review, and an authorized external penetration test remain outstanding.
+- GitHub branch protection, required checks, secret scanning, push protection and
+  repository rulesets must be verified by an administrator in GitHub settings.
+  Documentation and CI workflows do not activate those hosted settings.
+
+Run the Week 4 network regression suite with
+`cd week4 && python -m unittest test_network.py -v`. Review the exact CI run for
+the pushed commit before treating the change as validated. A passing test suite is
+not cryptographic certification or approval for production use.
+
+
+### CI dependency pin correction — 2027-01-01
+
+The first CI run for PR #33 exposed a dependency-resolution failure before the Week 4
+tests could execute: `hypothesis==6.184.1` was not available from the package index
+used by the GitHub Actions runners. The pin has been corrected to `6.179.0`, a
+version listed by that index. The Rust job passed in that run; the Python matrix,
+native-keyring jobs and Chromium browser job failed at dependency installation and
+therefore did not execute their tests. A fresh workflow run for the corrected branch
+head is required. Do not interpret the dependency correction as a passing test result.
+
+This status entry supersedes any earlier statement that the latest PR #33 workflow
+had no runs. PR #33 remains open; the latest observed head before this correction was
+`6edc834ad2475e9dbaf33144bfdc534055a34439`, 31 commits ahead and zero behind
+`main`, with GitHub reporting the PR mergeable. The dependency fix is being pushed
+to the same PR branch. External cryptographic review, ML-KEM interoperability
+validation, authorized penetration testing, production PCS approval, SIEM deployment
+and administrator-applied repository protections remain separate release gates.
+
+
+### Cross-browser and CI regression follow-up — 2027-01-01
+
+The first run after correcting the Hypothesis pin exposed a test-fixture issue:
+the paired-relay regression test asserted EOF on the first socket without first
+consuming the valid role-banner frame sent when the pair is established. The
+test now consumes and validates that frame before checking that malformed input
+closes both sockets. This corrects the test's protocol expectations; it does not
+weaken frame validation.
+
+The browser job now uses the supported `ubuntu-24.04` runner instead of the
+moving `ubuntu-latest` alias, which had resolved to Ubuntu 26.04 unsupported by
+the pinned Playwright version. The browser suite is parameterized and runs
+Chromium, Firefox and WebKit. The three matrix checks must all pass before
+cross-browser coverage is considered validated.
+
+
+### Cross-browser and CI regression follow-up — 2027-01-01
+
+The first run after correcting the Hypothesis pin exposed a test-fixture issue:
+the paired-relay regression test asserted EOF on the first socket without first
+consuming the valid role-banner frame sent when the pair is established. The
+test now consumes and validates that frame before checking that malformed input
+closes both sockets. This corrects the test's protocol expectations; it does not
+weaken frame validation.
+
+The browser job now uses the supported `ubuntu-24.04` runner instead of the
+moving `ubuntu-latest` alias, which had resolved to Ubuntu 26.04 unsupported by
+the pinned Playwright version. The browser suite is parameterized and runs
+Chromium, Firefox and WebKit. The three matrix checks must all pass before
+cross-browser coverage is considered validated.

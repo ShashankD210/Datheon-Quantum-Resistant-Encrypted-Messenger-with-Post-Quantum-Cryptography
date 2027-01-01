@@ -111,3 +111,22 @@ PCS remains **BLOCKED** until all of the following are true:
 Until then, retain the existing HKDF-only mechanism only as an explicitly
 experimental key-lifetime reduction mechanism. Do not claim post-compromise
 recovery and do not deploy with real sensitive data.
+
+
+## 6. Reference protocol evaluation (2027-01-01)
+
+The Signal Double Ratchet specification (revision 4) describes the symmetric
+ratchet combined with a DH ratchet, and its integration guidance describes
+post-PQXDH ratchet initialization. Signal's Sparse Post-Quantum Ratchet (SPQR)
+project is a reference implementation for a post-quantum ratchet component that
+can be used alongside DH ratchets. These are research and design references,
+not a drop-in replacement for this application's Python protocol.
+
+Before selecting an implementation, conduct a documented architecture and
+license review, verify current maintenance and security advisories, define
+authenticated hybrid-handshake binding and wire-format compatibility, and
+establish independent interoperability tests. The existing Week 4 protocol has
+no reviewed PQXDH handshake or compatible ratchet message header; importing an
+isolated key-derivation crate would not supply those missing protocol properties.
+Do not add an ad-hoc or unaudited PQ ratchet dependency and do not label the
+current implementation PCS-capable.

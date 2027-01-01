@@ -55,3 +55,20 @@ No second-party ML-KEM implementation is invoked by project CI, and no
 cross-implementation equivalence result is claimed. This must be completed by
 an independent assessor using a separately maintained implementation and signed
 evidence. The current NIST ACVP regression set alone is insufficient.
+
+
+## Candidate independent implementation for interop planning (2027-01-01)
+
+RustCrypto's `ml-kem` crate is a separately maintained pure-Rust FIPS 203
+implementation and can be evaluated as one candidate for reproducible
+cross-implementation tests. Its current crate documentation explicitly states
+that it has not been independently audited. Therefore a successful byte-level
+interop test against it would provide useful differential evidence, but would
+not be a substitute for an independent assessor, a constant-time review, or
+formal validation. Pin the exact crate release and review its advisories,
+feature set and API before adding it to a security-critical dependency graph.
+
+The implementation's CI has not yet added this second implementation. No
+cross-provider result is claimed. A qualified assessor must select and approve
+the independent implementation and run the full three-parameter-set test plan
+above.

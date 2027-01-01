@@ -160,5 +160,18 @@ class SecurityTests(unittest.TestCase):
         self.assertEqual(ca._send_key, cb._recv_key)
 
 
-if __name__ == "__main__":
+    @unittest.skipUnless(hasattr(os, "link"), "hard links are not available")
+    def test_pin_hardlink_is_rejected_without_truncating_target(self):
+        with tempfile.TemporaryDirectory() as d:
+            target = os.path.join(d, "important.txt")
+            pin_path = os.path.join(d, "peer.pin")
+            with open(target, "w", encoding="ascii") as stream:
+                stream.write("preserve this content")
+            os.link(target, pin_path)
+            with self.assertRaises(ValueError):
+                save_pin(pin_path, "a" * 64)
+            with open(target, "r", encoding="ascii") as stream:
+                self.assertEqual(stream.read(), "preserve this content")
+
+if __name__ == '__main__':
     unittest.main()

@@ -153,5 +153,46 @@ class NetworkTests(unittest.TestCase):
         self.assertEqual(status("/nope", b"{}"), 404)
 
 
+    def test_malformed_frame_closes_both_paired_connections(self):
+        port = self.relay()
+        first = socket.create_connection(("127.0.0.1", port))
+        second = socket.create_connection(("127.0.0.1", port))
+        self.addCleanup(first.close)
+        self.addCleanup(second.close)
+        first.settimeout(2)
+        second.settimeout(2)
+        time.sleep(0.1)
+        # The first connection receives a role banner when the pair is formed.
+        # Consume that valid protocol frame before asserting both sockets close.
+        greeting = bytearray()
+        while not greeting.endswith(b"\n"):
+            chunk = first.recv(1)
+            self.assertTrue(chunk, "relay closed before sending the role banner")
+            greeting.extend(chunk)
+        self.assertIn(b'"role":"initiator"', greeting)
+        first.sendall(b"{not-json}\n")
+        self.assertEqual(second.recv(1), b"")
+        self.assertEqual(first.recv(1), b"")
+
+    def test_relay_rejects_malformed_and_oversized_frames(self):
+        payloads = [
+            b"{not-json}\n",
+            b"[]\n",
+            b'{"type":"msg","ct":7}\n',
+            b"x" * (64 * 1024 + 1) + b"\n",
+        ]
+        for payload in payloads:
+            with self.subTest(payload_length=len(payload)):
+                port = self.relay()
+                first = socket.create_connection(("127.0.0.1", port))
+                second = socket.create_connection(("127.0.0.1", port))
+                self.addCleanup(first.close)
+                self.addCleanup(second.close)
+                second.settimeout(2)
+                time.sleep(0.1)
+                first.sendall(payload)
+                self.assertEqual(second.recv(1), b"")
+
+
 if __name__ == "__main__":
     unittest.main()
