@@ -413,3 +413,35 @@ The external assurance work packages have a machine-readable status register at 
 The first CI run for PR #31 (run [52954189440](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/52954189440)) exposed a defect in the canonical-date regular expression: an over-escaped pattern rejected valid `YYYY-MM-DD` dates, causing the assurance-register validation step to fail on both Python 3.11 and 3.13. The validator has been corrected to use the intended digit pattern, and a focused regression test now checks that a valid date is accepted while malformed and impossible dates are rejected. Other CI jobs in that run passed, but the workflow conclusion was failure. A new CI run for the corrected PR head must complete successfully before merge; no pass is inferred from the fix being pushed.
 
 PR [#31](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/31) remains an open validation-hardening change until its corrected head passes CI and the configured CodeQL checks. Repository release status remains **BLOCKED** by the independent cryptographic, ML-KEM, penetration-testing, production PCS, GitHub administrator, SIEM and release-attestation gates listed above.
+
+
+## Security follow-up and current implementation status
+
+The security branch adds a hard-link defense for private identity and peer-pin files.
+The pin writer now validates the opened file descriptor before truncating it, and a
+regression test checks that a hard-linked target is not modified. Additional relay
+regression tests exercise malformed JSON, non-object frames, invalid message fields
+and oversized frames. These tests are regression coverage, not a substitute for
+sustained fuzzing or a security assessment.
+
+The following controls remain release blockers or operator tasks:
+
+- Week 4's local relay is unauthenticated and has no TLS. It must remain bound to
+  loopback; use the separate Week 3 relay for authenticated network experiments,
+  with TLS enabled for non-loopback traffic.
+- Week 4's periodic HKDF chain is not a complete post-compromise-secure DH/KEM
+  ratchet. The redesign specification in
+  [week4/POST_COMPROMISE_RATCHET_DESIGN.md](week4/POST_COMPROMISE_RATCHET_DESIGN.md)
+  is a design document, not an implementation.
+- Browser endpoint tests use Python HTTP clients; a real-browser security test suite
+  has not yet been added.
+- Independent ML-KEM cross-implementation validation, independent cryptographic
+  review, and an authorized external penetration test remain outstanding.
+- GitHub branch protection, required checks, secret scanning, push protection and
+  repository rulesets must be verified by an administrator in GitHub settings.
+  Documentation and CI workflows do not activate those hosted settings.
+
+Run the Week 4 network regression suite with
+`cd week4 && python -m unittest test_network.py -v`. Review the exact CI run for
+the pushed commit before treating the change as validated. A passing test suite is
+not cryptographic certification or approval for production use.
