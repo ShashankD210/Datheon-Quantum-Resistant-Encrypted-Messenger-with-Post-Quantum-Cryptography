@@ -11,13 +11,18 @@ RATE, BURST = 10, 20
 MAX_CONNECTIONS = 100
 IDLE_TIMEOUT = 300
 AUDIT_FIELDS = {"reason", "active_connections", "limit"}
+AUDIT_EVENTS = {
+    "connection_accepted", "connection_limit_rejected", "waiting_client_expired",
+    "rate_limit_rejected", "protocol_or_connection_error", "pair_established",
+    "pair_closed",
+}
 
 
 def audit_event(event, **fields):
     """Emit a minimal JSON event; never accept message, key, token or peer data."""
     record = {
         "component": "week4-relay",
-        "event": str(event)[:48],
+        "event": event if event in AUDIT_EVENTS else "invalid_audit_event",
         "timestamp": round(time.time(), 3),
     }
     for key in AUDIT_FIELDS:
@@ -29,13 +34,30 @@ def audit_event(event, **fields):
     print(json.dumps(record, separators=(",", ":"), sort_keys=True), flush=True)
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(value):
+    raise ValueError("non-standard JSON constant")
+
+
 def decode_frame(line):
     """Decode one bounded UTF-8 JSON frame and validate the message envelope."""
     if not isinstance(line, bytes) or len(line) > LIMIT:
         raise ValueError("frame exceeds limit")
     try:
-        msg = json.loads(line.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        msg = json.loads(
+            line.decode("utf-8"),
+            object_pairs_hook=_unique_object,
+            parse_constant=_reject_json_constant,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
         raise ValueError("invalid JSON frame") from exc
     if not isinstance(msg, dict):
         raise ValueError("frame must be a JSON object")
