@@ -457,3 +457,22 @@ Run the Week 4 network regression suite with
 `cd week4 && python -m unittest test_network.py -v`. Review the exact CI run for
 the pushed commit before treating the change as validated. A passing test suite is
 not cryptographic certification or approval for production use.
+
+
+### CI dependency pin correction — 2027-01-01
+
+The first CI run for PR #33 exposed a dependency-resolution failure before the Week 4
+tests could execute: `hypothesis==6.184.1` was not available from the package index
+used by the GitHub Actions runners. The pin has been corrected to `6.179.0`, a
+version listed by that index. The Rust job passed in that run; the Python matrix,
+native-keyring jobs and Chromium browser job failed at dependency installation and
+therefore did not execute their tests. A fresh workflow run for the corrected branch
+head is required. Do not interpret the dependency correction as a passing test result.
+
+This status entry supersedes any earlier statement that the latest PR #33 workflow
+had no runs. PR #33 remains open; the latest observed head before this correction was
+`6edc834ad2475e9dbaf33144bfdc534055a34439`, 31 commits ahead and zero behind
+`main`, with GitHub reporting the PR mergeable. The dependency fix is being pushed
+to the same PR branch. External cryptographic review, ML-KEM interoperability
+validation, authorized penetration testing, production PCS approval, SIEM deployment
+and administrator-applied repository protections remain separate release gates.
