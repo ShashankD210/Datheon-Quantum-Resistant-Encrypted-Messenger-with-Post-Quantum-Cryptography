@@ -58,6 +58,22 @@ jobs:
             )
             self.assertTrue(any("top-level permissions" in e for e in validate_workflow(path)))
 
+
+    def test_rejects_mutable_reusable_workflow_reference(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = self.write_workflow(
+                Path(temp),
+                """name: caller
+permissions:
+  contents: read
+jobs:
+  reusable:
+    uses: org/shared-workflows/.github/workflows/build.yml@main
+""",
+            )
+            errors = validate_workflow(path)
+            self.assertTrue(any("full 40-character" in e for e in errors))
+
     def test_directory_checks_every_workflow_file(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
