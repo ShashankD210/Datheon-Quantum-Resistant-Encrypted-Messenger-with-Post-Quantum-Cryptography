@@ -166,3 +166,18 @@ record the exact run URL and commit SHA before selecting any new required status
 check. Do not mark the browser check as a required gate until it has completed
 successfully and appeared on a commit. This incident does not establish a defect in
 the tests themselves because the affected test commands did not execute.
+
+
+## 11. Cross-browser CI and runner pinning (2027-01-01)
+
+CI run `53079685014` exposed two follow-up issues after the Hypothesis pin
+correction. The Week 4 network test failed because its first socket still had
+the relay's valid role-banner frame buffered; the test now consumes that frame
+before asserting both peers close on malformed input. The browser job failed
+because the moving `ubuntu-latest` image resolved to Ubuntu 26.04, unsupported
+by the pinned Playwright 1.55.0 package. The browser job now pins Ubuntu 24.04
+and runs Chromium, Firefox and WebKit as separate matrix checks.
+
+After the next run, verify the exact check names exposed by GitHub. Do not make
+these contexts required until all three have passed on a commit and the
+repository administrator has confirmed the context names in the Checks UI.
