@@ -15,7 +15,7 @@ from pathlib import Path
 ACTION_REF = re.compile(
     r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@([0-9a-f]{40})$"
 )
-USES_LINE = re.compile(r"^\s*uses:\s*([^\s#]+)")
+USES_LINE = re.compile(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)")
 CONTENTS_READ = re.compile(r"^\s{2}contents:\s*read\s*(?:#.*)?$")
 TOP_LEVEL_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*:")
 
