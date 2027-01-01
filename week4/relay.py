@@ -22,7 +22,7 @@ def audit_event(event, **fields):
     """Emit a minimal JSON event; never accept message, key, token or peer data."""
     record = {
         "component": "week4-relay",
-        "event": event if event in AUDIT_EVENTS else "invalid_audit_event",
+        "event": event if isinstance(event, str) and event in AUDIT_EVENTS else "invalid_audit_event",
         "timestamp": round(time.time(), 3),
     }
     for key in AUDIT_FIELDS:
