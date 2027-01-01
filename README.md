@@ -508,3 +508,27 @@ moving `ubuntu-latest` alias, which had resolved to Ubuntu 26.04 unsupported by
 the pinned Playwright version. The browser suite is parameterized and runs
 Chromium, Firefox and WebKit. The three matrix checks must all pass before
 cross-browser coverage is considered validated.
+
+### CI workflow supply-chain guard — 2027-01-01
+
+The CI pipeline now runs `scripts/validate_workflow_security.py` and its regression
+tests. The validator fails closed if a workflow has no explicit top-level permission
+declaration or if an external GitHub Action/reusable workflow is referenced by a
+mutable tag or branch instead of a full 40-character commit SHA. Local repository
+actions remain allowed. This protects the direct workflow references in the checked
+workflow files; it does not verify transitive action dependencies, prove the identity
+of an upstream repository, lock runner images, or replace GitHub's action dependency
+lockfile and allowed-actions policies.
+
+The new guard is a repository-side regression check, not an administrative policy.
+Keep the GitHub Actions default token permission read-only, retain narrow job-level
+release permissions, review Dependabot action updates before merging, and consider
+adopting GitHub's generated `.github/workflows/actions.lock` with `gh actions-lock`
+when that tooling is available to the maintainers.
+
+The post-merge CI run [53080424084](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53080424084)
+has passed Python 3.11/3.13, Rust tests, Clippy, WASM compilation, Python dependency
+audits, native keyring tests on Linux/Windows/macOS, and Chromium/Firefox/WebKit
+browser checks. At the time this README update was prepared, the Rust dependency
+audit step was still running, so the overall workflow is **not yet recorded as
+successful**. Recheck the run before treating the complete matrix as green.
