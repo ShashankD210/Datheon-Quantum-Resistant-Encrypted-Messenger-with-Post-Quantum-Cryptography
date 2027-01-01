@@ -159,7 +159,7 @@ for architecture and hardening details.
 GitHub Actions runs the following checks on pushes and pull requests to `main`:
 
 - Python test suites on Python 3.11 and 3.13, including bounded Hypothesis-based Week 4 relay-frame fuzz tests.
-- An isolated Chromium browser smoke job for Week 4 UI security headers, token enforcement, basic controls and safe text rendering.
+- Isolated Playwright browser smoke jobs for Chromium, Firefox and WebKit covering Week 4 UI security headers, token enforcement, basic controls and safe text rendering.
 - Rust release tests, Clippy with warnings denied, and WebAssembly compilation.
 - Python and Rust dependency audits.
 - Security scanner and CycloneDX SBOM generation.
