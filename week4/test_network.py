@@ -153,5 +153,25 @@ class NetworkTests(unittest.TestCase):
         self.assertEqual(status("/nope", b"{}"), 404)
 
 
+    def test_relay_rejects_malformed_and_oversized_frames(self):
+        payloads = [
+            b"{not-json}\\n",
+            b"[]\\n",
+            b'{"type":"msg","ct":7}\\n',
+            b"x" * (64 * 1024 + 1) + b"\\n",
+        ]
+        for payload in payloads:
+            with self.subTest(payload_length=len(payload)):
+                port = self.relay()
+                first = socket.create_connection(("127.0.0.1", port))
+                second = socket.create_connection(("127.0.0.1", port))
+                self.addCleanup(first.close)
+                self.addCleanup(second.close)
+                second.settimeout(2)
+                time.sleep(0.1)
+                first.sendall(payload)
+                self.assertEqual(second.recv(1), b"")
+
+
 if __name__ == "__main__":
     unittest.main()
