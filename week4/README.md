@@ -79,3 +79,12 @@ certify the local desktop unlock policy, endpoint ACLs, backups or operational c
 This is an educational/research project, not approved for production. Independent ML-KEM
 cross-implementation validation, independent cryptographic review and an authorized external
 penetration test remain NOT PERFORMED / NOT COMMISSIONED. Do not use real sensitive data.
+
+
+## CI dependency pin follow-up (2027-01-01)
+
+The first CI run for the hardening branch found that the pinned Hypothesis version
+`6.184.1` was not available from the package index used by GitHub Actions. The
+dependency is now pinned to `6.179.0`, which was present in the index's available
+release list. A new run must complete for the corrected commit; this dependency fix
+is not itself evidence that the Python, browser or native-keyring tests pass.
