@@ -52,7 +52,7 @@ GitHub's repository **default CodeQL setup** is the single owner of code scannin
 ## 4. Branch and release governance
 
 Apply the required checks and main-branch restrictions from
-[`.github/BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md). The CI workflow now includes a `Browser security (Chromium)` job in addition to the Python, Rust and native-keyring checks. Confirm the exact status-check
+[`.github/BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md). The CI workflow now includes separate `Browser security (chromium)`, `Browser security (firefox)` and `Browser security (webkit)` matrix checks in addition to the Python, Rust and native-keyring checks. Confirm the exact status-check
 contexts after a successful workflow run; names shown by GitHub can differ from job IDs. Do not require a context until it has completed successfully and appeared on a commit.
 Create a separate ruleset for `v*` tags and restrict tag creation, updates and deletion to
 release maintainers.
