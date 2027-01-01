@@ -535,3 +535,14 @@ audits, native keyring tests on Linux/Windows/macOS, and Chromium/Firefox/WebKit
 browser checks. At the time this README update was prepared, the Rust dependency
 audit step was still running, so the overall workflow is **not yet recorded as
 successful**. Recheck the run before treating the complete matrix as green.
+
+### Workflow guard regression and correction — 2027-01-01
+
+The first PR #34 validation run found a parser defect in the newly added workflow
+supply-chain guard: its `uses:` matcher did not account for the YAML list marker
+(`- uses:`) used by action steps. As a result, two guard regression tests failed
+on both Python 3.11 and 3.13. The repository's actual workflow scan passed, but
+the regression suite correctly blocked the PR. The matcher has been corrected
+to recognize both step-level action references and job-level reusable workflow
+references, and a regression test now covers a mutable reusable-workflow ref.
+A fresh PR workflow run must pass before this guard is considered validated.
