@@ -156,6 +156,7 @@ for architecture and hardening details.
 GitHub Actions runs the following checks on pushes and pull requests to `main`:
 
 - Python test suites on Python 3.11 and 3.13, including bounded Hypothesis-based Week 4 relay-frame fuzz tests.
+- An isolated Chromium browser smoke job for Week 4 UI security headers, token enforcement, basic controls and safe text rendering.
 - Rust release tests, Clippy with warnings denied, and WebAssembly compilation.
 - Python and Rust dependency audits.
 - Security scanner and CycloneDX SBOM generation.
@@ -440,9 +441,9 @@ The following controls remain release blockers or operator tasks:
   ratchet. The redesign specification in
   [week4/POST_COMPROMISE_RATCHET_DESIGN.md](week4/POST_COMPROMISE_RATCHET_DESIGN.md)
   is a design document, not an implementation.
-- Browser endpoint tests use Python HTTP clients; a real-browser security test suite
-  has not yet been added. Add isolated Playwright/WebDriver coverage before relying on
-  browser-engine security behavior.
+- A basic isolated Chromium/Playwright smoke suite now exercises the Week 4 UI, security headers,
+  token rejection and text-only rendering. Cross-browser coverage and deeper browser threat testing
+  remain outstanding.
 - Independent ML-KEM cross-implementation validation, independent cryptographic
   review, and an authorized external penetration test remain outstanding.
 - GitHub branch protection, required checks, secret scanning, push protection and
