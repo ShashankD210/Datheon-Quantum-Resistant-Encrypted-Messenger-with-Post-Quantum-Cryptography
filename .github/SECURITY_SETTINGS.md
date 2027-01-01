@@ -40,6 +40,15 @@ Under **Settings → Actions → General**:
   required reviewers and narrowly scoped access, if such credentials are introduced.
 - Review workflow permissions and artifact retention whenever workflows change.
 
+The CI workflow also executes `scripts/validate_workflow_security.py` with
+regression tests. This fails the build when a workflow lacks an explicit top-level
+`contents: read` permission declaration or references an external action/reusable
+workflow by a mutable tag or branch instead of a full commit SHA. It checks direct
+references only; it does not inspect transitive action dependencies or verify upstream
+repository ownership. Where maintainers can use GitHub's generated action dependency
+lockfile tooling (`gh actions-lock`), prefer the lockfile because it records transitive
+dependencies and source repository identity as well.
+
 The current CI workflow requests `contents: read` at workflow scope. The release workflow
 requests `id-token: write` and `attestations: write` only in its build/attest job because
 those permissions are needed for GitHub artifact provenance. Do not grant write permissions
