@@ -661,3 +661,18 @@ requires administrator evidence; independent ML-KEM and cryptographic reviews,
 authorized penetration testing, production PCS approval, SIEM-side receipt and
 real-release attestation verification remain open. No production deployment or
 external engagement is claimed.
+
+
+### Validation status correction — PR #37 refresh — 2027-01-01
+
+A later poll confirms that the merge-triggered CodeQL run
+[53086160678](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086160678)
+completed successfully, including Rust, Python, JavaScript/TypeScript and Actions
+analysis. The merge-triggered main CI run
+[53086161017](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086161017)
+still had its Rust job running; its other eight jobs passed. PR #37's CI run
+[53086378938](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086378938)
+and dynamic CodeQL run
+[53086376299](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53086376299)
+were also still in progress at this poll. Do not treat either PR #37 run or
+the main CI run as fully passed until its final conclusion is successful.
