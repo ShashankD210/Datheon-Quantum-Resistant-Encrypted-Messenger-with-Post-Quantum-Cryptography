@@ -144,12 +144,17 @@ async def main():
 
         audit_event("pair_established", active_connections=active)
         first_w.write(b'{"type":"role","role":"initiator"}\n')
+        tasks = [
+            asyncio.create_task(pipe(first_r, writer, first_limiter)),
+            asyncio.create_task(pipe(reader, first_w, limiter)),
+        ]
         try:
-            await asyncio.gather(
-                pipe(first_r, writer, first_limiter),
-                pipe(reader, first_w, limiter),
-            )
+            await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         finally:
+            for task in tasks:
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
             active -= 2
             audit_event("pair_closed", active_connections=active)
 
