@@ -476,3 +476,19 @@ had no runs. PR #33 remains open; the latest observed head before this correctio
 to the same PR branch. External cryptographic review, ML-KEM interoperability
 validation, authorized penetration testing, production PCS approval, SIEM deployment
 and administrator-applied repository protections remain separate release gates.
+
+
+### Cross-browser and CI regression follow-up — 2027-01-01
+
+The first run after correcting the Hypothesis pin exposed a test-fixture issue:
+the paired-relay regression test asserted EOF on the first socket without first
+consuming the valid role-banner frame sent when the pair is established. The
+test now consumes and validates that frame before checking that malformed input
+closes both sockets. This corrects the test's protocol expectations; it does not
+weaken frame validation.
+
+The browser job now uses the supported `ubuntu-24.04` runner instead of the
+moving `ubuntu-latest` alias, which had resolved to Ubuntu 26.04 unsupported by
+the pinned Playwright version. The browser suite is parameterized and runs
+Chromium, Firefox and WebKit. The three matrix checks must all pass before
+cross-browser coverage is considered validated.
