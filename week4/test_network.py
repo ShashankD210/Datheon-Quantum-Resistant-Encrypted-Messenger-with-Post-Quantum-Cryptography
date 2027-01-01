@@ -153,6 +153,19 @@ class NetworkTests(unittest.TestCase):
         self.assertEqual(status("/nope", b"{}"), 404)
 
 
+    def test_malformed_frame_closes_both_paired_connections(self):
+        port = self.relay()
+        first = socket.create_connection(("127.0.0.1", port))
+        second = socket.create_connection(("127.0.0.1", port))
+        self.addCleanup(first.close)
+        self.addCleanup(second.close)
+        first.settimeout(2)
+        second.settimeout(2)
+        time.sleep(0.1)
+        first.sendall(b"{not-json}\\n")
+        self.assertEqual(second.recv(1), b"")
+        self.assertEqual(first.recv(1), b"")
+
     def test_relay_rejects_malformed_and_oversized_frames(self):
         payloads = [
             b"{not-json}\n",
