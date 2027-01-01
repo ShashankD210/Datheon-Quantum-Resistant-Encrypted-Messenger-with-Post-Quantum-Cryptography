@@ -478,10 +478,12 @@ corrected and merged into `main` on 2027-01-01 as merge commit
 [53080189601](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53080189601)
 completed successfully across Python, Rust, native keyring and browser jobs. The
 merge-triggered `main` run [53080424084](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53080424084)
-had all jobs pass except the Rust dependency audit, which was still in progress at
-the time of this update. External cryptographic review, ML-KEM interoperability
-validation, authorized penetration testing, production PCS approval, SIEM deployment
-and administrator-applied repository protections remain separate release gates.
+subsequently completed successfully. The later PR #34 workflow run
+[53081234700](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53081234700)
+also passed all nine jobs on commit `ae0514ac3b61fe85a169ddc1ecdf2db8330cb0f0`.
+External cryptographic review, ML-KEM interoperability validation, authorized
+penetration testing, production PCS approval, SIEM deployment and
+administrator-applied repository protections remain separate release gates.
 
 
 ### Cross-browser and CI regression follow-up — 2027-01-01
