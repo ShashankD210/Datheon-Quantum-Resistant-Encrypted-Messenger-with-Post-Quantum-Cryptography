@@ -106,3 +106,21 @@ Use `firefox` or `webkit` in both commands for the other engines. These are
 smoke tests, not a complete browser penetration test. Confirm all three CI matrix
 checks pass on the exact commit before recording cross-browser coverage as
 complete.
+
+
+## Cross-browser CI coverage
+
+The Playwright smoke test is parameterized with `DATHEON_BROWSER` and can run
+against Chromium, Firefox or WebKit. CI pins the browser runner to Ubuntu 24.04
+to avoid unsupported changes behind the `ubuntu-latest` alias. Install the
+selected browser with:
+
+```sh
+python -m playwright install --with-deps chromium
+DATHEON_BROWSER=chromium python -m unittest test_browser.py -v
+```
+
+Use `firefox` or `webkit` in both commands for the other engines. These are
+smoke tests, not a complete browser penetration test. Confirm all three CI matrix
+checks pass on the exact commit before recording cross-browser coverage as
+complete.
