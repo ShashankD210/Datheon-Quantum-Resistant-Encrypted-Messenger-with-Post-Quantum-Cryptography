@@ -22,8 +22,8 @@
 | Critical | Complete post-compromise-secure DH/KEM ratchet for Week 4 | Not implemented. The existing 100-message HKDF chain is not a complete DH/KEM ratchet. Follow `POST_COMPROMISE_RATCHET_DESIGN.md`, then obtain independent protocol review before deployment. |
 | High | Independent cryptographic review and ML-KEM cross-implementation validation | Not performed. Commission qualified reviewers and retain signed reports and remediation evidence. |
 | High | Browser-driven security tests | Not implemented. Existing HTTP endpoint tests do not exercise a real browser engine; add an isolated Playwright/WebDriver job before relying on browser security behavior. |
-| Medium | Structured audit events in Week 4 | Not implemented. Add privacy-reviewed events for verification, authentication failures and session closure without logging message content, keys or safety numbers. |
-| Medium | Protocol fuzzing | Basic malformed, non-object, invalid-field and oversized-frame regression cases are added in this PR; sustained property-based fuzzing remains outstanding. |
+| Medium | Structured audit events in Week 4 | Implemented minimal JSON events for connection acceptance/rejection, pairing, expiry, protocol errors, rate limiting and closure. The event allowlist excludes message content, ciphertext, keys, tokens, peer identifiers and safety numbers. SIEM forwarding remains an operator task. |
+| Medium | Protocol fuzzing | Added bounded Hypothesis property-based tests over arbitrary byte frames and generated JSON objects, plus explicit invalid UTF-8, malformed JSON and size-boundary cases. Longer-running coverage-guided fuzzing remains outstanding. |
 | High | Authorized external penetration test | Not performed. Requires written scope, isolated infrastructure, remediation and retesting. |
 
 The Week 4 passphrase-encrypted identity file, peer pinning, relay rate limits and idle
