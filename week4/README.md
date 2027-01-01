@@ -8,6 +8,7 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m unittest test_security.py -v
 python -m unittest test_network.py -v
+python -m unittest test_protocol_fuzz.py -v
 python test_native_keyring.py
 python relay.py
 ```
@@ -20,7 +21,9 @@ python terminal.py
 ```
 
 Open the exact loopback URL printed by the web server. The demonstration relay is loopback-only
-and unauthenticated; it must not be exposed remotely.
+and unauthenticated; it must not be exposed remotely. It emits minimal JSON audit events to stdout for connection lifecycle, pairing, expiry,
+protocol errors and rate limiting. An allowlist excludes message content, ciphertext, keys,
+tokens, peer identifiers and safety numbers. No SIEM destination is configured by this project.
 
 ## Identity storage and peer verification
 
