@@ -19,6 +19,7 @@ rules**, target the exact branch `main` and enable:
    - `Native keyring (ubuntu-latest)`
    - `Native keyring (windows-latest)`
    - `Native keyring (macos-latest)`
+   - `Browser security (Chromium)` (after the job has completed successfully and GitHub exposes this exact context)
 3. Require branches to be up to date before merging (strict status checks).
 4. Require conversation resolution before merging.
 5. Block force pushes and deletion of `main`.
