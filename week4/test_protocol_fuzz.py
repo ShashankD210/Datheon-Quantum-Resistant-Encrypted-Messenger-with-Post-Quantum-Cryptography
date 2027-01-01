@@ -64,13 +64,19 @@ class RelayFrameFuzzTests(unittest.TestCase):
         else:
             self.assertEqual(decode_frame(payload), value)
 
+    def test_audit_event_name_is_allowlisted(self):
+        output = StringIO()
+        with redirect_stdout(output):
+            audit_event("attacker-controlled-event")
+        self.assertEqual(json.loads(output.getvalue())["event"], "invalid_audit_event")
+
     def test_audit_events_do_not_emit_unapproved_fields(self):
         output = StringIO()
         with redirect_stdout(output):
-            audit_event("test_event", reason="malformed", message="secret text",
+            audit_event("connection_accepted", reason="malformed", message="secret text",
                         ciphertext="secret ciphertext", token="secret token")
         event = json.loads(output.getvalue())
-        self.assertEqual(event["event"], "test_event")
+        self.assertEqual(event["event"], "connection_accepted")
         self.assertEqual(event["reason"], "malformed")
         self.assertNotIn("message", event)
         self.assertNotIn("ciphertext", event)
