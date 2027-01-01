@@ -150,3 +150,19 @@ Recommended administrator change, to be applied and tested by a repository owner
 5. Test the ruleset with a low-risk PR and verify that direct pushes and incomplete checks are blocked as intended.
 
 These are recommendations, not applied settings. The available GitHub connection supports ruleset reads but not administrative ruleset writes, and the main branch-protection endpoint returned HTTP 403. No repository security setting has been changed by this review. An administrator must apply the configuration and attach evidence before the gate can be marked complete.
+
+
+## 10. CI dependency-resolution incident (2027-01-01)
+
+The first PR #33 workflow run after adding the Hypothesis property tests was
+`53079209099`. The Rust job passed. The Python 3.11/3.13, Ubuntu/Windows/macOS
+native-keyring and Chromium browser jobs failed during dependency installation,
+before their test commands, because `hypothesis==6.184.1` was unavailable from
+the package index used by GitHub Actions. The runner's available-version list
+ended at `6.179.0`. The project pin has been corrected to `6.179.0`.
+
+A fresh workflow run must complete on the corrected PR head. Verify all jobs and
+record the exact run URL and commit SHA before selecting any new required status
+check. Do not mark the browser check as a required gate until it has completed
+successfully and appeared on a commit. This incident does not establish a defect in
+the tests themselves because the affected test commands did not execute.
