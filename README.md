@@ -135,6 +135,9 @@ reviewed replacement for Week 4 and does not close the PCS release gate.
 - CI covers Python 3.11 and 3.13, Rust tests and Clippy, a WASM build, dependency audits,
   secret scanning, SBOM generation, bounded resource-exhaustion smoke testing, and native
   keyring set/get/delete smoke tests on Ubuntu, Windows and macOS.
+
+- **Workflow dependency lockfile:** direct external action references are SHA-pinned and checked by a CI regression validator. A generated lockfile covering transitive dependencies is not yet onboarded. Follow [`.github/ACTIONS_LOCKING.md`](.github/ACTIONS_LOCKING.md) to generate and verify `.github/workflows/actions.lock` with GitHub's `gh actions-lock` extension before enabling administrator-enforced lockfile policy.
+
 - GitHub Actions third-party dependencies are pinned to commit SHAs. Checkout steps disable
   persisted Git credentials (`persist-credentials: false`); jobs use read-only repository
   permissions except the release attestation job's narrowly scoped OIDC/attestation grants.
