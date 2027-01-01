@@ -38,22 +38,10 @@ These are status declarations, not a security certification.
 
 Update [evidence-register.json](evidence-register.json) when evidence is produced. The CI validator in `scripts/validate_assurance_evidence.py` accepts only explicit lifecycle statuses and rejects a `PASS` entry unless it includes an accountable owner, independent verifier, completion date, exact reviewed commit SHA and at least one HTTPS evidence URL. A passing schema check validates record completeness only; it does not validate the truth or quality of the external evidence. Keep credentials and private keys out of the register.
 
+## GitHub Actions transitive dependency lock
+
+Direct action references are SHA-pinned and checked by CI, but that does not lock transitive action dependencies. The transitive lockfile gate is tracked separately as BLOCKED in the evidence register until an authorized maintainer generates and verifies the lockfile with the authenticated GitHub CLI extension. Do not hand-author or guess lockfile contents. After generation, review the dependency graph, commit the tool-produced lockfile, add the supported verification command to CI, and record the exact commit plus successful verification evidence.
 
 ## Engagement execution boundary
 
-The repository change process does not provide procurement authority, an
-independent assessor, a penetration-testing authorization, a production target,
-or an external SIEM owner. No third-party engagement is represented as
-commissioned. The engagement packages above are ready for an accountable owner
-to issue to qualified assessors. Keep each gate BLOCKED until signed independent
-reports, remediation and retest evidence are recorded in the register.
-
-
-## Engagement execution boundary
-
-The repository change process does not provide procurement authority, an
-independent assessor, a penetration-testing authorization, a production target,
-or an external SIEM owner. No third-party engagement is represented as
-commissioned. The engagement packages above are ready for an accountable owner
-to issue to qualified assessors. Keep each gate BLOCKED until signed independent
-reports, remediation and retest evidence are recorded in the register.
+The repository change process does not provide procurement authority, an independent assessor, penetration-testing authorization, a production target, an external SIEM owner or repository-administrator authority. No third-party engagement or administrator-only control is represented as completed. Keep each gate open until the required independent, operational or administrator-produced evidence is linked in the register.

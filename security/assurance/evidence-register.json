@@ -1,7 +1,21 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31",
+  "updated_at": "2027-01-01",
   "items": [
+    {
+      "id": "github_actions_transitive_lockfile",
+      "status": "BLOCKED",
+      "owner": null,
+      "verifier": null,
+      "completed_at": null,
+      "reviewed_commit": null,
+      "evidence_urls": [],
+      "required_evidence": [
+        "Authenticated gh actions-lock generation using the current main workflow definitions",
+        "Lockfile committed at .github/workflows/actions.lock with verified upstream action and reusable-workflow dependency pins",
+        "Successful lockfile verification in CI and documented maintainer review"
+      ]
+    },
     {
       "id": "github_branch_tag_protection",
       "status": "ADMIN_REQUIRED",
