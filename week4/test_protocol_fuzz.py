@@ -17,6 +17,13 @@ class RelayFrameFuzzTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     decode_frame(payload)
 
+    def test_rejects_duplicate_keys_and_nonstandard_constants(self):
+        for payload in (b'{"type":"msg","ct":"a","ct":"b"}',
+                        b'{"value":NaN}', b'{"value":Infinity}'):
+            with self.subTest(payload=payload):
+                with self.assertRaises(ValueError):
+                    decode_frame(payload)
+
     def test_rejects_oversized_frame(self):
         with self.assertRaises(ValueError):
             decode_frame(b" " * (LIMIT + 1))
