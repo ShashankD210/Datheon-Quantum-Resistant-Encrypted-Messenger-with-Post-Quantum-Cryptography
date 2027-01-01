@@ -162,7 +162,7 @@ class NetworkTests(unittest.TestCase):
         first.settimeout(2)
         second.settimeout(2)
         time.sleep(0.1)
-        first.sendall(b"{not-json}\\n")
+        first.sendall(b"{not-json}\n")
         self.assertEqual(second.recv(1), b"")
         self.assertEqual(first.recv(1), b"")
 
