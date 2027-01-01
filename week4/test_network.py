@@ -155,10 +155,10 @@ class NetworkTests(unittest.TestCase):
 
     def test_relay_rejects_malformed_and_oversized_frames(self):
         payloads = [
-            b"{not-json}\\n",
-            b"[]\\n",
-            b'{"type":"msg","ct":7}\\n',
-            b"x" * (64 * 1024 + 1) + b"\\n",
+            b"{not-json}\n",
+            b"[]\n",
+            b'{"type":"msg","ct":7}\n',
+            b"x" * (64 * 1024 + 1) + b"\n",
         ]
         for payload in payloads:
             with self.subTest(payload_length=len(payload)):
