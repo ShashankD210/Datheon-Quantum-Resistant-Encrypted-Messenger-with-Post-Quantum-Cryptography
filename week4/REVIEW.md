@@ -53,3 +53,18 @@ The browser job installed Python dependencies but Playwright 1.55.0 rejected the
 Ubuntu 26.04 image behind `ubuntu-latest`. CI now pins this job to Ubuntu 24.04
 and runs the parameterized smoke suite across Chromium, Firefox and WebKit.
 The next run must verify the fixes; no pass is inferred from the code changes.
+
+
+## CI follow-up — paired socket test and browser runner (2027-01-01)
+
+Run `53079685014` successfully installed the corrected Hypothesis pin. Both
+Python versions passed Week 2 and Week 4 security tests but failed the Week 4
+network suite: the paired-close test read the first socket's initial role banner
+as though it were EOF. The test now consumes and validates that banner before
+sending malformed JSON and asserting closure of both peers.
+
+The browser job installed Python dependencies but Playwright 1.55.0 rejected the
+Ubuntu 26.04 image behind `ubuntu-latest`. CI now pins the browser runner to
+Ubuntu 24.04 and runs the parameterized smoke suite across Chromium, Firefox and
+WebKit. The next run must verify the fixes; no pass is inferred from the code
+changes.
