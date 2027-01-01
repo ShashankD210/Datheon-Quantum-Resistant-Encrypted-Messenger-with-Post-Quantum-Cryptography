@@ -1,4 +1,5 @@
-"""Real Chromium checks for the Week 4 local web UI security boundary."""
+"""Real-browser checks for the Week 4 local web UI security boundary."""
+import os
 import socket
 import threading
 import unittest
@@ -35,7 +36,7 @@ class FakeSession:
 
 
 class BrowserSecurityTests(unittest.TestCase):
-    def test_chromium_ui_headers_token_and_dom_safety(self):
+    def test_browser_ui_headers_token_and_dom_safety(self):
         session = FakeSession()
         token = "browser-test-token"
         probe = socket.socket()
@@ -50,7 +51,10 @@ class BrowserSecurityTests(unittest.TestCase):
         thread.start()
         try:
             with sync_playwright() as playwright:
-                browser = playwright.chromium.launch(headless=True)
+                browser_name = os.environ.get("DATHEON_BROWSER", "chromium").lower()
+                browser_type = getattr(playwright, browser_name, None)
+                self.assertIsNotNone(browser_type, f"unsupported browser: {browser_name}")
+                browser = browser_type.launch(headless=True)
                 try:
                     page = browser.new_page()
                     response = page.goto(f"http://127.0.0.1:{port}/#{token}")
