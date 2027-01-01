@@ -59,6 +59,36 @@ jobs:
             self.assertTrue(any("top-level permissions" in e for e in validate_workflow(path)))
 
 
+    def test_rejects_additional_top_level_write_permission(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = self.write_workflow(
+                Path(temp),
+                """name: test
+permissions:
+  contents: read
+  actions: write
+jobs:
+  test:
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+""",
+            )
+            self.assertTrue(any("top-level permissions" in e for e in validate_workflow(path)))
+
+    def test_rejects_inline_or_broad_top_level_permissions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = self.write_workflow(
+                Path(temp),
+                """name: test
+permissions: write-all
+jobs:
+  test:
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+""",
+            )
+            self.assertTrue(any("top-level permissions" in e for e in validate_workflow(path)))
+
     def test_rejects_mutable_reusable_workflow_reference(self):
         with tempfile.TemporaryDirectory() as temp:
             path = self.write_workflow(
