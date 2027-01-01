@@ -28,3 +28,14 @@
 
 The Week 4 passphrase-encrypted identity file, peer pinning, relay rate limits and idle
 timeouts are already implemented; they should not be tracked as unbuilt recommendations.
+
+
+## CI follow-up — dependency resolution (2027-01-01)
+
+GitHub Actions run `53079209099` exposed a shared dependency-install failure:
+`hypothesis==6.184.1` could not be resolved from the package index available to
+the runners (the returned available-version list ended at `6.179.0`). This stopped
+the Python 3.11/3.13, Ubuntu/Windows/macOS native-keyring and Chromium browser jobs
+before their tests ran. The Rust job completed successfully. The Hypothesis pin is
+corrected to `6.179.0`; rerun CI on the new branch head and verify every job before
+marking this review item validated. No test pass is inferred from the pin change.
