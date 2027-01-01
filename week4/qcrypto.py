@@ -49,6 +49,8 @@ def _open_private_file(path, flags, mode=_PRIVATE_MODE):
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode):
             raise ValueError("identity and pin paths must be regular files")
+        if info.st_nlink != 1:
+            raise ValueError("identity and pin paths must not be hard-linked")
         if os.name == "posix":
             os.fchmod(fd, _PRIVATE_MODE)
             if stat.S_IMODE(os.fstat(fd).st_mode) != _PRIVATE_MODE:
@@ -232,7 +234,8 @@ def save_pin(path, value: str):
     """Persist a verified peer fingerprint using private file permissions."""
     if not path:
         raise ValueError("pin path must not be empty")
-    fd = _open_private_file(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC)
+    fd = _open_private_file(path, os.O_WRONLY | os.O_CREAT)
+    os.ftruncate(fd, 0)
     with os.fdopen(fd, "w", encoding="ascii") as f:
         f.write(value)
         f.flush()
