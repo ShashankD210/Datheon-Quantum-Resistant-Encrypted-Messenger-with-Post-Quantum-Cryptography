@@ -245,3 +245,15 @@ This is a point-in-time observation only. Recheck the exact commit and all
 required checks after workflow completion. The branch remains two commits
 ahead and zero commits behind the observed main branch; GitHub reported the
 pull request as mergeable, with no conflict indicated. PR #42 remains open.
+
+## Post-merge main validation and governance snapshot (2027-01-02)
+
+This section supersedes the earlier PR #42 status entries above. PR [#42](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/42) is merged; GitHub reports merge commit `dd56eb70a817aa4d73ca7b150bd4f243d9702cab`. The main branch points to that merge commit. The repository open-pull-request query returned no open PRs at this snapshot.
+
+The exact merge-commit check-run snapshot contains 13 checks. Eleven have completed successfully: CodeQL analyses for Rust, Actions, JavaScript/TypeScript and Python; Python 3.11 and 3.13; native keyring on Ubuntu and Windows; and browser security on Chromium, Firefox and WebKit. The Rust test/build job remained in progress and native keyring on macOS remained queued at the time of inspection. No check had a failure conclusion. Therefore, this commit does **not** yet have a verified fully green CI matrix. Recheck the exact SHA before using it as release evidence. See [main commit checks](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/commit/dd56eb70a817aa4d73ca7b150bd4f243d9702cab/checks).
+
+The branch metadata reports `protected=true`, but the exposed protection summary has `enabled=false`, required-status-check enforcement `off`, and no required contexts. The active ruleset evidence previously recorded in this file is limited to deletion and non-fast-forward restrictions; this does not establish required PR reviews, required CI checks or tag protection. Repository-administrator configuration and export evidence remain required. Do not infer that the branch is adequately protected from the `protected` flag alone.
+
+No merge conflict is outstanding: PR #42 is merged, and this documentation follow-up is based directly on the current main ref. No cryptographic implementation, dependency pin, production ratchet, SIEM destination or external assessment was changed or completed. The generated transitive GitHub Actions lockfile still requires authenticated `gh actions-lock` generation and verification; it must not be fabricated. Independent ML-KEM validation, independent cryptographic/protocol review, authorized penetration testing, production PCS implementation and review, SIEM deployment/receipt, release attestation verification, and administrator controls remain blocked or externally dependent.
+
+This entry records repository observations only. It does not change any external gate to PASS or authorize a production release.
