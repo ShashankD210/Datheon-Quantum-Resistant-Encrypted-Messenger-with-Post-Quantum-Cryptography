@@ -199,3 +199,29 @@ Release remains **BLOCKED** until independent ML-KEM validation, independent cry
 ## Evidence register validation
 
 A machine-readable status register is maintained at `security/assurance/evidence-register.json`. CI runs `scripts/validate_assurance_evidence.py` and its unit tests. The validator prevents a work package from being marked PASS without an owner, independent verifier, completion date, exact reviewed commit and HTTPS evidence link. This is a record-integrity control only; it does not authenticate the assessor, verify external evidence content, or replace administrator/assessor sign-off. All seven work packages remain in non-PASS states until real evidence is supplied.
+
+
+## PR #42 governance documentation update (2027-01-02)
+
+PR [#42](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/pull/42)
+contains a documentation-only update to `.github/BRANCH_PROTECTION.md` and
+`AGENTS.md`. The branch comparison against `main` reports one commit ahead,
+zero commits behind, and only those two files changed; GitHub reports the pull
+request as mergeable. No merge conflict or rebase requirement is indicated.
+
+The PR-head CI run
+[53237864417](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53237864417)
+was still in progress at the time of this snapshot. Thirteen of fourteen check
+runs had completed successfully: Python 3.11 and 3.13, Rust/JavaScript/Python/
+Actions CodeQL analyses, browser security on Chromium/Firefox/WebKit, and native
+keyring tests on Ubuntu/Windows/macOS. The Rust test/build job remained in
+progress. Do not record this as a fully green run until the workflow concludes
+successfully and the exact head SHA is confirmed.
+
+No cryptographic implementation, ratchet, production SIEM configuration or
+external assessment was changed or completed by PR #42. The independent
+ML-KEM validation, cryptographic review, production PCS implementation and
+review, authorized penetration test, SIEM deployment/receipt, generated
+transitive Actions lockfile, and administrator-verified GitHub governance
+remain outstanding release gates. See the dedicated runbooks and acceptance
+criteria above.
