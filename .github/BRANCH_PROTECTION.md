@@ -19,7 +19,7 @@ rules**, target the exact branch `main` and enable:
    - `Native keyring (ubuntu-latest)`
    - `Native keyring (windows-latest)`
    - `Native keyring (macos-latest)`
-   - `Browser security (chromium)`, `Browser security (firefox)` and `Browser security (webkit)` (after each matrix job has completed successfully and GitHub exposes these exact contexts)
+   - `Browser security (chromium)`, `Browser security (firefox)` and `Browser security (webkit)`
 3. Require branches to be up to date before merging (strict status checks).
 4. Require conversation resolution before merging.
 5. Block force pushes and deletion of `main`.
@@ -62,10 +62,22 @@ Create a tag ruleset targeting `v*`:
 - Record external ML-KEM validation, cryptographic review and penetration-test reports as
   separate release gates; CI does not satisfy them.
 
-## Current known limitation
+## Current repository observation (2027-01-02)
 
-The repository branch metadata inspected on 2026-12-31 showed no required status-check
-contexts configured for `main`. An API read of the detailed branch-protection endpoint was
-not available to the connected GitHub integration. An administrator must verify and apply
-the settings above in GitHub's repository UI. No change to branch-protection settings is
-claimed by this commit.
+The default branch was observed at commit
+`bd88c1b0fee2bd9f3b778d30d461d9aa5259fc19`. GitHub's branch API response marked
+`main` as protected, but the returned nested protection details reported
+`enabled: false` and required status-check enforcement `off`, with no required
+check contexts. This is not sufficient evidence that the desired PR, status-check,
+conversation-resolution or tag rules are enforced. Verify the effective rulesets and
+branch-protection settings in **Settings → Rules** before relying on them.
+
+The latest observed main-branch CI run was [#213 / run 53106380883](https://github.com/ShashankD210/Datheon-Quantum-Resistant-Encrypted-Messenger-with-Post-Quantum-Cryptography/actions/runs/53106380883)
+for the same commit. It completed successfully on 2027-01-01, including the Rust,
+Python 3.11/3.13, native-keyring and Chromium/Firefox/WebKit browser-security jobs.
+A successful run is evidence of the configured automated checks only; it does not
+satisfy the independent cryptographic, ML-KEM interoperability or penetration-testing
+release gates.
+
+An administrator must verify and apply any missing GitHub-side settings. Repository
+documentation or commits do not activate those hosted controls.

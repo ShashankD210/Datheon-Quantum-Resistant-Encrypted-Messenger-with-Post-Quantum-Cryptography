@@ -8,7 +8,7 @@ Post-quantum encrypted messenger with four weekly modules. This file guides AI a
 |--------|----------|---------|
 | `Week1/` | Rust + WASM | ML-KEM (FIPS 203) KEM primitive |
 | `week2/` | Python | Hybrid double ratchet (X25519 + ML-KEM-768) |
-| `week3/` | Python | Zero-knowledge WebSocket relay |
+| `week3/` | Python | User-authenticated WebSocket relay with per-user credentials |
 | `week4/` | Python + HTML/JS | QSecure chat client (handshake, session, relay, UI) |
 
 ## How to run tests
